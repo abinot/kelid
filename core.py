@@ -10,9 +10,9 @@ from cryptography.hazmat.backends import default_backend
 
 
 core = "1.0.0" #version
-token = 1234567890 #have to get from local encrypted database
-enc_key = "Abinot"
-user_id = 1234567890 #have to get from local encrypted database
+token = 1234567890 # must get from ...
+enc_key = "Abinot" 
+user_id = 1234567890 # must get from ...
 user_agent = "AbinotPhoenix/" + core + "(AbinotOS " + core + ";)"
 request_header = user_agent
 
@@ -52,7 +52,7 @@ class RSAOperations:
         return private_key, public_key
 
     @staticmethod
-    def save_key(key, path: str, is_private: bool):
+    def save_key(key, path: str, is_private: bool): # we have to save it safe. in this code save in directory
         if is_private:
             key_bytes = key.private_bytes(
                 encoding=serialization.Encoding.PEM,
@@ -68,14 +68,14 @@ class RSAOperations:
             f.write(key_bytes)
 
     @staticmethod
-    def load_public_key(pem_data: str):
+    def load_public_key(pem_data: str): #we have load from text input and server( find user online or convert user name to public key)
         return serialization.load_pem_public_key(
             pem_data.encode(),
             backend=default_backend()
         )
 
     @staticmethod
-    def load_private_key(pem_data: str):
+    def load_private_key(pem_data: str): #we have load from private and secure place . (store safe and secure)
         return serialization.load_pem_private_key(
             pem_data.encode(),
             password=None,
@@ -125,8 +125,17 @@ class CryptoHandler:
 
 
 
-
-
+# generate token
+# number of public key + number of private key  = x
+# x * (number of hash of build number) or (number of hash of any static data of hardware of computer) = y
+# get avrage between x and y = z
+# z / number of hash of url of hostname or ip of server without dot(.)
+# z (conert float to int)
+# z have to be 15 digit (15 digit from start of string. if its lower than 15 we have to (z*10) or ... ) 
+# split like "1,1,2,2,3,3,1,1"
+# for example "1234567890" => "AA34FI90"
+# A <= 10, B <= 20 , C <= 30 , .. 
+ 
 def generate_token(user_id: str, plaintext: str = None) -> str:
     plaintext = plaintext or user_id
     
