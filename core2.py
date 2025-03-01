@@ -238,7 +238,7 @@ loaded_public_key = P_RSA.load_public_key(open("public.pem").read())
 loaded_private_key = P_RSA.load_private_key(open("private.pem").read())
 
 encrypted_rsa = P_RSA.rsa_encrypt(loaded_public_key, data)
-print(f"RSA Encrypted: {encrypted_rsa.hex()}")
+print(f"RSA Encrypted: {encrypted_rsa}")
 decrypted_rsa = P_RSA.rsa_decrypt(loaded_private_key, encrypted_rsa)
 print(f"RSA Decrypted: {decrypted_rsa}")
 
