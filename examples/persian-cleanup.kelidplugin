@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "id": "local.persian-cleanup",
+  "name": "پاک‌سازی متن فارسی",
+  "version": 1,
+  "steps": ["newlines", "trim", "persian-letters", "persian-digits"]
+}

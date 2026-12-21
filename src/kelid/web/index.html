@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="fa" dir="rtl" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="kelid-token" content="__KELID_TOKEN__">
+  <meta name="color-scheme" content="dark">
+  <title>Abinot Kelid | اَبینوت کلید</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2238.5%22%20height%3D%2238.5%22%20rx%3D%223%22%20fill%3D%22%23151313%22%20stroke%3D%22%2339FF88%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M20%2022a7.5%207.5%200%201%200-2-2L8%2030v2h5v-3h4v-4z%22%20fill%3D%22none%22%20stroke%3D%22%2339FF88%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2214%22%20r%3D%222.6%22%20fill%3D%22%2339FF88%22%2F%3E%3C%2Fsvg%3E">
+  <script src="/static/appearance.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body class="locked-view">
+  <a href="#main-content" class="skip-to-content">رفتن به محتوای اصلی</a>
+  <div id="toast-region" aria-live="polite"></div>
+  <svg class="icon-library" aria-hidden="true" width="0" height="0"><defs>
+    <g id="logo">
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="2" fill="#151313" stroke="#39FF88" stroke-width="1.5"/>
+      <path d="M20 22a7.5 7.5 0 1 0-2-2L8 30v2h5v-3h4v-4z" fill="none" stroke="#39FF88" stroke-width="1.6"/>
+      <circle cx="26" cy="14" r="2.6" fill="#39FF88"/>
+    </g>
+    <path id="i-arrow" d="M20 12H4m7-7-7 7 7 7"/>
+    <path id="i-search" d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/>
+    <path id="i-moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+    <path id="i-sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+    <path id="i-close" d="M6 6l12 12M6 18 18 6"/>
+    <path id="i-copy" d="M8 8h13v13H8zM15 5V3H3v12h2"/>
+    <path id="i-menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="i-home" d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>
+    <path id="i-message" d="M3 5h18v14H3zM3 6l9 7 9-7"/>
+    <path id="i-files" d="M2 5h8l2 3h10v12H2zM2 11h20"/>
+    <path id="i-decrypt" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0m-4 8v2"/>
+    <path id="i-keys" d="M14 14a6 6 0 1 0-4-4l-8 8v4h4v-3h3v-2zM16 8h.1"/>
+    <path id="i-contacts" d="M5 3h16v18H5zM2 7h4m-4 5h4m-4 5h4m4 0a3 3 0 0 1 6 0M15 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/>
+    <path id="i-groups" d="M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m4-3a3.5 3.5 0 0 1 0 7m1 3q5 0 5 6"/>
+    <path id="i-backup" d="M3 14v6h18v-6M12 3v12M6 9l6-6 6 6"/>
+    <path id="i-plugins" d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7"/>
+    <path id="i-inspect" d="M13 21H4V3h10l5 5v3M14 3v5h5m-1 6a3 3 0 1 1-3 3 3 3 0 0 1 3-3m2 5 3 3"/>
+    <path id="i-count" d="M4 20V9m8 11V4m8 16v-7"/>
+    <path id="i-encode" d="M4 8h16l-5-5m5 13H4l5 5"/>
+    <path id="i-audit" d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v6l3 2"/>
+    <path id="i-lock" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+    <path id="i-plus" d="M12 5v14M5 12h14"/>
+    <path id="i-restore" d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v10m-4-4 4 4 4-4"/>
+    <path id="i-help" d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01"/>
+    <path id="i-user" d="M15 21a6 6 0 0 0-12 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0m6 1v6m-3-3h6"/>
+    <path id="i-github" d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>
+    <path id="i-clock" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2"/>
+    <path id="i-info" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5m0-8h.01"/>
+    <path id="i-check" d="M4 12l5 5L20 6"/>
+    <path id="i-alert" d="M12 3 2 21h20zM12 9v5m0 3h.01"/>
+    <path id="i-chevron" d="m9 6 6 6-6 6"/>
+  </defs></svg>
+  <header class="app-header">
+    <div class="header-brand">
+      <svg class="brand-mark" aria-hidden="true" viewBox="0 0 40 40"><use href="#logo"/></svg>
+      <span class="brand-text"><strong>Abinot Kelid</strong><span class="brand-native">اَبینوت کلید</span></span>
+    </div>
+    <button id="menu-toggle" type="button" class="menu-toggle" aria-label="بخش‌های برنامه" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    <div class="header-status">
+      <span class="local-status" id="service-status" data-state="unknown" title="وضعیت ارتباط با سرویس محلی">
+        <i class="status-dot" aria-hidden="true"></i><span id="service-status-text">وضعیت سرویس: نامشخص</span>
+      </span>
+      <span class="version-chip">نسخه <bdi dir="ltr" id="app-version">0.4.1</bdi></span>
+    </div>
+    <nav class="header-links" aria-label="پیوندهای برنامه">
+      <a class="header-link" href="/help/start.html" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-help"/></svg><span>پشتیبانی</span></a>
+      <a class="header-link" href="https://github.com/Abinot/Kelid" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg><span>GitHub</span></a>
+      <button id="lang-toggle" type="button" class="lang-toggle" lang="en" dir="ltr" title="Switch language" aria-label="Switch language">EN</button>
+    </nav>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="نوار کناری">
+      <nav id="navigation" class="navigation" aria-label="ناوبری اصلی">
+        <p class="nav-group-label">عملیات</p>
+        <button class="nav-item active" data-page="home"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-home"/></svg> نمای کلی</button>
+        <button class="nav-item" data-page="message"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-message"/></svg> پیام امن</button>
+        <button class="nav-item" data-page="files"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-files"/></svg> فایل و پوشه</button>
+        <button class="nav-item" data-page="decrypt"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-decrypt"/></svg> رمزگشایی و بررسی</button>
+        <p class="nav-group-label">هویت</p>
+        <button class="nav-item" data-page="keys"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-keys"/></svg> دسته‌کلیدها</button>
+        <button class="nav-item" data-page="contacts"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-contacts"/></svg> مخاطبان</button>
+        <button class="nav-item" data-page="groups"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-groups"/></svg> گروه‌ها</button>
+        <p class="nav-group-label">ابزارها</p>
+        <button class="nav-item" data-page="plugins"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plugins"/></svg> افزونه‌ها</button>
+        <button class="nav-item" data-page="backup"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-backup"/></svg> پشتیبان‌گیری و انتقال</button>
+        <button class="nav-item" data-page="audit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-audit"/></svg> گزارش و نشست‌ها</button>
+      </nav>
+      <div class="sidebar-footer"><span class="makers">ساخته‌شده توسط <bdi dir="ltr" lang="en">Abinot <span>×</span> FenroSys</bdi></span></div>
+    </aside>
+
+    <main class="main-area" id="main-content" tabindex="-1">
+      <div class="page-header">
+        <div class="page-heading">
+          <p class="page-eyebrow">Abinot Kelid</p>
+          <h1 id="page-title" tabindex="-1">نمای کلی</h1>
+        </div>
+        <div class="page-header-actions">
+          <button id="open-palette" type="button" class="button button-outline button-small hidden" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="میانبرها (Ctrl+K)" aria-label="میانبرها"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg><kbd dir="ltr">Ctrl K</kbd></button>
+          <label class="account-switch-label" for="account-switcher">حساب فعال</label>
+          <select id="account-switcher" class="account-switcher" aria-label="جابه‌جایی حساب"><option value="">بدون حساب فعال</option></select>
+          <button id="new-account" class="button button-outline button-small" title="ساخت حساب جدید" aria-label="ساخت حساب جدید"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg><span>حساب تازه</span></button>
+          <button id="lock-button" class="button button-quiet button-small hidden" aria-label="قفل حساب" title="قفل حساب"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg><span>قفل حساب</span></button>
+        </div>
+      </div>
+
+      <section id="welcome-view" class="welcome-view" aria-labelledby="entry-title">
+        <div class="welcome-panel">
+          <div class="welcome-head">
+            <p class="eyebrow">ابزار محلی رمزنگاری و هویت</p>
+            <h1 id="entry-title">به کلید خوش آمدید</h1>
+            <p id="entry-hint" class="muted"></p>
+          </div>
+          <div class="welcome-form">
+            <input type="search" class="hidden" id="account-search" autocomplete="off" placeholder="جست‌وجوی نام حساب" aria-label="جست‌وجوی نام حساب">
+            <div id="existing-accounts" class="existing-accounts"></div>
+            <div id="account-no-match" class="hidden micro-note" role="status">حسابی با این نام پیدا نشد.</div>
+            <div class="welcome-actions">
+              <button id="start-create" class="button button-primary"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> ساخت حساب جدید</button>
+              <button id="start-restore" class="button button-outline"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-restore"/></svg> بازیابی از پشتیبان</button>
+            </div>
+          </div>
+          <dl class="welcome-facts">
+            <div><dt>پردازش</dt><dd>محلی، بدون سرور مرکزی</dd></div>
+            <div><dt>قالب بسته</dt><dd><bdi dir="ltr">.kelid</bdi></dd></div>
+            <div><dt>الگوریتم‌ها</dt><dd><bdi dir="ltr">AES-256-GCM · Ed25519 · Argon2id</bdi></dd></div>
+          </dl>
+        </div>
+      </section>
+      <footer class="entry-footer">
+        <span class="makers">ساخته‌شده توسط <bdi dir="ltr" lang="en">Abinot <span>×</span> FenroSys</bdi></span>
+      </footer>
+
+      <section id="workspace" class="workspace hidden">
+        <nav class="mobile-workflows" aria-label="کارهای اصلی">
+          <button type="button" data-go="home" data-current-page="home" aria-current="page"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-home"/></svg> خانه</button>
+          <button type="button" data-go="message" data-current-page="message"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-message"/></svg> پیام</button>
+          <button type="button" data-go="files" data-current-page="files"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-files"/></svg> فایل</button>
+          <button type="button" data-go="decrypt" data-current-page="decrypt"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-decrypt"/></svg> بازکردن</button>
+          <button type="button" data-go="plugins" data-current-page="plugins"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plugins"/></svg> افزونه‌ها</button>
+        </nav>
+        <section id="operation-monitor" class="operation-monitor hidden" aria-live="polite">
+          <div class="monitor-heading"><strong id="operation-stage">پردازش رمزنگاری</strong><span id="operation-elapsed">۰٫۰ ثانیه</span></div>
+          <canvas id="operation-chart" width="720" height="88" aria-label="نمودار بار پردازه هنگام عملیات رمزنگاری"></canvas>
+          <div class="monitor-foot"><span id="operation-data">داده: —</span><span id="operation-throughput">سرعت: —</span></div>
+          <small id="operation-detail">در این مرحله درصد پیشرفت قابل محاسبه نیست؛ زمان و اندازهٔ واقعی داده نمایش داده می‌شود.</small>
+        </section>
+
+        <section class="page-section active" id="page-home">
+          <section class="dash-block" id="dash-security" aria-labelledby="dash-a-title">
+            <div class="block-head"><h2 id="dash-a-title"><span class="block-letter" dir="ltr">A</span> وضعیت امنیتی</h2><span class="block-note">فقط دادهٔ واقعی سرویس محلی</span></div>
+            <div class="indicator-grid">
+              <article class="indicator" data-state="unknown"><span class="indicator-label">سرویس محلی</span><strong class="indicator-value" id="sec-service" data-state="unknown">نامشخص</strong><small class="indicator-detail" id="sec-service-detail">در انتظار پاسخ سرویس</small></article>
+              <article class="indicator" data-state="unknown"><span class="indicator-label">حساب فعال</span><strong class="indicator-value" id="sec-account" data-state="unknown">نامشخص</strong><small class="indicator-detail" id="sec-account-detail">—</small></article>
+              <article class="indicator" data-state="unknown"><span class="indicator-label">دسترسی به خزانه و کلیدها</span><strong class="indicator-value" id="sec-vault" data-state="unknown">نامشخص</strong><small class="indicator-detail" id="sec-vault-detail">—</small></article>
+              <article class="indicator" data-state="unknown"><span class="indicator-label">نشست‌های فعال</span><strong class="indicator-value" id="sec-sessions" data-state="unknown">نامشخص</strong><small class="indicator-detail" id="sec-sessions-detail">—</small></article>
+              <article class="indicator wide" data-state="unknown"><span class="indicator-label">هشدارهای حل‌نشده</span><strong class="indicator-value" id="sec-alerts" data-state="unknown">نامشخص</strong><small class="indicator-detail" id="sec-alerts-detail">—</small></article>
+            </div>
+          </section>
+
+          <section class="dash-block" id="dash-operations" aria-labelledby="dash-b-title">
+            <div class="block-head"><h2 id="dash-b-title"><span class="block-letter" dir="ltr">B</span> عملیات سریع</h2><span class="block-note">همهٔ عملیات از سرویس محلی اجرا می‌شوند</span></div>
+            <div class="operation-grid">
+              <button type="button" class="operation-tile" data-go="message"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-message"/></svg><span><b>رمزنگاری پیام</b><small>نوشتن و بستن متن در بستهٔ <bdi dir="ltr">.kelid</bdi></small></span></button>
+              <button type="button" class="operation-tile" data-go="decrypt"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-decrypt"/></svg><span><b>رمزگشایی پیام</b><small>باز کردن بستهٔ دریافتی</small></span></button>
+              <button type="button" class="operation-tile" data-go="files"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-files"/></svg><span><b>رمزنگاری فایل</b><small>یک یا چند فایل و پوشه</small></span></button>
+              <button type="button" class="operation-tile" data-go="decrypt"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-inspect"/></svg><span><b>رمزگشایی فایل</b><small>بازگرداندن پرونده‌های بسته</small></span></button>
+              <button type="button" class="operation-tile" data-go="message"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-keys"/></svg><span><b>امضای دیجیتال</b><small>امضا با کلید <bdi dir="ltr">Ed25519</bdi></small></span></button>
+              <button type="button" class="operation-tile" data-go="decrypt"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-audit"/></svg><span><b>بررسی امضا</b><small>بازبینی بسته و اثرانگشت امضا</small></span></button>
+            </div>
+          </section>
+
+          <section class="dash-block" id="dash-activity" aria-labelledby="dash-c-title">
+            <div class="block-head"><h2 id="dash-c-title"><span class="block-letter" dir="ltr">C</span> فعالیت‌های اخیر</h2><button type="button" class="button button-quiet button-small" data-go="audit">گزارش کامل</button></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th scope="col">زمان</th><th scope="col">عملیات</th><th scope="col">نتیجه</th></tr></thead>
+                <tbody id="recent-activity"></tbody>
+              </table>
+            </div>
+            <p id="recent-status" class="empty-state" role="status">در حال خواندن رویدادهای واقعی…</p>
+          </section>
+
+          <section class="dash-block" id="dash-identity" aria-labelledby="dash-d-title">
+            <div class="block-head"><h2 id="dash-d-title"><span class="block-letter" dir="ltr">D</span> مدیریت هویت</h2><span class="block-note">بدون نمایش محتوای کلید خصوصی</span></div>
+            <div class="identity-grid">
+              <div class="identity-cell"><span>حساب فعال</span><strong id="dash-account">—</strong></div>
+              <div class="identity-cell"><span>دسته‌کلیدها</span><strong id="stat-keysets">۰</strong><small id="dash-keyset-note">—</small></div>
+              <div class="identity-cell"><span>مخاطبان</span><strong id="stat-contacts">۰</strong></div>
+              <div class="identity-cell"><span>گروه‌ها</span><strong id="stat-groups">۰</strong></div>
+              <div class="identity-cell"><span>حساب‌های هم‌دستگاه</span><strong id="stat-local-accounts">۰</strong></div>
+            </div>
+            <div class="identity-actions">
+              <button type="button" class="button button-outline button-small" data-go="keys">مدیریت دسته‌کلیدها</button>
+              <button type="button" class="button button-outline button-small" data-go="contacts">مخاطبان</button>
+              <button type="button" class="button button-outline button-small" data-go="groups">گروه‌ها</button>
+              <button type="button" class="button button-outline button-small" data-go="backup">پشتیبان حساب</button>
+            </div>
+            <div id="home-keysets" class="key-list"></div>
+          </section>
+
+          <section class="dash-block" id="dash-system" aria-labelledby="dash-e-title">
+            <div class="block-head"><h2 id="dash-e-title"><span class="block-letter" dir="ltr">E</span> اطلاعات سیستم</h2></div>
+            <dl class="info-list">
+              <div><dt>نسخهٔ برنامه</dt><dd id="sys-version">—</dd></div>
+              <div><dt>وضعیت سرویس محلی</dt><dd id="sys-service">—</dd></div>
+              <div><dt>افزونه‌ها</dt><dd id="sys-plugins">—</dd></div>
+              <div><dt>خزانه و ذخیره‌سازی</dt><dd id="sys-vault">—</dd></div>
+              <div><dt>نشست‌ها</dt><dd id="sys-sessions">—</dd></div>
+            </dl>
+          </section>
+        </section>
+
+        <section class="page-section" id="page-message">
+          <div class="content-grid form-layout">
+            <article class="surface-card form-card">
+              <div class="message-label">
+                <label class="field-label" for="message-text">متن پیام</label>
+                <span id="message-count">۰ نویسه</span>
+                <button id="clear-message" type="button" class="button button-quiet button-small hidden">پاک کردن</button>
+              </div>
+              <textarea id="message-text" dir="auto" lang="fa" rows="8" spellcheck="false" autocomplete="off" placeholder="متن پیام را اینجا بنویسید…"></textarea>
+              <details class="message-notes"><summary>افزودن یادداشت (اختیاری)</summary>
+              <div class="field-row"><label class="field-label" for="message-private-note">یادداشت خصوصی همراه پیام</label><a class="help-link" href="/help/containers.html" target="_blank" rel="noopener">راهنما ↗</a></div>
+              <textarea id="message-private-note" rows="2" placeholder="فقط پس از رمزگشایی دیده می‌شود؛ برای چند پانوشت، بین متن‌ها --- بگذارید."></textarea>
+              <div class="field-row"><label class="field-label" for="message-public-note">یادداشت عمومی پیش از رمزگشایی</label><a class="help-link" href="/help/containers.html" target="_blank" rel="noopener">راهنمای افشای عمومی ↗</a></div>
+              <input id="message-public-note" type="text" maxlength="500" placeholder="این متن عمداً برای همه قابل‌مشاهده خواهد بود (اختیاری)">
+              <div class="warning-box">متن این کادر رمزنگاری نمی‌شود و پیش از بازکردن پیام قابل‌خواندن است. <a href="/help/containers.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div>
+            </details>
+            </article>
+            <article class="surface-card form-card">
+              <div class="card-heading"><div><span class="eyebrow">شیوهٔ رمزنگاری</span><h3>روش محافظت</h3></div></div>
+              <div class="segmented" role="group" aria-label="روش محافظت" id="message-mode">
+                <button class="selected" aria-pressed="true" data-mode="recipients">کلید عمومی</button>
+                <button aria-pressed="false" data-mode="password">گذرواژه</button>
+              </div>
+              <div id="message-recipient-options">
+                <div class="recipient-heading">
+                  <strong>گیرندگان</strong>
+                  <a class="help-link" href="/help/groups.html" target="_blank" rel="noopener" aria-label="راهنمای گروه و سقف ۷ گیرنده">تا ۷ نفر</a>
+                  <button type="button" class="button button-quiet button-small" data-go="contacts"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> افزودن مخاطب</button>
+                </div>
+                <input type="search" id="message-recipient-search" class="recipient-search hidden" aria-label="جست‌وجوی گیرنده" placeholder="جست‌وجو در حساب‌ها، مخاطبان و گروه‌ها" autocomplete="off">
+                <div id="message-recipients" class="selection-list empty-hint" tabindex="-1" aria-describedby="message-recipient-guide">حساب‌های همین دستگاه و مخاطبان ثبت‌شده در این فهرست‌اند.</div>
+                <label class="check-row"><input type="checkbox" id="message-include-self"><span>این حساب هم بتواند پیام را باز کند</span></label>
+                <p id="message-recipient-guide" class="micro-note recipient-guide" role="status">یک گیرنده یا همین حساب را انتخاب کنید.</p>
+
+              </div>
+              <div id="message-password-options" class="hidden">
+                <label class="field-label" for="message-password">گذرواژهٔ مشترک بسته</label>
+                <input id="message-password" type="password" autocomplete="new-password" placeholder="گذرواژه‌ای مستقل و قوی">
+                <label class="field-label" for="message-password-confirm">تکرار گذرواژه</label>
+                <input id="message-password-confirm" type="password" autocomplete="new-password" placeholder="برای جلوگیری از اشتباه تکرار کنید">
+                <p class="micro-note">گذرواژه را از راه دیگری به گیرنده برسانید.</p>
+              </div>
+              <div class="divider"></div>
+              <label class="check-row"><input type="checkbox" id="message-sign"><span>امضای دیجیتال اضافه شود</span></label>
+              <p class="micro-note">با امضا، کلید عمومی امضاکننده هم در بسته قرار می‌گیرد. <a href="/help/signatures.html" target="_blank" rel="noopener">راهنمای امضا</a></p>
+              <button id="encrypt-message" class="button button-primary full">رمزنگاری و ساخت پیام</button>
+            </article>
+          </div>
+          <article id="message-output" class="surface-card output-card hidden">
+            <div class="card-heading"><div><span class="eyebrow">آمادهٔ جابه‌جایی</span><h3 id="message-result-heading" tabindex="-1">پیام رمزنگاری شد</h3></div><span class="tag tag-green">رمز‌شده</span></div>
+            <div class="button-row message-delivery">
+              <button id="copy-message" class="button button-primary">کپی پیام</button>
+              <button id="download-message" class="button button-outline">ذخیرهٔ فایل پیام</button>
+              <button id="open-message" class="button button-outline">باز کردن همین بسته</button>
+            </div>
+            <details id="armor-preview" class="message-notes">
+              <summary>نمایش متن رمزنگاری‌شده</summary>
+              <textarea dir="ltr" id="message-output-text" rows="5" aria-label="متن پیام رمزنگاری‌شده" readonly></textarea>
+            </details>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-files">
+          <div class="section-intro"><p>یک یا چند فایل یا یک پوشه انتخاب کنید. نام فایل‌ها و مسیر پوشه‌ها داخل بستهٔ <bdi dir="ltr">.kelid</bdi> رمز می‌شوند.</p></div>
+          <div class="content-grid form-layout">
+            <article class="surface-card form-card">
+              <p class="field-label">انتخاب فایل‌ها یا پوشه</p>
+              <label class="drop-zone" for="file-input"><span class="drop-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-backup"/></svg></span><b>فایل‌ها را انتخاب کنید یا اینجا رها کنید</b><small>تا ۲۵۶ فایل در هر بسته</small><input type="file" id="file-input" multiple></label>
+              <label class="folder-picker button button-outline" for="folder-input"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-files"/></svg> انتخاب پوشه<input type="file" id="folder-input" webkitdirectory directory multiple></label>
+              <div class="file-selection-summary"><p id="file-selection-status" role="status" class="micro-note">هنوز فایلی انتخاب نشده است.</p><button id="clear-files" type="button" class="button button-quiet hidden">پاک‌کردن انتخاب</button></div>
+              <div id="selected-files" class="selected-files hidden"></div><details class="message-notes"><summary>افزودن یادداشت (اختیاری)</summary>
+              <div class="field-row"><label class="field-label" for="file-private-note">یادداشت خصوصی</label><a class="help-link" href="/help/containers.html" target="_blank" rel="noopener">راهنما ↗</a></div>
+              <textarea id="file-private-note" rows="3" placeholder="این یادداشت داخل بسته رمزنگاری می‌شود؛ برای چند پانوشت بین آن‌ها --- بگذارید."></textarea>
+              <div class="field-row"><label class="field-label" for="file-public-note">یادداشت عمومی</label><a class="help-link" href="/help/containers.html" target="_blank" rel="noopener">راهنما ↗</a></div>
+              <textarea id="file-public-note" rows="2" placeholder="اختیاری؛ متن آزاد و قابل‌خواندن پیش از رمزگشایی."></textarea>
+              <div class="warning-box">این یادداشت عمداً رمزنگاری نمی‌شود. اطلاعات حساس، نام واقعی یا توضیح محرمانه در آن ننویسید. <a href="/help/containers.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div>
+              </details>
+            </article>
+            <article class="surface-card form-card">
+              <div class="card-heading"><div><span class="eyebrow">گیرندگان و وارسی هویت</span><h3>محافظت فایل</h3></div></div>
+              <div class="segmented" role="group" aria-label="روش محافظت" id="file-mode"><button class="selected" aria-pressed="true" data-mode="recipients">کلید عمومی</button><button aria-pressed="false" data-mode="password">گذرواژه</button></div>
+              <div id="file-recipient-options">
+                <div class="recipient-heading">
+                  <strong>گیرندگان</strong>
+                  <a class="help-link" href="/help/groups.html" target="_blank" rel="noopener" aria-label="راهنمای گروه و سقف ۷ گیرنده">تا ۷ نفر</a>
+                  <button type="button" class="button button-quiet button-small" data-go="contacts"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> افزودن مخاطب</button>
+                </div>
+                <input type="search" id="file-recipient-search" class="recipient-search hidden" aria-label="جست‌وجوی گیرنده" placeholder="جست‌وجو در حساب‌ها، مخاطبان و گروه‌ها" autocomplete="off">
+                <div id="file-recipients" class="selection-list empty-hint" tabindex="-1" aria-describedby="file-recipient-guide">مخاطبان از فهرست محلی انتخاب می‌شوند.</div>
+                <label class="check-row"><input type="checkbox" id="file-include-self"><span>این حساب هم بتواند بسته را باز کند</span></label>
+                <p id="file-recipient-guide" class="micro-note recipient-guide" role="status">یک گیرنده یا همین حساب را انتخاب کنید.</p>
+              </div>
+              <div id="file-password-options" class="hidden"><label class="field-label" for="file-password">گذرواژهٔ بسته</label><input id="file-password" type="password" placeholder="گذرواژه‌ای مستقل و قوی"><label class="field-label" for="file-password-confirm">تکرار گذرواژه</label><input id="file-password-confirm" type="password" placeholder="برای جلوگیری از اشتباه تکرار کنید"></div>
+              <div class="divider"></div>
+              <label class="check-row"><input type="checkbox" id="file-sign"><span>امضای دیجیتال فایل</span></label>
+              <p class="micro-note">اگر امضا را فعال کنید، کلید عمومی امضاکننده در بسته قرار می‌گیرد؛ نام و شناسهٔ محلی ارسال نمی‌شود.</p>
+              <button id="encrypt-files" class="button button-primary full">ساخت بستهٔ رمزنگاری‌شده</button>
+              <button id="encrypt-large" class="button button-outline full">بخش‌بندی و رمزنگاری یک فایل بزرگ</button>
+              <p class="micro-note">برای یک فایل بدون یادداشت، بخش‌هایی تا ۷۰ مِبی‌بایت در پوشه‌ای تازه می‌سازیم. پوشه را با همهٔ بخش‌ها و فهرست آن نگه دارید.</p>
+              <div id="large-encrypt" class="large-status hidden">
+                <p role="status"></p><progress class="hidden" aria-label="بخش‌های ذخیره‌شده"></progress>
+                <button class="button button-quiet" type="button">لغو انتقال</button>
+              </div>
+            </article>
+          </div>
+          <article id="file-output" class="surface-card output-card hidden"><div class="card-heading"><div><span class="eyebrow">بستهٔ رمز‌شده</span><h3 id="file-result-heading" tabindex="-1">بسته آماده است</h3></div><span class="tag tag-green" dir="ltr">file.kelid</span></div><p id="file-output-details" class="muted"></p><div class="save-controls">
+            <label class="field-label" for="file-output-name">نام پروندهٔ برون‌داد</label>
+            <input id="file-output-name" dir="auto" type="text" value="file.kelid" autocomplete="off">
+            <div class="button-row"><button id="choose-output-dir" class="button button-outline">گزینش پوشهٔ مقصد</button><button id="download-file-container" class="button button-primary">ذخیرهٔ پروندهٔ رمز‌شده</button></div>
+            <p id="output-location" class="save-status" aria-live="polite">هنوز پرونده‌ای ذخیره نشده است.</p>
+            <p class="micro-note">مرورگر نشانی کامل پوشه را در اختیار صفحه نمی‌گذارد. پس از نوشتن، اندازهٔ پرونده دوباره سنجیده می‌شود.</p>
+          </div></article>
+        </section>
+
+        <section class="page-section" id="page-decrypt">
+          <div class="section-intro"><p>یک فایل انتخاب کنید یا متن پیام را بچسبانید. پیش از رمزگشایی می‌توانید امضا را بررسی کنید.</p></div>
+          <article class="surface-card form-card">
+            <label class="field-label" for="decrypt-file">فایل رمزنگاری‌شده</label><input id="decrypt-file" type="file" accept=".kelid,.kbackup,.kkey,.kpub,.kstatement,*/*">
+            <div class="or-divider"><span>یا</span></div>
+            <label class="field-label" for="decrypt-text">متن پیام رمزنگاری‌شده</label><textarea id="decrypt-text" dir="ltr" spellcheck="false" autocapitalize="off" rows="4" placeholder="پیام رمزنگاری‌شده را اینجا بچسبانید…"></textarea>
+            <button id="inspect-container" class="button button-outline">بررسی امضا و اطلاعات بسته</button>
+            <div id="inspect-output" class="inspect-result hidden"></div>
+            <div class="divider"></div>
+            <label class="field-label" for="decrypt-password">گذرواژه (فقط برای بسته‌های گذرواژه‌ای)</label><input id="decrypt-password" type="password" placeholder="در حالت کلید عمومی لازم نیست">
+            <button id="decrypt-container" class="button button-primary">رمزگشایی</button>
+          </article>
+          <article class="surface-card form-card large-restore">
+            <button id="decrypt-large" class="button button-outline">باز کردن پوشهٔ فایل بزرگ</button>
+            <p class="micro-note">پوشهٔ حاوی <bdi>manifest.kelid</bdi> و همهٔ بخش‌ها را انتخاب کنید. اگر بسته گذرواژه دارد، ابتدا آن را در کادر بالا وارد کنید.</p>
+            <div id="large-decrypt" class="large-status hidden">
+              <p role="status"></p><progress class="hidden" aria-label="بخش‌های بازیابی‌شده"></progress>
+              <button class="button button-quiet" type="button">لغو انتقال</button>
+              <button id="save-large" class="button button-primary hidden" type="button">انتخاب مقصد و بازیابی</button>
+            </div>
+          </article>
+          <article id="decrypt-output" class="surface-card output-card hidden"><div class="card-heading"><div><span class="eyebrow">برآیند گشودن رمز</span><h3 id="decrypt-result-heading" tabindex="-1">محتوا بازیابی و یکپارچگی آن بررسی شد</h3></div><span id="decrypt-signature-tag" class="tag">—</span></div><div id="decrypt-public-note" class="public-note-output hidden"></div><section id="signature-identity" class="signature-identity hidden" aria-live="polite"></section><div id="decrypt-message-result" class="hidden"><div class="message-label"><label for="decrypted-message">متن پیام</label><button type="button" id="copy-decrypted" class="button button-outline button-small"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg> کپی متن</button></div><textarea id="decrypted-message" dir="auto" rows="8" aria-label="متن پیام بازیابی‌شده" readonly></textarea></div><div id="decrypt-private-notes" class="hidden"></div><div id="decrypted-files" class="decrypted-files"></div><button id="download-restored-archive" class="button button-outline hidden">بازیابی همهٔ فایل‌ها و پوشه‌ها در یک فایل زیپ</button></article>
+        </section>
+
+        <section class="page-section" id="page-keys">
+          <div class="section-intro"><span class="eyebrow">هویت و خزانهٔ کلید</span><h2>هر دسته‌کلید، یک هویت مستقل.</h2><p>حساب به‌صورت پیش‌فرض یک جفت RSA و یک جفت Ed25519 دارد. برای کاربردی که نباید به این هویت مرتبط شود، دسته‌کلید مستقل بسازید.</p><div class="warning-box">نام یادآور نباید کاربرد، شغل یا هویت واقعی را نشان دهد؛ حتی کلید عمومی ممکن است پیام‌ها را به هم پیوند دهد. <a href="/help/identity.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div></div>
+          <article class="surface-card key-overview-card"><div class="card-heading"><div><span class="eyebrow">دسته‌کلیدهای محلی</span><h3>دسته‌کلیدهای موجود</h3></div></div><div id="keyset-list" class="key-list"></div></article>
+          <div class="content-grid two-col">
+            <details class="surface-card form-card advanced-box"><summary><span class="eyebrow">پیشرفته</span><strong>ساخت دسته‌کلید مستقل (برای کاربران آگاه)</strong></summary><div class="advanced-content"><div class="warning-box">این کار برای کاربر روزمره پیشنهاد نمی‌شود؛ تنها هنگام نیاز آگاهانه به هویت رمزنگاری‌شدهٔ جداگانه یا آزمون سازگاری آن را انجام دهید. برای گذار یک هویت موجود، از روند «گذار به نسل تازه» و بیانیهٔ دوسرامضا بهره ببرید.</div><div class="card-heading"><div><h3>ساخت دسته‌کلید مستقل</h3></div></div><label class="field-label" for="new-key-reminder">نام یادآور</label><div class="input-with-button"><input id="new-key-reminder" type="text" maxlength="40"><button id="suggest-key-reminder" class="button button-outline button-small">واژهٔ تصادفی</button></div><label class="field-label" for="new-key-description">توضیحات خصوصی</label><textarea id="new-key-description" rows="2" placeholder="توضیح را فقط با واژه‌های بی‌ربط بنویسید."></textarea><div class="warning-box">توضیحات یادآور نیز نباید کاربرد واقعی کلید را افشا کند. <a href="/help/reminder.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div><button id="create-keyset" class="button button-primary full">تولید دسته‌کلید مستقل</button></div></details>
+            <details class="surface-card form-card advanced-box"><summary><span class="eyebrow">پیشرفته</span><strong>گذار به نسل تازهٔ کلید (ویژهٔ نگهداری و سازگاری)</strong></summary><div class="advanced-content"><div class="card-heading"><div><h3>به‌روزرسانی نسل یک هویت</h3></div></div><label class="field-label" for="rotate-old-select">دسته‌کلید فعال قدیمی</label><select id="rotate-old-select"></select><label class="field-label" for="rotate-key-reminder">نام یادآور نسل تازه</label><div class="input-with-button"><input id="rotate-key-reminder" type="text" maxlength="40"><button id="suggest-rotate-reminder" class="button button-outline button-small">واژهٔ تصادفی</button></div><label class="field-label" for="rotate-key-description">توضیحات غیرتوصیفی</label><textarea id="rotate-key-description" rows="2"></textarea><div class="warning-box">نسل پیشین نگهداری می‌شود. برای پیوند دادن نسل تازه به هویت پیشین باید جداگانه بیانیهٔ دوسرامضا بسازید؛ دریافت‌کننده نیز باید آن را بررسی و دستی بپذیرد.</div><button id="rotate-keyset" class="button button-primary full">ساخت نسل تازه و نگهداری نسل پیشین</button></div></details>
+            <article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">کارهای کلید</span><h3>خروجی و انتقال</h3></div></div><button id="export-private-key" class="button button-outline full">خروجی دسته‌کلید رمزنگاری‌شده</button><div class="divider"></div><label class="field-label">کلید عمومی</label><p class="micro-note">فقط هنگام اشتراک‌گذاری، کلید عمومی به‌صورت فایل خوانا صادر می‌شود. در خزانهٔ محلی نیز کلید عمومی رمزنگاری‌شده باقی می‌ماند.</p><button id="export-public-key" class="button button-outline full">خروجی کلید عمومی</button><div class="divider"></div><label class="field-label">بیانیهٔ انتقال هویت به کلید تازه</label><div class="warning-box">این فایل عمداً دو کلید عمومی را به یک هویت پیوند می‌دهد. فقط وقتی صادرش کنید که واقعاً می‌خواهید دیگران بدانند کلید جدید ادامهٔ همان هویت قبلی است. <a href="/help/identity.html" target="_blank" rel="noopener">راهنما ←</a></div><label class="field-label" for="transition-old">کلید قدیمی</label><select id="transition-old"></select><label class="field-label" for="transition-new">کلید جدید</label><select id="transition-new"></select><label class="field-label" for="transition-reason">دلیل گذار (در بیانیه آشکار است)</label><input id="transition-reason" type="text" maxlength="256" value="به‌روزرسانی ساختار یا نسل کلید"><p class="micro-note">این دلیل با دو کلید امضا می‌شود و در پروندهٔ عمومی دیده خواهد شد؛ دادهٔ محرمانه ننویسید.</p><button id="export-transition" class="button button-outline full">ساخت بیانیهٔ امضاشده</button><div class="divider"></div><label class="field-label" for="verify-transition-file">بررسی بیانیهٔ انتقال دریافتی</label><input id="verify-transition-file" type="file" accept=".kelid,.kstatement,application/json"><button id="verify-transition" class="button button-outline full">اعتبارسنجی بیانیه</button><div id="verify-transition-result" class="inspect-result hidden"></div><div class="divider"></div><label class="field-label" for="import-private-file">واردکردن دسته‌کلید رمزنگاری‌شده</label><div class="warning-box">واردکردن فایل دسته‌کلید خصوصی کلیدهای قبلی را حفظ می‌کند و هویت رمزنگاری‌شدهٔ تازه نمی‌سازد؛ شناسهٔ یکتا جدید فقط شناسهٔ محلی است. برای هویت کاملاً مستقل، دسته‌کلید تازه تولید کنید. <a href="/help/identity.html" target="_blank" rel="noopener">راهنما ←</a></div><input id="import-private-file" type="file" accept=".kelid,.kkey"><label class="field-label" for="import-private-password">گذرواژهٔ فایل کلید</label><input id="import-private-password" type="password"><label class="field-label" for="import-private-reminder">نام یادآور تازه</label><input id="import-private-reminder" type="text" placeholder="مثلاً باران"><button id="import-private-key" class="button button-outline full">واردکردن کلید</button></article>
+          </div>
+
+        </section>
+
+        <section class="page-section" id="page-contacts">
+          <div class="section-intro"><span class="eyebrow">کلیدهای همگانی مخاطبان</span><h2>کلید عمومی مخاطب را وارد کنید.</h2><p>برای ارتباط یک‌به‌یک یا گروهی، هر فرد فایل <bdi dir="ltr">.kelid</bdi> خود را از راهی امن به دیگران می‌دهد. فایل عمومی شامل نام، شناسهٔ یکتا یا یادآور نیست.</p></div>
+          <div class="content-grid two-col">
+            <article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">درون‌بری کلید همگانی</span><h3>افزودن مخاطب</h3></div></div><label class="field-label" for="contact-reminder">نام یادآور محلی</label><input id="contact-reminder" type="text" placeholder="یک واژهٔ غیرتوصیفی"><label class="field-label" for="contact-description">توضیحات محلی</label><input id="contact-description" type="text" placeholder="اختیاری؛ چیزی درباره هویت واقعی ننویسید"><label class="field-label" for="contact-key-file">فایل کلید عمومی</label><input id="contact-key-file" type="file" accept=".kelid,.kpub,.json"><div class="warning-box">نام محلی فقط در این حساب نمایش داده می‌شود. در پیام رمزنگاری‌شده به مخاطب یا سرور منتقل نمی‌شود. <a href="/help/identity.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div><button id="import-contact" class="button button-primary full">واردکردن کلید عمومی</button></article>
+            <article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">هم‌رسانی کلید همگانی</span><h3>اشتراک کلید عمومی شما</h3></div></div><p class="muted">یک دسته‌کلید را انتخاب کنید و فایل <bdi dir="ltr">.kelid</bdi> را برای مخاطب بفرستید. این فایل عمداً عمومی است و شامل کلید خصوصی یا نام یادآور نیست.</p><label class="field-label" for="share-keyset-select">دسته‌کلید</label><select id="share-keyset-select"></select><button id="share-public-key" class="button button-outline full">ذخیرهٔ کلید عمومی</button></article>
+          </div>
+          <article class="surface-card key-overview-card"><div class="card-heading"><div><span class="eyebrow">دفترچهٔ مخاطبان</span><h3>مخاطبان محلی</h3></div></div><div id="contact-list" class="contact-list"></div></article>
+        </section>
+
+        <section class="page-section" id="page-groups">
+          <div class="section-intro"><span class="eyebrow">رمزنگاری چندگیرنده‌ای <small class="technical-term">(MULTI-RECIPIENT ENCRYPTION)</small></span><h2>یک بسته برای چند گیرنده.</h2><p>هر عضو گروه با کلید خصوصی خودش همان بسته را باز می‌کند. نام، شناسه و تعداد گیرندگان از هدر بیرونی قابل‌استخراج نیست.</p><div class="warning-box">تعداد جایگاه‌های رمزنگاری‌شده ثابت است، اما اندازهٔ فایل و الگوی ارسال ممکن است همچنان اطلاعات جانبی افشا کند. <a href="/help/groups.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div></div>
+          <div class="content-grid two-col"><article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">ساخت گروه</span><h3>گروه محلی بساز</h3></div></div><label class="field-label" for="group-name">نام یادآور گروه</label><input id="group-name" type="text" placeholder="نام غیرتوصیفی"><label class="field-label">اعضای گروه (حداکثر ۷ نفر)</label><div id="group-members" class="selection-list"></div><button id="create-group" class="button button-primary full">ساخت گروه</button></article><article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">روش کار</span><h3>محرمانگی گیرندگان</h3></div></div><p class="muted">در قالب فعلی، هفت جایگاه هم‌اندازه برای کلیدهای RSA وجود دارد. جایگاه‌های خالی با دادهٔ تصادفی پر می‌شوند؛ گیرنده‌ها شناسه یا نام یکدیگر را در فایل نمی‌بینند.</p><p class="muted">برای رمزگشایی گروهی، بسته را هر عضو دریافت می‌کند و با خزانهٔ خودش باز می‌کند. این نسخه هماهنگ‌سازی، مدیریت عضویت یا پیام‌رسان داخلی ندارد.</p></article></div>
+          <article class="surface-card key-overview-card"><div class="card-heading"><div><span class="eyebrow">گروه‌های همین دستگاه</span><h3>گروه‌های ساخته‌شده</h3></div></div><div id="group-list" class="contact-list"></div></article>
+        </section>
+
+        <section class="page-section" id="page-plugins">
+          <div class="plugin-toolbar">
+            <input id="plugin-search" type="search" placeholder="جست‌وجوی افزونه…" aria-label="جست‌وجوی افزونه" autocomplete="off">
+            <select id="plugin-filter" aria-label="وضعیت افزونه">
+              <option value="all">همه</option><option value="installed">نصب‌شده</option>
+              <option value="enabled">فعال</option><option value="local">شخصی</option>
+            </select>
+            <button type="button" class="button button-outline" id="plugin-import">نصب از فایل</button>
+            <input id="plugin-upload" type="file" accept=".kelidplugin,.json" hidden>
+            <button type="button" class="button button-primary" id="plugin-build">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> ساخت افزونه
+            </button>
+          </div>
+          <div class="plugin-meta">
+            <span id="plugin-summary" role="status"></span>
+            <button id="plugin-disable-all" class="button button-quiet button-small" disabled>غیرفعال‌سازی همه</button>
+          </div>
+          <p class="field-error" id="plugin-error" role="alert"></p>
+          <div id="plugin-list" class="plugin-catalog"></div>
+          <p class="micro-note">افزونه‌ها فقط با انتخاب شما روی همین دستگاه اجرا می‌شوند. تنظیمات هر حساب جداست.</p>
+          <p id="plugin-save-status" class="micro-note" role="status"></p>
+        </section>
+
+        <section class="page-section" id="page-backup">
+          <div class="section-intro"><span class="eyebrow">پشتیبان‌گیری و جابه‌جایی</span><h2>پشتیبان‌گیری و انتقال حساب</h2><p>خروجی‌ها با گذرواژهٔ مستقل رمزنگاری می‌شوند. برای بازیابی حساب، گذرواژهٔ پشتیبان و یک گذرواژهٔ تازه برای خزانه انتخاب می‌کنی.</p><div class="warning-box">از دست‌دادن گذرواژهٔ پشتیبان ممکن است بازیابی اطلاعات را ناممکن کند. نسخهٔ پشتیبان را در محلی امن و جداگانه نگه دارید. <a href="/help/backup.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div></div>
+          <div class="content-grid two-col"><article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">برون‌بری حساب</span><h3>پشتیبان کامل حساب</h3></div></div><button id="export-backup" class="button button-primary full">ذخیرهٔ پشتیبان رمزنگاری‌شده</button><p class="micro-note">شامل دسته‌کلیدها، مخاطبان و گروه‌ها؛ همهٔ داده‌ها رمزنگاری‌شده هستند.</p></article><article class="surface-card form-card">
+            <h3>بازیابی حساب</h3><p class="muted">با فایل پشتیبان و گذرواژهٔ آن، حساب را با نامی تازه روی این دستگاه بازیابی کنید.</p>
+            <button id="restore-account" class="button button-outline full"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-restore"/></svg> بازیابی از پشتیبان</button>
+          </article></div>
+          <article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">نام یادآور محلی</span><h3>ویرایش نام و توضیحات حساب</h3></div></div><div class="content-grid two-col"><div><label class="field-label" for="account-reminder-edit">نام یادآور جدید</label><input id="account-reminder-edit" type="text" maxlength="40"><button id="rename-account" class="button button-outline full">ذخیرهٔ نام یادآور</button></div><div><label class="field-label" for="account-description-edit">توضیحات خصوصی</label><textarea id="account-description-edit" rows="2" placeholder="توضیحات غیرتوصیفی؛ درون خزانه رمزنگاری می‌شود."></textarea><button id="save-account-description" class="button button-outline full">ذخیرهٔ توضیحات</button></div></div><div class="warning-box">نام یادآور در فهرست محلی قابل‌خواندن است؛ توضیحات در خزانه رمزنگاری می‌شوند. در هیچ‌کدام کاربرد واقعی را ننویسید. <a href="/help/reminder.html" target="_blank" rel="noopener">راهنما ←</a></div></article>
+          <article class="surface-card form-card"><div class="card-heading"><div><span class="eyebrow">مدیریت گذرواژه</span><h3>تغییر گذرواژهٔ حساب</h3></div></div><div class="content-grid three-col"><div><label class="field-label" for="old-password">گذرواژهٔ فعلی</label><input id="old-password" type="password"></div><div><label class="field-label" for="new-password">گذرواژهٔ جدید</label><input id="new-password" type="password"></div><div><label class="field-label" for="new-password-confirm">تکرار گذرواژهٔ جدید</label><input id="new-password-confirm" type="password"></div></div><button id="change-password" class="button button-outline">به‌روزرسانی گذرواژه</button><p class="micro-note">هر از گاهی وضعیت گذرواژه را بازبینی کنید؛ تغییر اجباری و بی‌دلیل لازم نیست، اما در صورت احتمال افشا فوراً آن را عوض کنید. <a href="/help/password.html" target="_blank" rel="noopener">راهنمای گذرواژه ←</a></p></article>
+        </section>
+
+        <section class="page-section" id="page-audit">
+          <div class="section-intro"><span class="eyebrow">گزارش امنیتی</span><h2>رویدادها و نشست‌های باز</h2><p>این گزارش تنها فرادادهٔ رویدادها را نگه می‌دارد. گذرواژه، کلید خصوصی، متن پیام، نام پرونده و دادهٔ محرمانه در آن نوشته نمی‌شود.</p></div>
+          <article class="surface-card form-card">
+            <div class="card-heading"><div><h3>نشست‌های باز</h3></div><button id="refresh-sessions" class="button button-outline button-small">نوسازی</button></div>
+            <p id="idle-policy" class="muted"></p>
+            <div id="session-list" class="contact-list"></div>
+          </article>
+          <article class="surface-card form-card">
+            <div class="card-heading"><div><h3>گزارش رویدادها</h3></div><button id="refresh-audit" class="button button-outline button-small">نوسازی گزارش</button></div>
+            <div class="audit-search"><input id="audit-search" type="search" placeholder="جست‌وجو در رویدادها"><button id="search-audit" class="button button-outline">جست‌وجو</button></div>
+            <div id="audit-list" class="audit-list"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="plugin-editor" class="modal-dialog" aria-labelledby="plugin-editor-title">
+    <form class="modal-content" id="plugin-form">
+      <h2 id="plugin-editor-title">ساخت افزونه</h2>
+      <label class="field-label" for="plugin-name">نام نمایشی</label>
+      <input id="plugin-name" required maxlength="64" placeholder="مثلاً ویرایش فارسی">
+      <label class="field-label" for="plugin-slug">شناسهٔ کوتاه انگلیسی</label>
+      <div class="slug-field" dir="ltr"><span>local.</span><input id="plugin-slug" required maxlength="48" placeholder="persian-tools" spellcheck="false"></div>
+      <div class="plugin-meta">
+        <strong>ترتیب اجرا</strong>
+        <button type="button" id="plugin-add-step" class="button button-outline button-small">+ افزودن گام</button>
+      </div>
+      <div id="plugin-steps"></div>
+      <div class="field-error" id="plugin-editor-error" role="alert"></div>
+      <div class="modal-actions">
+        <button type="button" class="button button-quiet" data-dismiss>انصراف</button>
+        <button id="plugin-preview" class="button button-primary">پیش‌نمایش</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="plugin-review" class="modal-dialog small-dialog" aria-labelledby="plugin-review-title">
+    <div class="modal-content">
+      <h2 id="plugin-review-title">بررسی افزونه</h2>
+      <div id="plugin-review-details"></div>
+      <p class="warning-box">این تعریف شخصی است و ناشر آن تأیید نشده است. پس از نصب یا به‌روزرسانی، افزونه غیرفعال می‌ماند.</p>
+      <div class="field-error" id="plugin-review-error" role="alert"></div>
+      <div class="modal-actions">
+        <button type="button" class="button button-quiet" data-dismiss>بازگشت</button>
+        <button type="button" id="plugin-accept" class="button button-primary">نصب</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="plugin-runner" class="modal-dialog" aria-labelledby="plugin-run-title">
+    <div class="modal-content">
+      <h2 id="plugin-run-title"></h2>
+      <p class="micro-note" id="plugin-description"></p>
+      <select id="plugin-operation" aria-label="عملیات"></select>
+      <label id="plugin-input-label" class="field-label"></label>
+      <input id="plugin-file" type="file">
+      <textarea id="plugin-text" rows="5" dir="auto" autocomplete="off" spellcheck="false"></textarea>
+      <div class="field-error" id="plugin-run-error" role="alert"></div>
+      <div class="modal-actions">
+        <button class="button button-quiet" type="button" data-dismiss>بستن</button>
+        <button class="button button-primary" id="plugin-run" type="button">اجرا</button>
+      </div>
+      <div id="plugin-result" hidden>
+        <div class="plugin-meta">
+          <label for="plugin-output">نتیجه</label>
+          <button type="button" class="button button-outline button-small" id="plugin-copy">کپی</button>
+          <button type="button" class="button button-outline button-small" id="plugin-reuse" hidden>انتقال به ورودی</button>
+        </div>
+        <textarea id="plugin-output" dir="auto" rows="4" readonly></textarea>
+        <div role="status" id="plugin-copy-status" class="micro-note"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="command-palette" class="modal-dialog command-palette" aria-labelledby="palette-title">
+    <div class="modal-content">
+      <div class="palette-header"><div><span class="eyebrow">کلید</span><h2 id="palette-title">رفتن به بخش‌ها</h2></div><button id="close-palette" type="button" class="button button-quiet" aria-label="بستن میانبرها">×</button></div>
+      <label for="palette-search" class="field-label">نام بخش یا کار را بنویس</label>
+      <input id="palette-search" type="search" autocomplete="off" spellcheck="false" placeholder="مثلاً: فایل، پیام یا پشتیبان">
+      <p id="palette-count" class="micro-note" role="status"></p>
+      <ul id="palette-results" class="palette-results"></ul>
+      <p class="micro-note"><kbd dir="ltr">↑ ↓</kbd> جابه‌جایی · <kbd dir="ltr">Enter</kbd> بازکردن · <kbd dir="ltr">Esc</kbd> بستن</p>
+    </div>
+  </dialog>
+  <dialog id="export-dialog" class="modal-dialog small-dialog" aria-labelledby="export-title" aria-describedby="export-target">
+    <form id="export-form" class="modal-content" method="dialog" autocomplete="off">
+      <h2 id="export-title">تأیید خروجی</h2>
+      <p class="muted" id="export-target"></p>
+      <label class="field-label" for="export-account-password">گذرواژهٔ فعلی حساب</label>
+      <input id="export-account-password" type="password" autocomplete="off" required autofocus>
+      <label class="field-label" for="export-file-password">گذرواژهٔ فایل خروجی</label>
+      <input id="export-file-password" type="password" autocomplete="new-password" placeholder="حداقل ۱۲ نویسه" required>
+      <p class="micro-note">برای فایل گذرواژه‌ای جدا انتخاب کنید. هنگام بازیابی به آن نیاز دارید.</p>
+      <div id="export-error" class="field-error" role="alert"></div>
+      <div class="modal-actions">
+        <button id="export-cancel" class="button button-quiet" type="button">انصراف</button>
+        <button id="export-submit" class="button button-primary" type="submit">تأیید و ذخیره</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="restore-dialog" class="modal-dialog small-dialog" aria-labelledby="restore-title">
+    <form id="restore-form" class="modal-content">
+      <h2 id="restore-title">بازیابی از پشتیبان</h2>
+      <p class="muted">برای حساب بازیابی‌شده یک نام و گذرواژهٔ تازه انتخاب کنید. حساب‌های فعلی حفظ می‌شوند.</p>
+      <label class="field-label" for="backup-import-file">فایل <bdi dir="ltr">.kelid</bdi> یا نسخهٔ پشتیبان قدیمی</label><input id="backup-import-file" type="file" accept=".kelid,.kbackup">
+      <label class="field-label" for="backup-import-password">گذرواژهٔ پشتیبان</label><input id="backup-import-password" type="password">
+      <label class="field-label" for="backup-new-reminder">نام یادآور در این دستگاه</label><input id="backup-new-reminder" type="text" placeholder="واژهٔ غیرتوصیفی تازه">
+      <label class="field-label" for="backup-new-password">گذرواژهٔ تازهٔ خزانه</label><input id="backup-new-password" type="password">
+      <div class="modal-actions">
+        <button type="button" class="button button-quiet" id="restore-cancel">انصراف</button>
+        <button id="import-backup" class="button button-primary">بازیابی حساب</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog aria-label="ساخت حساب" id="create-dialog" class="modal-dialog">
+    <form method="dialog" class="modal-content" id="create-account-form">
+      <div class="modal-top"><span class="tag tag-green">راه‌اندازی حساب</span><span id="wizard-step">گام ۱ از ۳</span></div>
+      <div class="progress-track"><span id="wizard-progress"></span></div>
+      <section class="wizard-panel active" data-step="1">
+        <h2>انتخاب نام حساب</h2><p class="muted">برای پیدا کردن حساب، یک واژه مثل «باران» انتخاب کنید.</p>
+        <label class="field-label" for="account-reminder">نام یادآور</label><div class="input-with-button"><input id="account-reminder" type="text" maxlength="40" required><button id="suggest-account-reminder" type="button" class="button button-outline button-small">واژهٔ تصادفی</button></div>
+        <label class="field-label" for="account-description">توضیحات یادآور (اختیاری)</label><textarea id="account-description" rows="2" placeholder="از توضیح‌های غیرمرتبط با کاربرد واقعی استفاده کنید."></textarea>
+        <div class="warning-box">برنامه‌های دیگر ممکن است این نام را ببینند. از نام واقعی یا واژه‌ای که کاربرد حساب را مشخص می‌کند استفاده نکنید. <a href="/help/reminder.html" target="_blank" rel="noopener">راهنمای نام‌گذاری</a></div>
+        <label class="check-row strong-check"><input id="reminder-guide-read" type="checkbox"><span>راهنمای نام‌گذاری را خواندم و نام غیرتوصیفی انتخاب کردم.</span></label>
+      </section>
+      <section class="wizard-panel" data-step="2">
+        <h2>انتخاب گذرواژه</h2><p class="muted">این گذرواژه کلید رمزنگاری خزانه را می‌سازد. خود گذرواژه ذخیره نمی‌شود.</p>
+        <label class="field-label" for="account-password">گذرواژه</label><input id="account-password" type="password" autocomplete="new-password" minlength="12">
+        <div class="strength-meter"><div id="password-strength-bar"></div></div><div id="password-strength-text" class="strength-text">حداقل ۱۲ نویسه</div>
+        <label class="field-label" for="account-password-confirm">تکرار گذرواژه</label><input id="account-password-confirm" type="password" autocomplete="new-password">
+        <div class="warning-box">فقط فهرست محلی گذرواژه‌های رایج بررسی می‌شود. از یک گذرواژهٔ تازه و منحصربه‌فرد استفاده کنید. <a href="/help/password.html" target="_blank" rel="noopener">ادامه را بخوانید</a></div>
+        <label class="check-row strong-check"><input id="remembered-password" type="checkbox"><span>گذرواژه را حفظ کرده‌ام و نسخهٔ پشتیبان امنی از آن دارم.</span></label>
+      </section>
+      <section class="wizard-panel" data-step="3">
+        <h2>تأیید و ساخت حساب</h2><p class="muted">در این مرحله یک جفت کلید RSA-3072 برای رمزنگاری و یک جفت Ed25519 برای امضای دیجیتال روی همین دستگاه تولید می‌شود.</p>
+        <div class="setup-summary"><div><span>نام یادآور</span><b id="summary-reminder">—</b></div><div><span>خزانه</span><b>رمزنگاری‌شده با Argon2id + AES-256-GCM</b></div><div><span>کلیدها</span><b>RSA-3072 + Ed25519</b></div><div><span>محل تولید</span><b>همین دستگاه؛ بدون ارسال به شبکه</b></div></div>
+        <div class="warning-box">از پرونده‌های خزانه محافظت کنید. اگر هم دستگاه و هم گذرواژه را از دست بدهید و نسخهٔ پشتیبان نداشته باشید، بازیابی کلیدها ممکن نیست.</div>
+      </section>
+      <div class="modal-actions"><button id="wizard-cancel" type="button" class="button button-quiet">انصراف</button><div><button id="wizard-back" type="button" class="button button-outline hidden">بازگشت</button><button id="wizard-next" type="button" class="button button-primary">ادامه</button><button id="wizard-create" type="button" class="button button-primary hidden">تولید کلیدها و ساخت حساب</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="unlock-dialog" aria-label="گشودن خزانه" class="modal-dialog small-dialog"><form method="dialog" class="modal-content" id="unlock-form"><h2>ورود به حساب</h2><p id="unlock-reminder-label" class="muted">—</p><label class="field-label" for="unlock-password">گذرواژه</label><input id="unlock-password" type="password" autocomplete="current-password"><div class="modal-actions"><button id="unlock-cancel" type="button" class="button button-quiet">انصراف</button><button id="unlock-submit" type="submit" class="button button-primary">ورود به حساب</button></div></form></dialog>
+  <dialog id="rename-keyset-dialog" class="modal-dialog small-dialog"><form method="dialog" class="modal-content"><h2>ویرایش نام دسته‌کلید</h2><label class="field-label" for="rename-keyset-reminder">نام یادآور</label><input id="rename-keyset-reminder" type="text" maxlength="40"><label class="field-label" for="rename-keyset-description">توضیحات خصوصی</label><textarea id="rename-keyset-description" rows="3"></textarea><div id="rename-keyset-error" class="field-error" role="alert"></div><div class="modal-actions"><button id="rename-keyset-cancel" type="button" class="button button-quiet">انصراف</button><button id="rename-keyset-submit" type="button" class="button button-primary">ذخیره</button></div></form></dialog>
+  <dialog id="confirm-dialog" class="modal-dialog small-dialog"><div class="modal-content"><h2 id="confirm-title">تأیید عملیات</h2><p id="confirm-copy" class="muted"></p><div class="modal-actions"><button id="confirm-cancel" class="button button-quiet">انصراف</button><button id="confirm-yes" class="button button-primary">تأیید</button></div></div></dialog>
+</body>
+</html>

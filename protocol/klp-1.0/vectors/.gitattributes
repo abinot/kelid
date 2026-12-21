@@ -1,0 +1,4 @@
+# Keep archived test bytes intact on checkouts with automatic newline conversion.
+*.kelid binary
+*.asc -text
+index.json text eol=lf

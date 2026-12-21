@@ -1,0 +1,80 @@
+{
+  "profile": "KLP-1.0-draft.1",
+  "producer": "kelid-client 0.2.9",
+  "files": {
+    "signed.kelid": {
+      "bytes": 968,
+      "sha256": "38c78a8cd9eaf9d81d580d1c12e7c507a136c544460e90b9d104d196123d62a4",
+      "type": "ENCRYPTED_CONTAINER",
+      "offset": 478,
+      "aad_bytes": 109,
+      "cipher_bytes": 315,
+      "signer": "DD9A AD8E 1EDA BDBD 7838 21A3 37F9 B243 FBC6 75D2 3F08 AF68 D2A7 54E2 23C8 C939"
+    },
+    "binary.kelid": {
+      "bytes": 1316,
+      "sha256": "43fccfb5522faf4bdb5f0f1dd8a209373ab09da765d5e0e05c58fc59e2a7e725",
+      "type": "ENCRYPTED_CONTAINER",
+      "offset": 478,
+      "aad_bytes": 54,
+      "cipher_bytes": 782,
+      "signer": null
+    },
+    "recipients.kelid": {
+      "bytes": 3633,
+      "sha256": "6812a1a006202b29cf6ebc6803fdf48fe175ed0ccb31aa506d1d10180b8b9f38",
+      "type": "ENCRYPTED_CONTAINER",
+      "offset": 478,
+      "aad_bytes": 2774,
+      "cipher_bytes": 315,
+      "signer": "DD9A AD8E 1EDA BDBD 7838 21A3 37F9 B243 FBC6 75D2 3F08 AF68 D2A7 54E2 23C8 C939"
+    },
+    "old-public.kelid": {
+      "bytes": 1204,
+      "sha256": "026afda44e44ebb5b0cf4f673ca2d3c1bd5dc02795ede0d98aa8bc26701a6693",
+      "type": "PUBLIC_KEY",
+      "offset": 459,
+      "identity": "D433 CAA5 E16A 6FB0 99BB 2A2D E904 A17E EC19 7B76 655C EA1F 83CC 3DFF 0A7D AB5D"
+    },
+    "new-public.kelid": {
+      "bytes": 1204,
+      "sha256": "6b8a9129ab6faaa655b17f506e03e633400f19cf1c7fa42df8ad565975bf4765",
+      "type": "PUBLIC_KEY",
+      "offset": 459,
+      "identity": "44A9 C81F 5FC8 B790 37BD 85D4 A19A 1415 5509 33E9 2F82 6F69 C60D C1F1 AE52 7340"
+    },
+    "transition.kelid": {
+      "bytes": 2446,
+      "sha256": "319a978346eca6d0d6f333e77b18edbfcb439e145492fae702469a4ce9d4228f",
+      "type": "KEY_STATEMENT",
+      "offset": 501
+    },
+    "signed.asc": {
+      "bytes": 723,
+      "sha256": "54a0e5bf95c5d8f587d71573018256960c61eb8c8dc6b5d1fd33f2b888c60f7f"
+    }
+  },
+  "public_test_password": "KLP-1.0-public-fixture-2026!",
+  "message": "درود، کلید!\r\nمی‌نویسم 🔑",
+  "public_note": "نمونهٔ عمومی",
+  "binary_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff00ff00",
+  "binary_name": "آزمون/sample.bin",
+  "base42": [
+    {
+      "hex": "",
+      "text": "اااااا"
+    },
+    {
+      "hex": "00",
+      "text": "اااااباااااا"
+    },
+    {
+      "hex": "00ff0000",
+      "text": "اااااثاجشقیچ"
+    },
+    {
+      "hex": "d8afd8b1d988d8afd88c20daa9d984db8cd8af210d0ad985db8ce2808cd986d988db8cd8b3d98520f09f9491",
+      "text": "اااابپم۲زهاگم۶۴م۹دم۱قجاهغ۱۰طد۹طتصمژتبنژطوظنحیج۱لطتضصگ۷ضق۵صدچقتن۷خ۴ه۵شجج۳"
+    }
+  ]
+}
