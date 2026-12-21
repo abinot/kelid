@@ -1,89 +1,89 @@
-# Abinot Kelid
+# اَبینوت کلید
 
-![Abinot Kelid — offline encryption for messages and files](assets/abinot-kelid-banner.svg)
+![اَبینوت کلید — نهان‌سازی آفلاین پیام و پرونده](assets/abinot-kelid-banner.svg)
 
-**🇺🇸 American English (current)** · [🇮🇷 فارسی](README.fa.md)
+**🇮🇷 فارسی (کنونی)** · [🇺🇸 American English](README.en.md)
 
-**Abinot Kelid** (Persian: **اَبینوت کلید**) is a local-first tool for managing encrypted identities and exchanging encrypted messages and files. It is designed for people who want to keep their cryptographic identity on their own device and make deliberate decisions about who receives their data.
+**اَبینوت کلید** کارافزاری محلی برای نگهداری هویت‌های نهان‌نگارانه و تبادل پیام و پروندهٔ نهان‌شده است. این کارافزار برای کسانی ساخته شده که می‌خواهند هویت رمزنگارانهٔ خود را روی دستگاه خویش نگه دارند و دربارهٔ گیرندگان داده‌ها آگاهانه تصمیم بگیرند.
 
-- **Creators:** **اَبینوت و fenrosys**
-- **Persian product name:** اَبینوت کلید
-- **Latin brand:** `Abinot` (always written with a capital `A`)
-- **Full Latin name:** `Abinot Kelid`
-- **Repository:** <https://github.com/Abinot/Kelid>
-- **License:** GNU General Public License v3.0 — see [`LICENSE`](LICENSE)
-- This project is not a commercial product or hosted service.
-- There is **no central server and no cloud sync**. `kelid serve` opens only a local web gateway on the same device.
+- **سازندگان:** **اَبینوت و fenrosys**
+- **نام پارسی کارافزار:** اَبینوت کلید
+- **نام لاتین برند:** `Abinot` (همواره با `A` بزرگ)
+- **نام کامل لاتین:** `Abinot Kelid`
+- **مخزن:** <https://github.com/Abinot/Kelid>
+- **پروانه:** GNU General Public License v3.0 — نگاه کنید به [`LICENSE`](LICENSE)
+- این پروژه کالا یا خدمت بازرگانی و میزبانی‌شده نیست.
+- **هیچ سرور مرکزی یا همگام‌سازی ابری ندارد.** فرمان `kelid serve` تنها درگاه وب محلی همان دستگاه را باز می‌کند.
 
-> **Status:** This is version `0.4.1` and remains an early implementation. It has **not** undergone an independent cryptographic or security audit. Treat it as a work in progress and review the trust boundaries in [`SECURITY.md`](SECURITY.md) before relying on it for high-value data.
+> **وضعیت:** نگارش `0.4.1` همچنان پیاده‌سازی آغازین است و **بازبینی مستقل نهان‌نگاری یا امنیتی** بر آن انجام نشده است. پیش از تکیه بر این کارافزار برای داده‌های بسیار ارزشمند، مرزهای اعتماد در [`SECURITY.fa.md`](SECURITY.fa.md) را بخوانید.
 
-## Key Exchange Protocol (KLP)
+## پروتکل تبادل کلید (KLP)
 
-The [KLP 1.0 draft](protocol/klp-1.0/README.md) documents the exchange format implemented in the current codebase together with binary test vectors. To check the vectors without starting the application, install the project dependencies and run this from the repository root:
+[پیش‌نویس KLP 1.0](protocol/klp-1.0/README.fa.md) قالب تبادل پیاده‌شده در کد کنونی و بردارهای آزمون باینری را مستند می‌کند. برای بررسی بردارها بدون اجرای برنامه، پس از نصب وابستگی‌ها از ریشهٔ پروژه اجرا کنید:
 
 ```bash
 python -I protocol/klp-1.0/check_vectors.py
 ```
 
-See [protocol test scope and review notes](protocol/klp-1.0/REVIEW.md). KLP 1.0 is still a **draft**; public review and formal ratification have not happened yet.
+[دامنهٔ آزمون و یادداشت‌های بازبینی پروتکل](protocol/klp-1.0/REVIEW.fa.md) را نیز ببینید. KLP 1.0 هنوز **پیش‌نویس** است و بازبینی عمومی و تثبیت رسمی آن انجام نشده است.
 
-To integrate KLP into a Python application, read the [Python SDK guide](docs/en/sdk-guide.md) and the [runnable example](examples/klp_sdk.py). The SDK passes data through the application's cryptographic primitives and format code; it keeps a packet in memory.
+برای افزودن KLP به یک برنامهٔ پایتون، [راهنمای SDK پایتون](اسناد/راهنمای-SDK.md) و [نمونهٔ قابل اجرا](examples/klp_sdk.py) را بخوانید. این SDK داده را از مسیرهای رمزنگاری و قالب خود برنامه می‌گرداند و بسته را در حافظه نگه می‌دارد.
 
-## Before upgrading to 0.4.0
+## پیش از ارتقا به ۰٫۴٫۰
 
-- Create a backup with the previous release and keep it separately. Version 0.3 does not understand the active plugin permission fields stored in 0.4 backups.
-- Re-select plugin permissions for each account. See the [plugin permissions guide](docs/en/plugin-permissions.md).
-- For private-key export and backups in the web interface, enter the account's current password. If you built a local client, include the `account_password` field in both requests. See the [export confirmation guide](docs/en/export-confirmation.md).
+- با نسخهٔ پیشین پشتیبان بگیرید و آن را جداگانه نگه دارید. نسخهٔ ۰٫۳ فیلدهای مجوز افزونهٔ فعال را که در پشتیبان‌های ۰٫۴ ذخیره می‌شوند نمی‌شناسد.
+- مجوزهای افزونه را برای هر حساب دوباره انتخاب کنید. [راهنمای مجوزهای افزونه](اسناد/مجوز-افزونه.md) را ببینید.
+- برای برون‌بری کلید خصوصی و پشتیبان در رابط وب، گذرواژهٔ فعلی حساب را وارد کنید. اگر کلاینت محلی ساخته‌اید، فیلد `account_password` را به هر دو درخواست بیفزایید. [راهنمای تأیید خروجی](اسناد/تایید-خروجی.md) را ببینید.
 
-## Persian interface guide
+## راهنمای رابط پارسی
 
-Open **راهنما** (“Help”) from the top of the application or the mobile menu to learn about creating an account, encrypting data, restoring messages, and making backups. The [help page](src/kelid/web/help/start.html) is part of the local web interface.
+از بالای برنامه یا منوی موبایل، **راهنما** را برای آشنایی با ساخت حساب، نهان‌سازی، بازیابی پیام و پشتیبان‌گیری باز کنید. [صفحهٔ راهنما](src/kelid/web/help/start.html) بخشی از رابط وب محلی است.
 
-On mobile, **خانه** (Home), **پیام** (Message), **فایل** (File), **رمزگشایی** (Decrypt), and **افزونه‌ها** (Plugins) are available from the bottom bar. The interface uses a fixed dark theme in this release; there is no theme toggle and the browser only displays the dark theme. On narrow screens, the sidebar becomes a mobile drawer.
+روی موبایل، **خانه**، **پیام**، **فایل**، **رمزگشایی** و **افزونه‌ها** از نوار پایین در دسترس‌اند. ظاهر برنامه در این نگارش پوستهٔ تاریک ثابت دارد؛ دکمهٔ تغییر پوسته وجود ندارد و مرورگر تنها همان پوستهٔ تاریک را نشان می‌دهد. در نمایشگرهای باریک، نوار کناری به کشوی موبایل تبدیل می‌شود.
 
-In **کلید عمومی** (Public key) mode, select at least one recipient from the list. To open the packet with the current account as well, enable the option to add this account. To send to someone else, use **افزودن مخاطب** (Add contact), enter their public key, and verify the fingerprint separately. If you change the message text, recipients, or settings after creating a packet, the previous output is hidden and you must encrypt again.
+در حالت **کلید عمومی**، دست‌کم یک گیرنده را از فهرست انتخاب کنید. اگر می‌خواهید بسته را با همین حساب نیز باز کنید، گزینهٔ افزودن این حساب را فعال کنید. برای فرستادن به شخص دیگر، از **افزودن مخاطب** استفاده کنید، کلید عمومی او را وارد کنید و اثرانگشتش را جداگانه بررسی کنید. پس از ساخت بسته، اگر متن، گیرندگان یا تنظیمات را عوض کنید، خروجی قبلی پنهان می‌شود و باید دوباره نهان‌سازی کنید.
 
-## Current state
+## جایگاه کنونی
 
-Version `0.4.1` is a base release for further development. Each open account in the web interface locks separately after **15 minutes of inactivity**. You can see the remaining time on the **گزارش و نشست‌ها** (Reports and sessions) page. Unsaved text is cleared from the page when the session locks. You can change the timeout for a single run with `kelid serve --idle-minutes 5`; the accepted range is **1–240 minutes**.
+نگارش `0.4.1` یک نمونهٔ آغازین برای گسترش است. هر حساب باز در رابط وب پس از **۱۵ دقیقه بی‌کاری** جداگانه قفل می‌شود. زمان باقی‌مانده را در صفحهٔ **گزارش و نشست‌ها** می‌بینید. متن ذخیره‌نشده با قفل شدن از صفحه پاک می‌شود. می‌توانید این زمان را برای یک اجرا با `kelid serve --idle-minutes 5` تغییر دهید؛ بازهٔ پذیرفته‌شده **۱ تا ۲۴۰ دقیقه** است.
 
-Changes to accounts, contacts, groups, and keys enter the active session after being saved. If deleting a contact fails to write to disk, a later edit does not record that deletion. If the application reports an unknown save state, reopen the account and verify the recipient's name and key fingerprint before sending a message. See [crash recovery and save-failure boundaries](SECURITY.md#save-error-recovery).
+تغییرهای حساب، مخاطب، گروه و کلید پس از ذخیره وارد نشست می‌شوند. اگر ذخیرهٔ حذف مخاطب با خطای نوشتن روبه‌رو شود، ویرایش بعدی آن حذف را ثبت نمی‌کند. اگر برنامه وضعیت ذخیره را نامشخص اعلام کرد، حساب را دوباره باز کنید و پیش از ارسال پیام، نام و اثرانگشت کلید گیرنده را بررسی کنید. [مرزهای بازیابی خطای ذخیره](SECURITY.fa.md#بازیابی-خطای-ذخیره) را ببینید.
 
-### What is in the current base
+### آنچه در پایه هست
 
-- Multiple separate accounts, each with its own vault stored in its own file.
-- Reminder names and random account identifiers kept in `registry.json`.
-- Per-account data stored encrypted in `account_<uuid>.kvlt`.
-- RSA-3072 and Ed25519 keysets.
-- AES-256-GCM encryption and password-based key derivation with Argon2id.
-- Message encryption with either a password or a recipient's public key.
-- Optional Ed25519 message signatures and signature verification.
-- Multiple files packed into a `.kelid` container; the format ceiling is 4 GiB and large data is encrypted in 70 MiB chunks. Current paths still construct payloads in memory.
-- Manual public-key import and address book of contacts.
-- Small groups of up to 7 recipients.
-- Encrypted backups and private keyset export protected by a separate password.
-- Key-transition statements with proof of possession of the new key and a signature by the previous key.
-- A local HTTP API and command-line tool.
+- چند حساب جداگانه و خزانهٔ مجزای هر حساب در پروندهٔ خودش.
+- نگهداری نام یادآور و شناسهٔ تصادفی حساب‌ها در `registry.json`.
+- نگهداری دادهٔ هر حساب به‌صورت نهان‌شده در `account_<uuid>.kvlt`.
+- دسته‌کلیدهای RSA-3072 و Ed25519.
+- نهان‌سازی با AES-256-GCM و ساخت کلید از گذرواژه با Argon2id.
+- نهان‌سازی پیام با گذرواژه یا کلید همگانی گیرنده.
+- امضای اختیاری Ed25519 و وارسی امضا.
+- بسته‌بندی چند پرونده در ظرف `.kelid`؛ سقف قالب ۴ GiB و نهان‌سازی داده‌های بزرگ در قطعه‌های ۷۰ MiB. مسیرهای کنونی همچنان بار داده را در حافظه می‌سازند.
+- درون‌بردن دستی کلید همگانی و دفترچهٔ مخاطبان.
+- گروه‌های کوچک تا ۷ گیرنده.
+- پشتیبان نهان‌شده و برون‌بری دسته‌کلید نهانی با گذرواژهٔ جداگانه.
+- بیانیهٔ گذار کلید با گواهی در دست داشتن کلید نو و امضای کلید پیشین.
+- درگاه برنامه‌نویسی HTTP محلی و خط فرمان.
 
-### What is not implemented yet
+### آنچه هنوز انجام نشده
 
-- Automatic inclusion of other same-device accounts in an account's address book.
-- Automatic linking of a signer's fingerprint to a contact name.
-- A global, searchable event log.
-- A live, verifiable activity graph in the web interface and CLI.
-- Explicit folder and file-name choices across every storage path.
-- Unifying all file kinds under the `.kelid` extension.
-- A key-transition statement carrying richer data and verified contact identity.
-- Independent security review and fuzz testing of input parsers.
+- افزوده‌شدن خودکار حساب‌های هم‌دستگاه به دفترچهٔ هر حساب.
+- پیوند خودکار اثرانگشت امضاکننده به نام مخاطب.
+- دفتر رویدادهای فراگیر و جست‌وجوپذیر.
+- نمودار زندهٔ سنجش‌پذیر در نمای وب و خط فرمان.
+- گزینش روشن پوشه و نام پرونده در همهٔ مسیرهای نگهداری.
+- یکپارچه‌سازی همهٔ گونه‌های پرونده زیر پسوند `.kelid`.
+- بیانیهٔ گذار با داده‌های کامل‌تر و شناساندن هویت مخاطب.
+- بازبینی امنیتی مستقل و آزمون درهم‌ریزی ورودی‌ها.
 
-## Quick start
+## راه‌اندازی تند
 
-Requires **Python 3.11 or newer**.
+به **Python 3.11 یا نوتر** نیاز دارد.
 
 ```bash
 python -m venv .venv
 
-# Linux and macOS
+# Linux و macOS
 source .venv/bin/activate
 
 # Windows PowerShell
@@ -94,37 +94,37 @@ pytest
 kelid serve
 ```
 
-The web interface opens on `127.0.0.1`. Run `kelid --help` to see all commands. For test tooling and browser prerequisites, see the [install and usage guide](docs/en/install-and-usage.md).
+رابط وب روی `127.0.0.1` باز می‌شود. برای دیدن همهٔ فرمان‌ها `kelid --help` را اجرا کنید. ابزارهای آزمون و پیش‌نیازهای مرورگر در [راهنمای نصب و بهره‌گیری](اسناد/راهنمای-نصب-و-بهره‌گیری.md) آمده‌اند.
 
-## Local plugins
+## افزونه‌های محلی
 
-In the web interface, open **افزونه‌ها** (Plugins) from the menu after signing in. Click **نصب** (Install) and then **فعال‌سازی** (Enable), and choose only the operations you want to allow. **اجرا** (Run) processes only the input typed into that plugin window. **غیرفعال‌سازی همه** (Disable all) revokes permissions while keeping plugin definitions for the account.
+در رابط وب، پس از ورود از منو **افزونه‌ها** را باز کنید. **نصب** و سپس **فعال‌سازی** را بزنید و تنها عملیات دلخواه را انتخاب کنید. **اجرا** فقط داده‌ای را پردازش می‌کند که در همان پنجره وارد کرده‌اید. **غیرفعال‌سازی همه** مجوزها را لغو می‌کند و تعریف‌های افزونه‌های حساب را نگه می‌دارد.
 
-To build a plugin without programming, use **ساخت افزونه** (Create plugin). Choose a name and a short identifier such as `fa-tools`. Reorder steps with the up/down buttons and read the preview. Each edit creates a new version and it does not run until enabled again. To move a definition to another account, use **خروجی** (Export) and **نصب از فایل** (Install from file). Inspect the steps and identifier before installing a definition you received.
+برای ساخت افزونه بدون برنامه‌نویسی، **ساخت افزونه** را بزنید. یک نام و شناسهٔ کوتاه مانند `fa-tools` برگزینید. گام‌ها را با دکمه‌های بالا و پایین مرتب کنید و پیش‌نمایش را بخوانید. هر ویرایش نسخهٔ تازه‌ای می‌سازد و تا فعال‌سازی دوباره اجرا نمی‌شود. برای انتقال تعریف به حساب دیگر از **خروجی** و **نصب از فایل** استفاده کنید. پیش از نصب تعریف دریافتی، گام‌ها و شناسه را بررسی کنید.
 
-### Command line
+### خط فرمان
 
-Run these commands from the project root with an existing account. Replace `Baram` with your account's reminder name. Each command prompts for the password interactively. Reopen the account's session after changing plugins.
+برای آزمایش با یک حساب موجود، از ریشهٔ پروژه فرمان‌های زیر را اجرا کنید. به‌جای «باران» نام یادآور حساب خود را بنویسید. هر فرمان گذرواژه را تعاملی می‌پرسد. پس از تغییر افزونه‌ها، نشست همان حساب را دوباره باز کنید.
 
 ```bash
-kelid plugin --account Baram list
-kelid plugin --account Baram preview examples/persian-cleanup.kelidplugin
-kelid plugin --account Baram install-local examples/persian-cleanup.kelidplugin
-kelid plugin --account Baram enable local.persian-cleanup --grant text.apply
-printf '  كي 123  ' | kelid plugin --account Baram run local.persian-cleanup apply
-kelid plugin --account Baram export local.persian-cleanup --output share.kelidplugin
+kelid plugin --account باران list
+kelid plugin --account باران preview examples/persian-cleanup.kelidplugin
+kelid plugin --account باران install-local examples/persian-cleanup.kelidplugin
+kelid plugin --account باران enable local.persian-cleanup --grant text.apply
+printf '  كي 123  ' | kelid plugin --account باران run local.persian-cleanup apply
+kelid plugin --account باران export local.persian-cleanup --output share.kelidplugin
 ```
 
-The sample output is `کی ۱۲۳`. A shared `.kelidplugin` definition file contains the plugin definition in plain text. To remove it from an account, run `kelid plugin --account Baram remove local.persian-cleanup`.
+خروجی نمونه `کی ۱۲۳` است. پروندهٔ اشتراکی `.kelidplugin` تعریف افزونه را به‌صورت متن آشکار دارد. برای حذف آن از حساب، `kelid plugin --account باران remove local.persian-cleanup` را اجرا کنید.
 
-Built-in tools can be installed with `install persian-encoder`, `install file-inspector`, or `install text-stats`, then enabled. Persian Base42 encoding does **not** provide confidentiality on its own. `kelid plugin --account Baram capabilities` returns the allowed operations and limits enforced by the [local API](API.md#local-plugins), and `disable-all` disables all plugins for the account.
+ابزارهای داخلی را می‌توان با `install persian-encoder`، `install file-inspector` یا `install text-stats` نصب و سپس فعال کرد. کدگذاری فارسی Base42 به‌تنهایی محرمانگی ایجاد نمی‌کند. فرمان `kelid plugin --account باران capabilities` عملیات مجاز و سقف‌های اعمال‌شده در [درگاه محلی](API.fa.md#افزونههای-محلی) را برمی‌گرداند و `disable-all` همهٔ افزونه‌های حساب را غیرفعال می‌کند.
 
-## Usage examples
+## نمونهٔ بهره‌گیری
 
 ```bash
-kelid encrypt-file ./document.pdf --account sender --to recipient --sign --output document.kelid
+kelid encrypt-file ./document.pdf --account فرستنده --to گیرنده --sign --output document.kelid
 kelid inspect document.kelid
-kelid decrypt document.kelid --account recipient --output-dir ./restored
+kelid decrypt document.kelid --account گیرنده --output-dir ./restored
 kelid verify-transition key-transition.kelid
 kelid encode-persian < message.txt > message-persian.txt
 kelid decode-persian < message-persian.txt > message-restored.txt
@@ -134,80 +134,80 @@ kelid encrypt-large-file ./movie.bin --password-mode --output-dir ./encrypted-pa
 kelid decrypt-large-file ./encrypted-parts/manifest.kelid --output ./movie-restored.bin
 ```
 
-For text files, pass the same `--encoding` option to both commands. The default is UTF-8, and the text bytes, including line endings, are preserved.
+برای پرونده‌های متنی، گزینهٔ `--encoding` را به هر دو فرمان یکسان بدهید. پیش‌فرض UTF-8 است و بایت‌های متن، از جمله پایان خط، حفظ می‌شوند.
 
-`encode-persian` and `decode-persian` produce a reversible Base42 display using Persian letters and digits. This is **not encryption** and increases data size; do not use it for files or encrypted packets.
+`encode-persian` و `decode-persian` نمایش برگشت‌پذیر Base42 با حروف و ارقام پارسی می‌سازند. این نمایش **نهان‌نگاری نیست** و اندازهٔ داده را افزایش می‌دهد؛ برای پرونده‌ها و بسته‌های نهان‌شده به کار نبرید.
 
-`split-file` splits an existing `.kelid` file into parts of at most 70 MiB. The JSON index records the size and SHA-256 of every part and the whole file; `join-file` verifies all of them before writing the output. These parts are intended for transport.
+`split-file` پروندهٔ آمادهٔ `.kelid` را به بخش‌های حداکثر ۷۰ MiB تقسیم می‌کند. فهرست JSON اندازه و SHA-256 هر بخش و کل پرونده را ثبت می‌کند؛ `join-file` پیش از نوشتن خروجی همه را بررسی می‌کند. این بخش‌ها برای جابه‌جایی‌اند.
 
-For true encryption of a large file under limited memory, use `encrypt-large-file` and `decrypt-large-file`. Each part is an independent `.kelid` packet of at most 70 MiB; an encrypted `manifest.kelid` records the name, order, size, and hashes of all parts. Recipient mode also works with `--account`, `--to`, and optional `--sign`. This path processes only one part at a time; keep all part files and the manifest together. Choose a new output directory. The regular **ساخت بسته** (Create packet) button and the `encrypt-file` command process the entire file in memory.
+برای نهان‌سازی واقعی پروندهٔ بزرگ با حافظهٔ محدود، از `encrypt-large-file` و `decrypt-large-file` بهره بگیرید. هر بخش یک بستهٔ `.kelid` مستقل با حداکثر ۷۰ MiB است؛ `manifest.kelid` نهان‌شده نام، ترتیب، اندازه و هش همهٔ بخش‌ها را نگه می‌دارد. حالت گیرنده نیز با `--account`، `--to` و امضای اختیاری `--sign` کار می‌کند. این مسیر هر بار یک بخش را پردازش می‌کند؛ همهٔ بخش‌ها و فهرست را کنار هم نگه دارید و پوشهٔ خروجی تازه برگزینید. دکمهٔ معمولی **ساخت بسته** و فرمان `encrypt-file` کل پرونده را در حافظه می‌گیرند.
 
-### Large files in the browser
+### پروندهٔ بزرگ در مرورگر
 
-1. In desktop Chromium, sign in and open **فایل و پوشه** (File and folder). Select a single file without a note, choose the protection method, and click **بخش‌بندی و رمزنگاری یک فایل بزرگ** (Split and encrypt a large file).
-2. Choose the destination folder. After confirming the read-back, send the whole new subfolder to the recipient.
-3. In **رمزگشایی** (Decrypt), enter the packet password if it has one. Click **باز کردن پوشهٔ فایل بزرگ** (Open large-file folder). Verify the name, size, and, when signed, the fingerprint. Choose a destination outside the parts folder.
-4. After the success message, open the file. If the operation stops, start again; an incomplete folder or empty file may remain. In browsers without folder access, use the two commands above.
+۱. در Chromium دسکتاپ وارد حساب شوید. در **فایل و پوشه** یک پروندهٔ بدون یادداشت برگزینید، روش محافظت را مشخص کنید و **بخش‌بندی و رمزنگاری یک فایل بزرگ** را بزنید.
+۲. پوشهٔ مقصد را انتخاب کنید. پس از تأیید بازخوانی، کل زیرپوشهٔ تازه را برای گیرنده بفرستید.
+۳. در **رمزگشایی**، اگر بسته گذرواژه دارد آن را وارد کنید. **باز کردن پوشهٔ فایل بزرگ** را بزنید. نام، اندازه و در صورت امضا، اثرانگشت را بررسی کنید. مقصد را بیرون از پوشهٔ بخش‌ها برگزینید.
+۴. پس از پیام موفقیت، پرونده را باز کنید. اگر کار متوقف شد، از آغاز دوباره شروع کنید؛ ممکن است پوشهٔ ناقص یا پروندهٔ خالی باقی بماند. در مرورگرهای بدون دسترسی به پوشه از دو فرمان بالا استفاده کنید.
 
-To run the heavy HTTP test with a 138 MiB + 1 byte random input, run from the project root:
+برای اجرای آزمون سنگین HTTP با ورودی تصادفی ۱۳۸ MiB به‌علاوهٔ یک بایت، از ریشهٔ پروژه اجرا کنید:
 
 ```bash
 KELID_STRESS=1 python -m pytest tests/test_web_transfer.py
 ```
 
-The browser stress test requires Playwright and Chromium and simulates folder access with browser local storage:
+آزمون سنگین مرورگر به Playwright و Chromium نیاز دارد و دسترسی به پوشه را با حافظهٔ محلی مرورگر شبیه‌سازی می‌کند:
 
 ```bash
 KELID_STRESS=1 python tests/browser_large.py
 ```
 
-For encrypting a message on the command line, provide the text on standard input; do not put private text in command-line arguments:
+برای نهان‌سازی پیام در خط فرمان، متن را از ورودی استاندارد بدهید؛ متن خصوصی را در آرگومان فرمان ننویسید:
 
 ```bash
 kelid encrypt-message --password-mode --output message.kelid < message.txt
 kelid encrypt-file document.pdf --password-mode --note-file private-note.txt
 ```
 
-Since version `0.1.1`, message text and private notes are no longer accepted as command-line arguments. The packet password is prompted interactively. If you stage text in a temporary file, protect that file and remove it when done.
+از نگارش `0.1.1` متن پیام و پانوشت خصوصی دیگر به‌صورت آرگومان خط فرمان پذیرفته نمی‌شوند. گذرواژهٔ بسته تعاملی پرسیده می‌شود. اگر متن را در پروندهٔ موقت می‌گذارید، از آن پرونده محافظت کنید و پس از پایان پاکش کنید.
 
-Check the version you are running with `kelid --help`.
+نگارش در حال اجرا را با `kelid --help` بررسی کنید.
 
-## Project documentation
+## نوشتارهای پروژه
 
-All primary documentation is available in English and Persian. Root project files use English as the default language with a `.fa.md` Persian counterpart; the Persian documentation set in `اسناد/` is paired with English counterparts under `docs/en/`.
+همهٔ نوشتارهای اصلی به دو زبان انگلیسی و پارسی در دسترس‌اند. پرونده‌های ریشه انگلیسی هستند و همتای پارسی آن‌ها پسوند `.fa.md` دارد؛ نوشتارهای پارسی `اسناد/` با همتای انگلیسی در `docs/en/` جفت شده‌اند.
 
-| Topic | English | Persian |
+| موضوع | پارسی | انگلیسی |
 | --- | --- | --- |
-| Project overview | [Project overview](docs/en/project-overview.md) | [شناخت پروژه](اسناد/شناخت-پروژه.md) |
-| Technical overview | [Technical overview](docs/en/technical-overview.md) | [نمای فنی](اسناد/نمای-فنی.md) |
-| Roadmap | [Roadmap](docs/en/roadmap.md) | [نقشهٔ راه](اسناد/نقشه-راه.md) |
-| Install and usage | [Install and usage](docs/en/install-and-usage.md) | [راهنمای نصب و بهره‌گیری](اسناد/راهنمای-نصب-و-بهره‌گیری.md) |
-| File-format proposal (historical) | [File-format proposal](docs/en/file-format-proposal.md) | [راهنمای قالب پرونده](اسناد/راهنمای-قالب-پرونده.md) |
-| Key transition | [Key transition](docs/en/key-transition.md) | [گذار کلیدها](اسناد/گذار-کلیدها.md) |
-| Human contributors | [Contributors guide](docs/en/contributors.md) | [برای همکاران](اسناد/برای-همکاران.md) |
-| AI assistant context | [AI context](docs/en/ai-context.md) | [شناخت برای هوش مصنوعی](اسناد/شناخت-برای-هوش-مصنوعی.md) |
-| Glossary | [Glossary](docs/en/glossary.md) | [پیمان واژگان](اسناد/پیمان-واژگان.md) |
-| Naming and language | [Naming and language](docs/en/naming-and-language.md) | [پیمان نام‌گذاری](اسناد/پیمان-نام‌گذاری.md) |
-| Acceptance tests | [Acceptance tests](docs/en/acceptance-tests.md) | [آزمون پذیرش](اسناد/آزمون-پذیرش.md) |
-| Ownership and license | [Ownership and license](docs/en/ownership-and-license.md) | [مالکیت و پروانه](اسناد/مالکیت-و-پروانه.md) |
-| Plugin permissions | [Plugin permissions](docs/en/plugin-permissions.md) | [مجوز افزونه](اسناد/مجوز-افزونه.md) |
-| Export confirmation | [Export confirmation](docs/en/export-confirmation.md) | [تأیید خروجی](اسناد/تایید-خروجی.md) |
-| SDK guide | [SDK guide](docs/en/sdk-guide.md) | [راهنمای SDK](اسناد/راهنمای-SDK.md) |
-| Redesign and security report | [Redesign and security report](docs/en/redesign-and-security-implementation-report.md) | [گزارش بازطراحی و امنیت](اسناد/گزارش-پیاده‌سازی-بازطراحی-و-امنیت.md) |
+| شناخت پروژه | [شناخت پروژه](اسناد/شناخت-پروژه.md) | [Project overview](docs/en/project-overview.md) |
+| نمای فنی | [نمای فنی](اسناد/نمای-فنی.md) | [Technical overview](docs/en/technical-overview.md) |
+| نقشهٔ راه | [نقشهٔ راه](اسناد/نقشه-راه.md) | [Roadmap](docs/en/roadmap.md) |
+| نصب و بهره‌گیری | [راهنمای نصب و بهره‌گیری](اسناد/راهنمای-نصب-و-بهره‌گیری.md) | [Install and usage](docs/en/install-and-usage.md) |
+| قالب پرونده (تاریخی) | [راهنمای قالب پرونده](اسناد/راهنمای-قالب-پرونده.md) | [File-format proposal](docs/en/file-format-proposal.md) |
+| گذار کلید | [گذار کلیدها](اسناد/گذار-کلیدها.md) | [Key transition](docs/en/key-transition.md) |
+| همکاران انسانی | [برای همکاران](اسناد/برای-همکاران.md) | [Contributors guide](docs/en/contributors.md) |
+| زمینهٔ هوش مصنوعی | [شناخت برای هوش مصنوعی](اسناد/شناخت-برای-هوش-مصنوعی.md) | [AI context](docs/en/ai-context.md) |
+| واژگان | [پیمان واژگان](اسناد/پیمان-واژگان.md) | [Glossary](docs/en/glossary.md) |
+| نام‌گذاری و زبان | [پیمان نام‌گذاری](اسناد/پیمان-نام‌گذاری.md) | [Naming and language](docs/en/naming-and-language.md) |
+| آزمون پذیرش | [آزمون پذیرش](اسناد/آزمون-پذیرش.md) | [Acceptance tests](docs/en/acceptance-tests.md) |
+| مالکیت و پروانه | [مالکیت و پروانه](اسناد/مالکیت-و-پروانه.md) | [Ownership and license](docs/en/ownership-and-license.md) |
+| مجوز افزونه | [مجوز افزونه](اسناد/مجوز-افزونه.md) | [Plugin permissions](docs/en/plugin-permissions.md) |
+| تأیید خروجی | [تأیید خروجی](اسناد/تایید-خروجی.md) | [Export confirmation](docs/en/export-confirmation.md) |
+| راهنمای SDK | [راهنمای SDK](اسناد/راهنمای-SDK.md) | [SDK guide](docs/en/sdk-guide.md) |
+| گزارش بازطراحی و امنیت | [گزارش بازطراحی و امنیت](اسناد/گزارش-پیاده‌سازی-بازطراحی-و-امنیت.md) | [Redesign and security report](docs/en/redesign-and-security-implementation-report.md) |
 
-Root documents:
+نوشتارهای ریشه:
 
-- [`SECURITY.md`](SECURITY.md) — trust boundaries and security model ([فارسی](SECURITY.fa.md))
-- [`API.md`](API.md) — local HTTP API ([فارسی](API.fa.md))
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution workflow ([فارسی](CONTRIBUTING.fa.md))
-- [`CHANGELOG.md`](CHANGELOG.md) — change history ([فارسی](CHANGELOG.fa.md))
-- [`AGENTS.md`](AGENTS.md) — rules for coding assistants ([فارسی](AGENTS.fa.md))
-- [`SECURITY_FIX_REPORT.md`](SECURITY_FIX_REPORT.md) — historical 0.1.1 fix report ([فارسی](SECURITY_FIX_REPORT.fa.md))
-- [`protocol/klp-1.0/README.md`](protocol/klp-1.0/README.md) — KLP 1.0 draft ([فارسی](protocol/klp-1.0/README.fa.md))
-- [`protocol/klp-1.0/REVIEW.md`](protocol/klp-1.0/REVIEW.md) — KLP review guide ([فارسی](protocol/klp-1.0/REVIEW.fa.md))
+- [`SECURITY.fa.md`](SECURITY.fa.md) — مرزهای اعتماد و مدل امنیتی ([English](SECURITY.md))
+- [`API.fa.md`](API.fa.md) — درگاه برنامه‌نویسی HTTP محلی ([English](API.md))
+- [`CONTRIBUTING.fa.md`](CONTRIBUTING.fa.md) — روند همکاری ([English](CONTRIBUTING.md))
+- [`CHANGELOG.fa.md`](CHANGELOG.fa.md) — تاریخچهٔ دگرگونی‌ها ([English](CHANGELOG.md))
+- [`AGENTS.fa.md`](AGENTS.fa.md) — پیمان دستیارهای کدنویس ([English](AGENTS.md))
+- [`SECURITY_FIX_REPORT.fa.md`](SECURITY_FIX_REPORT.fa.md) — گزارش تاریخی اصلاحات ۰٫۱٫۱ ([English](SECURITY_FIX_REPORT.md))
+- [`protocol/klp-1.0/README.fa.md`](protocol/klp-1.0/README.fa.md) — پیش‌نویس KLP 1.0 ([English](protocol/klp-1.0/README.md))
+- [`protocol/klp-1.0/REVIEW.fa.md`](protocol/klp-1.0/REVIEW.fa.md) — راهنمای بازبینی KLP ([English](protocol/klp-1.0/REVIEW.md))
 
-## Ownership and license
+## مالکیت و پروانه
 
-**Creators:** **اَبینوت و fenrosys**. Copyright and brand ownership: **Abinot** (اَبینوت).
+**سازندگان:** **اَبینوت و fenrosys**. دارندهٔ حقوق اثر و نام برند: **اَبینوت** (`Abinot`).
 
-The project is released under the **GNU General Public License v3.0**; the full legal text is in [`LICENSE`](LICENSE). The software is provided **without any warranty**, including without implied warranties of merchantability or fitness for a particular purpose. See the [ownership and license notes](docs/en/ownership-and-license.md) for details.
+این پروژه تحت **GNU General Public License v3.0** منتشر شده است؛ متن حقوقی کامل در [`LICENSE`](LICENSE) است. نرم‌افزار **بی هیچ ضمانتی** ارائه می‌شود، از جمله بدون ضمانت‌های ضمنی خوش‌ساخت یا تناسب برای هدفی خاص. برای جزئیات [یادداشت مالکیت و پروانه](اسناد/مالکیت-و-پروانه.md) را ببینید.
