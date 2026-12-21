@@ -1,22 +1,31 @@
-# گزارش اصلاح امنیتی نگارش 0.1.1
+# Security Fix Report — Version 0.1.1
 
-تاریخ: 2026-12-07
+**Date:** 2026-12-07
 
-## علت و اصلاح
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))
 
-1. **نشست قدیمی و بازگشت گذرواژه:** هر نشست نسخهٔ مستقلی از داده و کلید خزانه را در حافظه داشت و هنگام ذخیره، فایل کامل را بی‌درنگ جایگزین می‌کرد. اکنون ذخیره‌ساز، اثرانگشت نسخهٔ خوانده‌شده را زیر قفل میان‌فرایندی با نسخهٔ روی دیسک می‌سنجد. نشست ناسازگار بسته می‌شود و کاربر باید حساب را دوباره باز کند. تغییر گذرواژه، نشست‌های دیگر همان حساب را در درگاه وب می‌بندد.
-2. **از دست رفتن به‌روزرسانی فهرست حساب‌ها:** نوشتن هم‌زمان فهرست از دو فرایند می‌توانست تغییر یکی را حذف کند. عملیات خواندن، تغییر و نوشتن فهرست اکنون با قفل میان‌فرایندی انجام می‌شود.
-3. **نمایان‌شدن متن خصوصی در خط فرمان:** `encrypt-message` متن را از ورودی استاندارد می‌خواند. پانوشت‌های خصوصی از `--note-file` خوانده می‌شوند. آرگومان‌های قدیمی متن پیام و `--private-note` پذیرفته نمی‌شوند.
-4. **سخت‌گیری درگاه محلی:** همهٔ مسیرهای HTTP، از جمله صفحهٔ اصلی، میزبان محلی و درگاه واقعی را بررسی می‌کنند. مبدأ درخواست باید دقیقاً همان مبدأ محلی باشد. نشانهٔ `api.token` به‌صورت اتمی با دسترسی `0600` نوشته می‌شود.
-5. **انتخاب دسته‌کلید واردشده:** انتخاب آن در خزانه و اطلاعات عمومی فهرست ثبت می‌شود و پس از بازگشایی حساب باقی می‌ماند.
+🇺🇸 American English (current) · [🇮🇷 فارسی](SECURITY_FIX_REPORT.fa.md)
 
-## راستی‌آزمایی
+This is a historical, focused fix report for version 0.1.1. It is **not** an independent security audit, and it does not describe the complete security review of later versions such as 0.4.1. See [SECURITY.md](SECURITY.md) for the current security model.
 
-- ۳۵ آزمون خودکار گذشتند؛ شامل سناریوهای بازتولید بازگشت گذرواژه و حذف دسته‌کلید، آزمون هم‌زمانی دو فرایند، خط فرمان و درگاه HTTP.
-- نصب محلی نگارش `0.1.1` و `pip check` موفق بود.
-- بستهٔ wheel ساخته شد و فایل‌های رابط وب در آن وجود دارند.
-- رابط وب با Chromium باز شد، `/api/state` پاسخ `200` داد و ساخت حساب از راه فرم وب بدون خطای JavaScript انجام شد.
+## Cause and fix
 
-## مرز نتیجه
+1. **Stale session and password rollback.** Each session kept an independent copy of vault data and keys in memory and replaced the whole file on save. The saver now compares the fingerprint of the version it read with the on-disk version under an interprocess lock. A stale session is closed and the user must reopen the account. Changing the password closes other sessions for that account in the web gateway.
+2. **Lost account-index updates.** Concurrent writes to the account index by two processes could drop one update. Reading, modifying, and writing the index now happen under an interprocess lock.
+3. **Private text exposed on the command line.** `encrypt-message` now reads message text from standard input. Private notes come from `--note-file`. Legacy message-text arguments and `--private-note` are rejected.
+4. **Local gateway hardening.** All HTTP routes, including the home page, check the local host and actual port. The request origin must match the local origin exactly. The `api.token` file is written atomically with mode `0600`.
+5. **Selected typing keyset.** The selected keyset is persisted in the vault and public account-index metadata.
 
-این کار بازبینی امنیتیِ متمرکز بر نقص‌های کشف‌شده و مسیرهای مرتبط است. ممیزی مستقل رمزنگاری، آزمون درهم‌ریزی ورودی‌ها، آزمون کامل مرورگرها و آزمون قفل پرونده روی Windows انجام نشده است.
+## Verification at the time
+
+- 35 tests passed, covering stale-session rollback, keyset deletion, two-process races, CLI behavior, and HTTP restrictions.
+- Local installation of 0.1.1 passed `pip check`, and the wheel included the web UI.
+- In Chromium, `/api/state` returned 200 and account creation through the form produced no JavaScript error.
+
+## Scope boundary
+
+This report covers a focused fix review. It was not an independent cryptographic audit, did not include full input fuzzing or a full browser matrix, and did not test Windows file locking.
+
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))

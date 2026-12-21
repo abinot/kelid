@@ -1,92 +1,99 @@
-# پیمان ایمنی و مدل تهدید اَبینوت کلید
+# Abinot Kelid Security Policy and Threat Model
 
-## هدف‌ها
+**Creators:** اَبینوت و fenrosys · **Version covered:** 0.4.1
 
-- نهان‌داشتن پیام و پرونده از دید ناظرِ راه جابه‌جایی.
-- نگهداری کلیدهای نهانی در خزانهٔ نهان‌شده.
-- جدا نگه‌داشتن داده‌های هر حساب و دسته‌کلید.
-- بیرون نگه‌داشتن گذرواژه، کلید نهانی و متن پیام از دفتر رویدادها.
-- وارسی امضا و نگهداشت کلیدهای کهنه برای پیام‌های تاریخی.
+🇺🇸 American English (current) · [🇮🇷 فارسی](SECURITY.fa.md)
 
-## روش‌های نهان‌نگاری پایهٔ ۰٫۱
+## Goals
 
-| کار | روش |
+- Hide messages and files from observers of the transport path.
+- Keep secret keys inside an encrypted vault.
+- Keep each account's data and keysets separate from other accounts.
+- Keep passwords, secret keys, and message plaintext out of event logs.
+- Verify signatures and retain old keys for historical messages.
+
+## Base cryptography (0.1)
+
+| Purpose | Method |
 |---|---|
-| نهان‌سازی داده | AES-256-GCM |
-| پوشاندن کلید محتوای گیرنده | RSA-3072-OAEP با SHA-256 |
-| امضای دیجیتال | Ed25519 |
-| ساخت کلید از گذرواژه | Argon2id |
-| چکیده و اثرانگشت | SHA-256 |
+| Data encryption | AES-256-GCM |
+| Wrapping recipient content keys | RSA-3072-OAEP with SHA-256 |
+| Digital signatures | Ed25519 |
+| Password-based key derivation | Argon2id |
+| Digests and fingerprints | SHA-256 |
 
-بسته‌های درونی نسخهٔ ۱ همچنان خوانده می‌شوند. بستهٔ درونی نسخهٔ ۲، برای بارهای بزرگ‌تر از ۷۰ MiB، هر قطعه را با `AES-256-GCM` و `nonce` جداگانه رمز می‌کند و امضای اختیاری Ed25519 را بر چکیدهٔ کل بسته می‌سنجد. سقف قالب ۴ GiB است. مسیر معمولی وب و SDK ورودی و خروجی یک بسته را در حافظه نگه می‌دارند. سقف عمومی بدنهٔ JSON در وب ۶۰۰ MiB است.
+Inner packets of format version 1 remain readable. For payloads larger than 70 MiB, version 2 inner packets encrypt each chunk with `AES-256-GCM` and a separate nonce, and verify the optional Ed25519 signature over the digest of the whole packet. The format limit is 4 GiB. The standard web and SDK paths hold one packet in memory. The general JSON request-body limit on the web gateway is 600 MiB.
 
-پارامترهای Argon2id در کد پایه: حافظهٔ ۶۴ MiB، سه گذر، یک رشتهٔ هم‌زمان و برآیند ۳۲ بایتی. کد، عملیات را به کتابخانه‌های `cryptography` و `argon2-cffi` می‌سپارد؛ ساخت الگوریتم نهان‌نگاری تازه پذیرفتنی نیست.
+Argon2id parameters in the base code are 64 MiB of memory, three passes, one lane, and a 32-byte output. The code delegates operations to the `cryptography` and `argon2-cffi` libraries; inventing a new cryptographic algorithm is not acceptable.
 
-## مرزهای نسخهٔ ۰٫۴
+## 0.4 boundaries
 
-- مسیر فایل بزرگ در وب فقط برای حساب باز کار می‌کند. مسیر محلی دیسک به سرویس ارسال نمی‌شود. مرورگر هر بار یک بخش را منتقل می‌کند. مصرف حافظه شامل چند نسخهٔ موقت از همان بخش، سربار کتابخانه‌ها و فهرستی متناسب با شمار بخش‌ها است. سقف ۷۰ MiB مربوط به اندازهٔ هر بخش خروجی است.
-- سرویس برای هر نشست یک انتقال، شناسهٔ تصادفی و نسخهٔ خزانه را نگه می‌دارد. پس از دو دقیقه بی‌کاری انتقال، لغو، پایان یا قفل حساب، ارجاع به وضعیت انتقال رها می‌شود. در حالت گذرواژه، طی انتقال گذرواژه در حافظه باقی می‌ماند. پاک شدن قطعی حافظه یا فایل‌های موقت مرورگر تضمین نمی‌شود.
-- نام، اندازه، ترتیب و هش‌های فایل در فهرست رمز می‌شوند. شمار بخش‌ها و حدود اندازهٔ فایل قابل مشاهده‌اند. بازیابی باید پس از وارسی آخرین بخش و هش کل فایل نهایی شود. هش پاسخ HTTP برای مقایسهٔ بازخوانی دیسک است. اعتبار هر بسته به بررسی قالب رمزنگاری‌شده و در صورت وجود امضا وابسته است.
-- در مرورگر، نوشتن مقصد بازیابی پیش از تأیید کل فایل با لغو جریان متوقف می‌شود. انتخاب‌گر ممکن است فایل خالی تازه‌ای بسازد. اگر بازخوانی پس از بستن جریان شکست بخورد، خروجی از قبل روی دیسک است. آن را معتبر تلقی نکنید. پوشهٔ رمزنگاری نیمه‌کاره خودکار پاک نمی‌شود.
-- خروجی خصوصی و پشتیبان در وب به تأیید دوبارهٔ حساب و وارسی نسخهٔ خزانه نیاز دارند. کد پایتون داخل فرایند همچنان مورد اعتماد است. برنامه‌ای با نشانهٔ معتبر و نشست باز می‌تواند مجوز افزونه‌ها را تغییر دهد. مجوزها عملیات قابل اجرا روی دادهٔ انتخابی کاربر را محدود می‌کنند.
-- وضعیت کلید در SDK مربوط به زمان گرفتن خروجی است. برای تأیید فرستنده، کلید عمومی او را از مسیر مستقلی بررسی کنید و به `expected_signer` بدهید.
+- The large-file web path works only for an unlocked account. The local disk path is not sent to the service. The browser transfers one chunk at a time. Memory use includes temporary copies of that chunk, library overhead, and a manifest proportional to the number of chunks. The 70 MiB limit applies to the size of each output chunk.
+- The service keeps one transfer per session, a random transfer identifier, and the vault version. After two minutes of transfer inactivity, cancellation, completion, or account lock, the transfer state reference is released. In password mode, the password remains in memory during the transfer. Definitive erasure of process memory or temporary browser files is not guaranteed.
+- File names, sizes, order, and hashes are encrypted in the manifest. The chunk count and approximate file size remain visible. Recovery must finalize only after checking the final chunk and the whole-file hash. The HTTP response hash exists for comparison against the data written to disk. Packet validity depends on checking the encrypted container and, when present, the signature.
+- In the browser, writing to the recovery destination stops if the stream is cancelled before whole-file confirmation. The file picker may create a new empty file. If verification fails after the stream is closed, the output is already on disk. Do not treat it as valid. An incomplete encryption folder is not cleaned up automatically.
+- Private export and backup on the web require re-confirmation of the account password and verification of the vault version. Python code inside the same process is still trusted. A program with a valid token and an open session can change plugin permissions. Permissions restrict operations that can be executed on data the user selects.
+- In the SDK, the key state reflects the time the output was produced. To authenticate the sender, verify their public key through an independent channel and pass it as `expected_signer`.
 
-## داده‌های روی دیسک
+## Data on disk
 
-- `registry.json` نام یادآور و شناسهٔ تصادفی حساب‌ها را دربر دارد؛ کلید نهانی در آن نیست.
-- `account_<uuid>.kvlt` خزانهٔ همان حساب است و با AES-GCM نهان می‌شود.
-- پوشهٔ پیش‌گزیده `~/.kelid` است.
-- `api.token` هنگام اجرای درگاه ساخته می‌شود و باید همچون راز نگهداری شود.
-- نشانهٔ درگاه با جایگزینی اتمی و دسترسی `0600` نوشته می‌شود؛ لینک نمادین موجود دنبال نمی‌شود.
+- `registry.json` contains reminder names and random account identifiers; it does not contain secret keys.
+- `account_<uuid>.kvlt` is that account's vault, encrypted with AES-GCM.
+- The default directory is `~/.kelid`.
+- `api.token` is created when the gateway runs and must be protected like a secret.
+- The gateway token is written atomically with `0600` permissions; an existing symbolic link is not followed.
 
-## بازیابی خطای ذخیره
+## Save-error recovery
 
-در نسخهٔ ۰٫۲٫۱۰ ویرایش‌های خزانه ابتدا روی نسخه‌ای جدا انجام می‌شوند. هنگام ذخیره، نسخهٔ روی دیسک زیر قفل بررسی می‌شود. تعارض نسخه باعث قفل شدن نشست قدیمی می‌شود. تغییر اطلاعات خصوصی مانند توضیح حساب نیازی به بازنویسی فهرست عمومی ندارد.
+Since version 0.2.10, vault edits are first applied to a separate copy. During saving, the on-disk version is checked under a lock. A version conflict locks the stale session. Changing private information such as an account description does not require rewriting the public registry.
 
-تغییر نام و انتشار کلید عمومی، فهرست و خزانه را به همین ترتیب قفل می‌کند. پیش از جایگزینی، بایت‌های پروندهٔ موقت بازخوانی می‌شوند. برای تغییر دو پرونده، یک نسخهٔ موقت از خزانهٔ رمز‌شدهٔ پیشین با دسترسی محدود کنار گذاشته می‌شود. پس از خطای نوشتن فهرست، برنامه ثبت شدن تغییر را دوباره بررسی می‌کند. در صورت ثبت نشدن، خزانهٔ پیشین را بازمی‌گرداند یا خزانهٔ تازهٔ ثبت‌نشده را حذف می‌کند. اگر تعیین وضعیت یا بازگردانی ممکن نباشد، ادامهٔ ویرایش خزانهٔ درگیر متوقف می‌شود.
+Renaming and publishing a public key lock the registry and vault in that order. Before replacement, the bytes of the temporary file are read back. For a two-file change, a temporary copy of the previous encrypted vault is retained with restricted access. If writing the registry fails, the program rechecks whether the change was recorded. If not recorded, it restores the previous vault or removes the unrecorded new vault. If the state cannot be determined or recovery is impossible, further edits to the affected vault stop.
 
-از نگارش ۰٫۳٫۰ هنگام ثبت یا بازیابی حساب، تغییر نام و انتشار کلید، پیش از جایگزینی خزانه، یادداشت موقت `.kelid-pending.json` ذخیره می‌شود. این یادداشت شامل فهرست عمومی مورد انتظار، شناسهٔ حساب، چکیدهٔ نسخه‌ها و نام احتمالی فایل موقت است. نام یادآور و کلیدهای عمومی آشکارند. دادهٔ خصوصی خزانه و گذرواژه وارد این یادداشت نمی‌شوند. چکیده برای تشخیص خرابی تصادفی است و اصالت داده روی دستگاه آلوده را تضمین نمی‌کند.
+Since version 0.3.0, when registering or recovering an account, renaming, or publishing a key, a temporary `.kelid-pending.json` note is saved before replacing the vault. This note contains the expected public registry, account identifier, version digests, and any temporary file name. Reminder names and public keys are public. Private vault data and passwords do not enter this note. The digests detect accidental corruption; they do not prove authenticity against a compromised device.
 
-هنگام راه‌اندازی یا دسترسی بعدی به فهرست، برنامه زیر قفل هر دو نسخه را بررسی می‌کند. اگر خزانه تغییر نکرده باشد، وضعیت اولیه حفظ می‌شود. اگر خزانهٔ مورد انتظار ثبت شده باشد، ثبت فهرست نیمه‌تمام تکمیل می‌شود. در صورت ناسازگاری، برنامه بازنویسی را متوقف می‌کند. در چنین وضعی فایل یادداشت را پاک نکنید و نسخهٔ قدیمی را روی همان پوشه اجرا نکنید. ابتدا از کل پوشه رونوشت بگیرید.
+At startup or on the next registry access, the program checks both versions under a lock. If the vault has not changed, the initial state is preserved. If the expected vault has been committed, the incomplete registry commit is completed. On a mismatch, the program stops rewriting. In that state do not delete the note file and do not run an older version on the same directory. First back up the entire directory.
 
-آزمون‌ها توقف اجباری فرایند را در سه مرز ذخیره شبیه‌سازی می‌کنند. قطع فیزیکی برق، خرابی سخت‌افزار، حذف حساب و ماندگاری کامل روی همهٔ سامانه‌های فایل پوشش داده نشده‌اند. نسخه‌های قدیمی یادداشت بازیابی را نمی‌خوانند. برای بازگشت به نسخهٔ قدیمی، ابتدا بگذارید همین نسخه بازیابی را کامل کند، برنامه را ببندید و از پوشه رونوشت بگیرید. قالب خزانه و تبادل KLP تغییر نکرده است.
+Tests simulate forced process stops at three save boundaries. Physical power loss, hardware failure, account deletion, and full durability across all filesystems are not covered. Older versions do not read the recovery note. To roll back to an older version, first let this version finish recovery, close the program, and back up the directory. The vault and KLP exchange formats have not changed.
 
-## مرزهای اعتماد
+## Trust boundaries
 
-- مهلت بی‌کاری هر نشست روی سرور محلی بررسی می‌شود. عملیات در حال اجرا تا پایان فرصت دارد. درخواست موفق کاربر مهلت را تمدید می‌کند. فهرست نشست‌ها و گزارش‌ها، بررسی وضعیت و گزارش خودکار رویداد تمدیدکننده نیستند.
-- مرورگر برای جابه‌جایی سریع فقط شناسه‌های نشست‌های در اختیار همان برگه را در `sessionStorage` نگه می‌دارد. کپی کردن برگه در بعضی مرورگرها می‌تواند این وضعیت را کپی کند. بستن برگه لزوماً همان لحظه نشست سرور را نمی‌بندد. برای پایان فوری، «قفل حساب» را انتخاب کنید.
-- قفل خودکار ارجاع‌های برنامه به کلید را کنار می‌گذارد. محتوای ذخیره‌شده روی دیسک یا کپی‌شده به حافظهٔ موقت سیستم را پاک نمی‌کند.
+- Each session's idle timeout is enforced on the local server. In-flight operations may finish. A successful user request extends the timeout. Listing sessions and logs, checking status, and automatic event reporting do not extend it.
+- For fast switching, the browser stores only session identifiers belonging to that tab in `sessionStorage`. Duplicating a tab in some browsers can duplicate this state. Closing a tab does not necessarily close the server session immediately. To lock immediately, choose "Lock account".
+- Automatic lock drops application references to keys. It does not erase stored content on disk or copies in temporary system memory.
+- The web gateway listens on `127.0.0.1`.
+- API requests require a random token.
+- The request host and origin must exactly match the service's local address and actual port.
+- When the password changes, other web sessions for that account are closed. Saves from an old session in another process are also rejected by the vault-version check.
+- Do not pass messages or private notes as command-line arguments; use standard input and `--note-file`.
+- Request bodies, passwords, message text, and keys must not be written to web logs.
+- A public key is also linkable identity data; export it only at the user's explicit request.
+- The packet's public note sits outside the encrypted data and is readable by anyone.
 
-- درگاه وب روی `127.0.0.1` می‌نشیند.
-- درخواست‌های رابط برنامه‌نویسی به نشانهٔ تصادفی نیاز دارند.
-- میزبان و مبدأ درخواست باید با نشانی محلی و درگاه واقعی سرویس برابر باشند.
-- هنگام تغییر گذرواژه، دیگر نشست‌های وب همان حساب بسته می‌شوند. ذخیره‌سازی از نشست قدیمی در فرایندهای دیگر نیز با بررسی نسخهٔ خزانه رد می‌شود.
-- پیام و پانوشت خصوصی را به‌عنوان آرگومان خط فرمان وارد نکنید؛ از ورودی استاندارد و `--note-file` استفاده کنید.
-- بدنهٔ درخواست‌ها، گذرواژه‌ها، متن پیام‌ها و کلیدها نباید در گزارش وب نوشته شوند.
-- کلید همگانی نیز دادهٔ پیونددهندهٔ هویت است؛ تنها با خواست روشن کاربر برون‌بری شود.
-- یادداشت همگانی بسته بیرون از دادهٔ نهان‌شده است و آشکارا خوانده می‌شود.
+## Outside the guarantee scope
 
-## بیرون از دامنهٔ تضمین
+- Hiding network addresses or preventing traffic analysis.
+- Resistance to malware, keyloggers, root access, or a compromised administrator on the device.
+- Definitive erasure of secrets from Python process memory.
+- Fully hiding packet sizes or timing.
+- Retroactive confidentiality for groups and earlier messages.
+- Preventing someone who can access process memory after unlocking the vault from reading data.
 
-- نهان‌کردن نشانی شبکه یا جلوگیری از واکاوی ترافیک.
-- ایستادگی در برابر بدافزار، ثبت‌کنندهٔ کلید، دسترسی ریشه یا سرپرست دستگاه.
-- پاک‌کردن قطعی راز از حافظهٔ فرایند Python.
-- رازپوشی کامل اندازه و زمان‌بندی بسته‌ها.
-- محرمانگی پس‌نگر برای گروه‌ها و پیام‌های پیشین.
-- جلوگیری از دیدن داده به‌دست کسی که پس از گشودن خزانه به حافظهٔ فرایند دسترسی دارد.
+## Work required before broad release
 
-## کارهای بایسته پیش از انتشار فراگیر
+1. Independent review of the cryptographic code and key-transition protocol.
+2. Testing malformed, truncated, extended, and tampered data.
+3. Testing save-failure recovery.
+4. Testing isolation between accounts and sessions.
+5. Dependency review, reproducible builds, and signing release artifacts.
+6. Reviewing secret leakage through logs, clipboard, error messages, or file paths.
+7. Maintaining test vectors and cross-version conformance tests.
 
-۱. بازبینی مستقل کد نهان‌نگاری و پروتکل گذار کلید.
-۲. آزمون داده‌های ناسالم، بریده، افزوده و دست‌کاری‌شده.
-۳. آزمون بازیابی خرابی هنگام نوشتن.
-۴. آزمون جداسازی حساب‌ها و نشست‌ها.
-۵. وارسی وابستگی‌ها، ساخت بازتولیدپذیر و امضای بسته‌های انتشار.
-۶. بازبینی نشت راز از راه گزارش، کلیپ‌بورد، خطا یا نشانی پرونده.
-۷. نگهداری بردارهای آزمون و آزمون هم‌خوانی میان نگارش‌ها.
+## Vulnerability reporting
 
-## گزارش آسیب‌پذیری
+Do not publish a vulnerability before coordinating with the maintainer. A secure contact route must be added to the repository's security section by اَبینوت; this document does not invent an address or email.
 
-گزارش آسیب‌پذیری را پیش از هماهنگی با نگهدارنده همگانی نکنید. راه امن تماس باید به‌دست اَبینوت در بخش امنیتی مخزن افزوده شود؛ این نوشتار نشانی یا رایانامه‌ای از خود نمی‌سازد.
+> The current base has not undergone an independent security audit. Never promise "absolute security" or permanent anonymity.
 
-> پایهٔ کنونی بازبینی امنیتی مستقل نشده است. هیچ‌گاه «ایمنی مطلق» یا ناشناس‌ماندن همیشگی را نوید ندهید.
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))

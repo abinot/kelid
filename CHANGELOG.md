@@ -1,134 +1,132 @@
-# تاریخچهٔ دگرگونی‌های اَبینوت کلید
+# Changelog
 
-این پرونده تنها دگرگونی‌های تأییدشده را ثبت می‌کند. خواسته‌ها و گام‌های آینده در `اسناد/نقشه-راه.md` نگهداری می‌شوند و نباید انجام‌شده خوانده شوند.
+All notable **confirmed** changes to Abinot Kelid are recorded here. Planned work and ideas live in the roadmap (`docs/en/roadmap.md` / [`اسناد/نقشه-راه.md`](اسناد/نقشه-راه.md)); a roadmap item must not be treated as implemented.
 
-## نگارش نرم‌افزار ۰٫۴٫۱ — 2026-12-20
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))
 
-- تعیین زبان و جهت فارسی و درخواست جلوگیری از ترجمهٔ خودکار رابط و راهنماها در مرورگرهای پشتیبان.
-- فارسی‌سازی کنترل انتخاب فایل، پیام‌های اعتبارسنجی فرم و خطاهای رایج مرورگر. امکان حذف فایل انتخابی پیش از انجام عملیات.
-- اصلاح چیدمان ورود، نمایش متن‌های ترکیبی و صفحهٔ رمزگشایی در نمایشگرهای کوچک.
-- یکسان‌سازی رقم‌ها و شکل‌های عربی و فارسی ی و ک فقط در جست‌وجوی حساب، گیرنده، افزونه و میانبر.
+🇺🇸 American English (current) · [🇮🇷 فارسی](CHANGELOG.fa.md)
 
-## نگارش نرم‌افزار ۰٫۴٫۰ — 2026-12-20
+## Version 0.4.1 — 2026-12-20
 
-- پردازش یک فایل بزرگ در مرورگرهای سازگار با دسترسی به پوشه، با قالب مشترک خط فرمان، پیشرفت بر پایهٔ شمار بخش‌ها، لغو و بازخوانی خروجی.
-- افزودن SDK مستقل پایتون برای بسته‌های KLP و یکسان‌سازی سیاست گذرواژه با برنامه.
-- درخواست دوبارهٔ گذرواژهٔ حساب برای پشتیبان و خروجی خصوصی در وب و API محلی. هر دو مسیر به فیلد `account_password` نیاز دارند.
-- مجوز جدا برای عملیات هر افزونه در وب، API و خط فرمان. فعال‌سازی قبلی به تأیید دوباره نیاز دارد. نگارش ۰٫۳ فیلدهای مجوز را در پشتیبان دارای افزونهٔ فعال نمی‌خواند.
-- قالب تبادل KLP، قالب فایل‌های بزرگ و نمونه‌های سازگاری پیش‌نویس اول تغییری نکرده‌اند.
+- Set Persian language and text direction, and disable automatic page translation in supported browsers.
+- Localize the file picker, form validation messages, and common browser errors. Allow the selected file to be removed before running an operation.
+- Fix login layout, mixed-direction text display, and the decryption page on small screens.
+- Normalize Persian/Arabic digits and Arabic/Persian yeh and kaf **only inside search** for accounts, recipients, plugins, and shortcuts.
 
-## نگارش نرم‌افزار ۰٫۳٫۰ — 2026-12-19
+## Version 0.4.0 — 2026-12-20
 
-- بازیابی خودکار تغییرهای دوپرونده‌ای پس از توقف فرایند در ثبت، بازیابی، تغییر نام حساب و انتشار کلید عمومی.
-- جداسازی سیاست دسترسی و چرخهٔ نشست در `sessions.py` و قفل خودکار قابل تنظیم برای هر نشست.
-- محدود شدن شناسهٔ واقعی نشست و گزارش حساب در API به درخواست‌دهنده و حفظ جابه‌جایی حساب در همان برگه.
-- جداسازی خواندن، وارسی و بسته‌بندی KLP در `klp.py` با حفظ مسیرهای قبلی سرویس و قالب باینری.
+- Process large files in compatible browsers with directory access support, sharing the CLI chunk format; report progress by chunk count, with cancel and re-read of output.
+- Add a standalone Python SDK for KLP packets and align password policy with the application.
+- Require the account password again for backup export and private export in the web UI and local API. Both paths require the `account_password` field.
+- Add per-operation plugin permissions in the web UI, API, and CLI. Previously enabled plugins require re-approval; backups from 0.3 with active plugins lack permission fields.
+- KLP packet format, large-file transfer format, and first-draft vectors are unchanged.
 
-## نگارش نرم‌افزار ۰٫۲٫۱۰ — 2026-12-19
+## Version 0.3.0 — 2026-12-19
 
-- رفع ثبت ناخواستهٔ حذف مخاطب و گروه در ویرایش بعدی پس از شکست ذخیره.
-- جداسازی ویرایش‌های خزانه و انتخاب کلید فعال از نشست تا پایان ذخیره و بررسی نسخه.
-- هماهنگی تغییر نام و کلید عمومی با فهرست حساب‌ها، بازخوانی فایل موقت و بازگردانی در صورت شکست نوشتن فهرست.
-- ثبت حساب و بازیابی پشتیبان همراه با اطلاعات عمومی در یک نوبت و پاک‌سازی خزانهٔ تازه در صورت شکست ثبت.
-- افزودن آزمون‌های خطای نوشتن، جایگزینی، بازگردانی، هم‌زمانی و درخواست واقعی درگاه محلی. قالب KLP ثابت مانده است.
+- Automatically recover two-file changes after interruption (account registration, backup restore, account rename, public-key publication).
+- Move path access policy and session lifecycle into `sessions.py`, including configurable idle auto-lock.
+- Restrict the actual session ID and account report to the requesting client, and preserve account switching in the same browser tab.
+- Isolate KLP reading, verification, and packing in `klp.py` while preserving service paths and the binary format.
 
-## پیش‌نویس اول KLP 1.0 — 2026-12-19
+## Version 0.2.10
 
-- ثبت قالب‌های تبادل نسخهٔ ۰٫۲٫۹ در دوازده بخش همراه با نمونه‌های ثابت، کنترل‌گر جداگانه و آزمون سازگاری. نسخهٔ نرم‌افزار و قالب‌های باینری تغییری نکرده‌اند.
+- Fix unintended recording of contact/group deletion on the next edit after a failed save.
+- Isolate vault edits and active keyset selection until save, with a version check.
+- Coordinate account rename and public-key publication with the account index; re-read temporary files and roll back when the index update fails.
+- Make account registration and backup restore atomic together with public metadata; clean up the new vault on failure.
+- Add write, replace, restore, concurrency, and HTTP tests. KLP formats are unchanged.
 
-## نگارش نرم‌افزار ۰٫۲٫۹ — 2026-12-19
+## First KLP 1.0 draft — 2026-12-19
 
-- بازطراحی خانه، نوار دسترسی پایین موبایل و ظاهر روشن و تیره برای برنامه و راهنماها.
-- افزودن جست‌وجو در فهرست‌های چهار حساب یا گیرنده به بالا، با نمایش همیشگی گیرندگان انتخابی هنگام جست‌وجو.
-- افزودن تأیید پیش از پاک کردن متن پیام و کپی متن رمزگشایی‌شده.
-- انتقال مستقیم نتیجهٔ کدگذاری فارسی به ورودی تبدیل معکوس با انتخاب کاربر.
+- Record the 0.2.9 formats in 12 sections with fixed test vectors, a standalone checker, and compatibility tests.
+- No software or binary-format change.
 
-## نگارش نرم‌افزار ۰٫۲٫۸ — 2026-12-19
+## Version 0.2.9
 
-- افزودن مدیریت، جست‌وجو، فیلتر، اجرا و ساخت افزونه‌های شخصی در رابط وب و پیش‌نمایش پیش از نصب یا به‌روزرسانی.
-- افزودن آمار متن و فرمان‌های `capabilities` و `disable-all` به درگاه محلی و خط فرمان.
-- جداسازی بررسی تعریف در `plugin_manifest.py`، اجرا در `plugin_runtime.py` و مدیریت فهرست در `plugins.py`. ذخیره در خزانه همچنان بر عهدهٔ سرویس حساب است.
+- Redesign the home page, mobile bottom bar, light/dark appearance, and guides.
+- Add search to lists of four or more accounts or recipients, and always show selected recipients.
+- Ask for confirmation before clearing a message or copying decrypted text.
+- Add direct transfer of Persian-encoding output to reverse conversion.
 
-## نگارش نرم‌افزار ۰٫۲٫۷ — 2026-12-19
+## Version 0.2.8
 
-- نمایش نام Abinot و FenroSys به‌عنوان سازندگان کلید در ورود، فضای کار و راهنماها.
-- ساده‌سازی صفحهٔ ورود، دسترسی مستقیم به سه کار اصلی و نمایش جزئیات حساب در بخش بازشونده.
-- هماهنگی ظاهر روشن، فرم‌ها و ناوبری در نمایشگرهای کوچک و بزرگ.
+- Add personal plugin management, search, filtering, running, creation, and preview before install/update.
+- Add text statistics and `capabilities` / `disable-all` in the API and CLI.
+- Split manifest, runtime, and manager into `plugin_manifest.py`, `plugin_runtime.py`, and `plugins.py`; vault persistence remains in the service.
 
-## نگارش نرم‌افزار ۰٫۲٫۶ — 2026-12-19
+## Version 0.2.7
 
-- افزودن فهرست، جست‌وجو، نصب، فعال‌سازی، غیرفعال‌سازی، اجرا و حذف افزونه‌ها برای هر حساب در API و خط فرمان.
-- افزودن پیش‌نمایش، به‌روزرسانی و اشتراک تعریف افزونه‌های شخصی و نمونهٔ پاک‌سازی متن فارسی.
-- افزودن دو ابزار داخلی برای تبدیل Base42 فارسی و بررسی اندازه و SHA-256 دادهٔ باینری.
-- وارسی وضعیت افزونه‌ها در بازیابی پشتیبان، غیرفعال‌سازی پس از بازیابی و جلوگیری از اجرا در نشست قدیمی.
+- Show Abinot and FenroSys as creators in login, workspace, and guides.
+- Simplify login, provide direct access to the three main tasks, and make account details collapsible.
+- Improve responsive UI.
 
-## نگارش نرم‌افزار ۰٫۲٫۵ — 2026-12-12
+## Version 0.2.6
 
-- وارسی دوبارهٔ هش روی دیسک، تشخیص تغییر ورودی، پشتیبانی از فایل خالی و حفاظت از پرونده‌های دیگر هنگام خطا.
-- ثابت نگه داشتن کلیدهای گیرندگان در همهٔ پارت‌ها و کاهش کپی داده در مسیر باینری.
-- جلوگیری از انتخاب مبهم گیرنده، بازنویسی ورودی و فعال‌سازی دوبارهٔ کلید غیرفعال هنگام ورود.
-- بررسی کلیدها و ساختار پشتیبان پیش از ثبت، اصلاح گذار نسل مخاطبان و جداسازی نشست بازیابی حساب.
-- جلوگیری از نمایش نتیجهٔ قدیمی پس از تغییر فرم و حفظ بایت‌های متن هنگام تبدیل Base42 در خط فرمان.
+- List, search, install, enable, disable, run, and delete plugins per account in the API and CLI.
+- Preview, update, and share custom plugin definitions, including the Persian cleanup example.
+- Include two built-in plugins: Persian Base42 and a file size/SHA-256 inspector.
+- Validate plugins on backup restore, disable them after restore, and block execution in a stale session.
 
-## نگارش نرم‌افزار ۰٫۲٫۴ — 2026-12-12
+## Version 0.2.5
 
-- افزودن `encrypt-large-file` و `decrypt-large-file` برای پردازش بخش‌به‌بخش فایل، با خروجی‌های مستقل حداکثر ۷۰ MiB.
-- نگهداری نام اصلی، ترتیب، اندازه و SHA-256 بخش‌ها در `manifest.kelid` رمز‌شده و بازسازی اتمی پس از وارسی همهٔ بخش‌ها.
-- پشتیبانی از حالت گذرواژه و گیرندگان، با امضای اختیاری؛ نام فایل اصلی در نام پوشهٔ پیش‌فرض آشکار نمی‌شود.
-- مسیر وب و فرمان قدیمی `encrypt-file` هنوز حافظه‌محورند.
+- Recheck the on-disk hash, detect input changes, support empty files, and protect other files on error.
+- Keep recipient keys fixed across parts and reduce copies in the binary path.
+- Prevent ambiguous recipient selection, input overwrite, and reactivation of an inactive key on login.
+- Validate keys and backups before commit; fix contact key rotation and isolate the account-restore session.
+- Avoid stale results after form changes and preserve text bytes in CLI Base42 conversion.
 
-## نگارش نرم‌افزار ۰٫۲٫۳ — 2026-12-12
+## Version 0.2.4
 
-- افزودن `split-file` و `join-file` برای پارت‌های انتقالی حداکثر ۷۰ MiB و وارسی SHA-256 هر پارت و کل پرونده.
-- بازسازی اتمی فایل پس از وارسی همهٔ پارت‌ها و ردکردن نام‌های ناامن در فهرست.
-- مسیرهای رمزنگاری CLI و وب هنوز کل محتوا را در حافظه نگه می‌دارند؛ این تغییر فقط انتقال فایل آماده را قطعه‌ای می‌کند.
+- Add chunked `encrypt-large-file` / `decrypt-large-file` with independent outputs of at most 70 MiB each.
+- Encrypt `manifest.kelid` containing original names, order, sizes, and per-chunk SHA-256, and reconstruct atomically after all chunks verify.
+- Support password/recipient encryption and optional signing; do not leak the original filename in the default folder.
+- Web and legacy `encrypt-file` remain memory-bound.
 
-## نگارش نرم‌افزار ۰٫۲٫۲ — 2026-12-12
+## Version 0.2.3
 
-- افزودن نمایش برگشت‌پذیر Base42 با الفبای فارسی، همراه با ردکردن طول، بلوک و padding ناسازگار.
-- افزودن فرمان‌های `encode-persian` و `decode-persian` برای ورودی استاندارد؛ تصریح اینکه این نمایش رمزنگاری نیست.
-- آزمودن رفت‌وبرگشت و ورودی‌های خراب پیش از افزودن encoder به بسته.
+- Add `split-file` / `join-file` transfer parts of at most 70 MiB with SHA-256 for each part and the whole file.
+- Reconstruct atomically after verification and reject unsafe names.
+- Encryption CLI/web paths remain memory-bound.
 
-## نگارش نرم‌افزار ۰٫۲٫۱ — 2026-12-12
+## Version 0.2.2
 
-- افزودن قالب درونی نسخهٔ ۲ برای رمزنگاری قطعه‌ای تا سقف قالب ۴ GiB؛ هر قطعه حداکثر ۷۰ MiB و جداگانه با AES-256-GCM احراز اصالت می‌شود.
-- نگه‌داشتن خواندن بسته‌های نسخهٔ ۱.
-- افزودن رمزگذار سخت‌گیر UTF-8 برای متن فارسی، بدون نرمال‌سازی یا تغییر نویسه‌ها.
-- وارسی ساختار و امضای بسته پیش از گزارش موفقیت و وارسی بایت‌های خروجی پس از نوشتن CLI.
-- مسیرهای وب و سرویس همچنان بارها را در حافظه می‌سازند؛ سقف بدنهٔ API برابر ۶۰۰ MiB است.
+- Add a reversible Persian Base42 display alphabet and reject bad length, block, or padding.
+- Add `encode-persian` / `decode-persian` stdin commands; explicitly not encryption.
+- Add round-trip and corruption tests before adding the encoder to the package.
 
-## نگارش نرم‌افزار ۰٫۲٫۰ — 2026-12-08
+## Version 0.2.1
 
-- بهبود رابط فارسی راست‌به‌چپ با نمای پایانه‌ای، مسیر روشن ورود و ساخت پیام، و ناوبری موبایل.
-- افزودن راهنمای گیرندگان و خطای هم‌جای فرم پیش از آغاز رمزنگاری پیام و پرونده.
-- پنهان‌کردن خروجی رمزنگاری قبلی پس از تغییر محتوا یا تنظیمات تا برون‌داد کهنه با ورودی تازه اشتباه نشود.
-- افزودن راهنمای کاربری برای مسیر نخستین پیام و بهبود خوانایی و اندازهٔ کنترل‌های موبایل.
-- قالب پرونده و الگوریتم‌های نهان‌نگاری در این افزایش شمارهٔ نسخه تغییر نکرده‌اند.
+- Add internal v2 format for chunked encryption up to 4 GiB, with each chunk (at most 70 MiB) individually authenticated by AES-256-GCM.
+- Read v1 packets; use a strict UTF-8 encoder without normalization.
+- Verify packet structure and signature before reporting success; write output bytes before CLI success.
+- Web/service paths remain in-memory; API body cap is 600 MiB.
 
-## نگارش نرم‌افزار ۰٫۱٫۱ — 2026-12-07
+## Version 0.2.0
 
-- جلوگیری از بازنویسی خزانه با وضعیت نشست قدیمی، همراه با قفل میان‌فرایندی و بررسی نسخهٔ داده.
-- بستن نشست‌های دیگر همان حساب پس از تغییر گذرواژه در درگاه وب.
-- دریافت پیام از ورودی استاندارد و پانوشت خصوصی از پرونده به‌جای آرگومان‌های نمایان خط فرمان.
-- محدودکردن همهٔ درخواست‌های وب به میزبان محلی و بررسی دقیق مبدأ و درگاه.
-- نوشتن اتمی نشانهٔ محلی `api.token` با دسترسی محدود `0600`.
-- ماندگاری انتخاب دسته‌کلید واردشده و به‌روزرسانی اطلاعات عمومی آن.
-- افزودن آزمون‌های بازگشتی برای نشست، گذرواژه، چند فرایند، خط فرمان و درگاه وب.
+- Improve RTL Persian UI, terminal look, login, message path, mobile navigation, and guide readability.
+- Add a recipient guide and inline form errors; hide previous output after content/settings changes.
+- Add first-message and mobile-readability guides. Formats and algorithms unchanged.
 
-## نگارش نوشتاری ۱٫۰ — 2026-12-07
+## Version 0.1.1
 
-- افزودن هویت نوشتاری «اَبینوت کلید» با نام لاتین `Abinot Kelid`.
-- ثبت سازنده و دارندهٔ حقوق اثر با نام `Abinot`.
-- افزودن راهنمای نصب، بهره‌گیری، همکاری و زمینهٔ دستیار هوشمند.
-- ثبت نمای فنی پایه و جداکردن کارهای انجام‌شده از خواسته‌های آینده.
-- افزودن نقشهٔ کوتاه‌مدت، میان‌مدت و بلندمدت.
-- افزودن طرح پیشنهادی یکپارچه‌سازی پرونده‌ها با پسوند `.kelid`.
-- افزودن طرح گذار کلید با نگهداشت کلیدهای پیشین.
-- افزودن سنجه‌های پذیرش و پیمان واژگان پارسی.
-- نگه‌داشتن `LICENSE` و پرهیز از دگرگونی خودکار آن.
+- Prevent stale-session overwrite using an interprocess lock and version check; close other sessions after a password change in the web UI.
+- Make `encrypt-message` read message text from stdin, with private notes from `--note-file`.
+- Restrict HTTP requests to the local host, exact origin, and actual port.
+- Write `api.token` atomically with mode 0600.
+- Persist typed keyset selection and public metadata; add regression tests.
 
-## پایهٔ نرم‌افزار ۰٫۱٫۰ — پیش از بستهٔ نوشتاری
+## Documentation baseline 1.0 — 2026-12-07
 
-بر پایهٔ پرونده‌های بستهٔ آغازین: ساخت حساب و خزانهٔ نهان‌شده؛ نهان‌سازی پیام و پرونده؛ کلیدهای RSA-3072 و Ed25519؛ پشتیبان‌گیری و درون/برون‌بری کلید؛ وارسی امضا و بیانیهٔ گذار دوسر‌امضاشده؛ رابط وب محلی، درگاه برنامه‌نویسی و فرمان خط.
+- Add brand identity and creator attribution for Abinot, plus installation, usage, contributing, and AI-assistant documentation.
+- Add technical overview, roadmap, unified `.kelid` proposal, key-transition proposal, acceptance criteria, and Persian glossary.
+- `LICENSE` was left untouched at that time.
 
-> گفت‌وگوهای بیرون از این رشته و تاریخچهٔ واقعی مخزن در این بسته در دسترس نبودند؛ بنابراین این پرونده تاریخچهٔ ساختگی نمی‌سازد.
+## Base 0.1.0
+
+- Account and vault creation; message and file encryption decryptable with RSA-3072 and Ed25519.
+- Backup and key import/export; signature and dual-signed key-transition verification.
+- Local web API and CLI.
+
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))

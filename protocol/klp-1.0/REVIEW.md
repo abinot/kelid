@@ -1,72 +1,78 @@
-# راهنمای تطبیق و بازبینی KLP 1.0
+# KLP 1.0 Conformance and Review Guide
 
-**Abinot × FenroSys** · پیش‌نویس اول · ۱۹ دسامبر ۲۰۲۶
+**Creators:** اَبینوت و fenrosys · **First draft:** 19 December 2026
 
-## اجرای محلی
+🇺🇸 American English (current) · [🇮🇷 فارسی](REVIEW.fa.md)
 
-برای بررسی [هفت نمونه](vectors/index.json) نیازی به حساب، خزانه یا اجرای سرویس وب ندارید. Python 3.11 یا جدیدتر و دو کتابخانهٔ `cryptography` و `argon2-cffi` لازم است. از پوشهٔ سند در محیط مجازی با وابستگی‌های نصب‌شده اجرا کنید.
+## Local run
+
+Checking the [seven vectors](vectors/index.json) needs no account, vault, or web service. Python 3.11 or newer and the two libraries `cryptography` and `argon2-cffi` are required. Run from this document's directory in a virtual environment with the dependencies installed.
 
 ```bash
 python -I check_vectors.py
 ```
 
-خروجی موفق `KLP draft.1 | 7/7 | OK` است. این برنامهٔ کمکی فقط نمونه‌های ثابت همراه را می‌خواند، از هیچ ماژول Kelid استفاده نمی‌کند و برای پردازش عمومی ورودی‌های نامطمئن طراحی نشده است. در صورت ناسازگاری، فرایند با کد غیرصفر می‌ایستد. برای نصب وابستگی‌ها در محیط مجازی، از ریشهٔ بستهٔ کوچک `python -m pip install -r requirements.txt` یا از ریشهٔ پروژهٔ کامل `python -m pip install -e ".[test]"` را اجرا کنید.
+A successful run prints `KLP draft.1 | 7/7 | OK`. This helper only reads the fixed bundled vectors, uses no Kelid module, and is not designed to process arbitrary untrusted input. On a mismatch, the process exits with a non-zero code. To install dependencies in a virtual environment, run `python -m pip install -r requirements.txt` from the small bundle root or `python -m pip install -e ".[test]"` from the full project root.
 
-برای اجرای آزمون‌ها از ریشهٔ پروژهٔ کامل دستورهای زیر را به کار ببرید.
+To run tests from the full project root, use:
 
 ```bash
 python -m pytest tests/test_klp.py
 python -m pytest
 ```
 
-آزمون کامل قطعات واقعی ۷۰ MiB را در حافظه می‌سازد. در ماشین‌های کم‌حافظه بررسی هفت نمونه را جدا اجرا کنید.
+The full test suite creates real 70 MiB parts in memory. On low-memory machines, check the seven vectors separately.
 
-## خواندن فهرست نمونه‌ها
+## Reading the vector list
 
-عدد `offset` محل شروع بدنه از ابتدای فایل، `aad_bytes` طول A از ابتدای بدنه و `cipher_bytes` شامل برچسب صحت است. `bytes` و `sha256` به کل فایل نمونه مربوط‌اند. همهٔ محتوا ساختگی است. رشتهٔ عمومی `public_test_password` فقط برای دو نمونهٔ گذرواژه‌ای است. هیچ کلید خصوصی یا خزانه‌ای توزیع نمی‌شود.
+The `offset` number is where the body starts from the beginning of the file; `aad_bytes` is the length of A from the start of the body; and `cipher_bytes` includes the authentication tag. `bytes` and `sha256` refer to the whole sample file. All content is synthetic. The public string `public_test_password` is only for the two password-based vectors. No private key or vault is distributed.
 
-| نمونه | نتیجهٔ مورد انتظار |
+| Sample | Expected result |
 |---|---|
-| [signed.kelid](vectors/signed.kelid) | پیام فارسی مطابق `message` شامل CRLF، نیم‌فاصله و ایموجی، یادداشت آشکار و امضای درست با کلید پیشین |
-| [signed.asc](vectors/signed.asc) | همان ۴۹۰ بایت داخلی بستهٔ امضاشده پس از بازکردن قاب |
-| [binary.kelid](vectors/binary.kelid) | یک فایل بدون امضای بسته با ۲۵۹ بایت، از ۰۰ تا ff و سپس ۰۰ ff ۰۰، برابر `binary_hex` |
-| [recipients.kelid](vectors/recipients.kelid) | هفت جایگاه و امضای معتبر. برای این نمونهٔ ثابت فقط ساختار و امضا قابل سنجش است |
-| [old-public.kelid](vectors/old-public.kelid) | هویت آغازین، کلید امضای نمونه‌های امضاشده |
-| [new-public.kelid](vectors/new-public.kelid) | هویت جانشین مطابق بیانیه |
-| [transition.kelid](vectors/transition.kelid) | دو امضای معتبر بر گذار نسل ۱ به ۲، با دلیل فارسی |
+| [signed.kelid](vectors/signed.kelid) | Persian message matching `message` including CRLF, ZWNJ, and emoji; plaintext note; valid signature with the previous key |
+| [signed.asc](vectors/signed.asc) | The same 490 inner bytes of the signed packet after unwrapping the frame |
+| [binary.kelid](vectors/binary.kelid) | A single unsigned file packet with 259 bytes, from 00 to ff and then 00 ff 00, equal to `binary_hex` |
+| [recipients.kelid](vectors/recipients.kelid) | Seven slots and a valid signature. For this fixed vector only structure and signature are testable |
+| [old-public.kelid](vectors/old-public.kelid) | The original identity and signing key of the signed samples |
+| [new-public.kelid](vectors/new-public.kelid) | The successor identity matching the transition statement |
+| [transition.kelid](vectors/transition.kelid) | Two valid signatures on the generation 1 to 2 transition, with a Persian reason |
 
-در `index.json` چهار جفت `hex/text` برای Base42 نیز هست. آزمون pytest تبدیل رفت‌وبرگشت را با این چهار نتیجه مقایسه می‌کند. کنترل‌گر مستقل فقط هفت فایل را بررسی می‌کند.
+`index.json` also contains four `hex`/`text` pairs for Base42. The pytest suite compares the round-trip conversion against these four results. The standalone checker only inspects the seven files.
 
-## دامنهٔ بررسی خودکار
+## Automated review scope
 
-- `tests/test_klp.py` نمونه‌های ثابت را با برنامه می‌خواند. در آزمون جداگانه، بسته‌ای تازه برای دو گیرندهٔ موقت می‌سازد و آن را برای هر دو باز می‌کند. بستهٔ ۹۶۸ بایتی نیز با بخش‌های ۲۵۷ بایتی بازسازی می‌شود.
-- آزمون مرز دقیق ۷۳۴۰۰۳۲۰ بایت در همان فایل و آزمون یک بایت بیشتر در `tests/test_crypto_container.py` اجرا می‌شود. در این دو آزمون ورودی مستقیم لایهٔ باینری استفاده می‌شود. فایل ثابت ۷۰ MiB در بسته نیست.
-- برای آزمون محلیِ دیگر مسیرها، `tests/test_large_file.py`، `tests/test_transfer_parts.py`، `tests/test_fileformat.py`، `tests/test_service.py`، `tests/test_vault.py` و `tests/test_plugins.py` را ببینید.
-- تغییر نمونهٔ منتشرشده یا هش آن باید با بازبینی و ثبت دلیل در بازنگری بعدی انجام شود. هش کنار فایل از تغییر تصادفی خبر می‌دهد و جای امضای انتشار را نمی‌گیرد.
+- `tests/test_klp.py` reads the fixed vectors with the application. In a separate test it builds a fresh packet for two temporary recipients and opens it for both. The 968-byte packet is also reconstructed with 257-byte chunks.
+- Tests for the exact boundary of 73400320 bytes and one byte more are in `tests/test_crypto_container.py`, using the binary layer directly. No fixed 70 MiB file is bundled.
+- For other local paths, see `tests/test_large_file.py`, `tests/test_transfer_parts.py`, `tests/test_fileformat.py`, `tests/test_service.py`, `tests/test_vault.py`, and `tests/test_plugins.py`.
+- Changing a published vector or its hash must be done with review and a recorded reason in the next revision. The per-file hash detects accidental changes and does not replace a release signature.
 
-## پیش از تثبیت نسخهٔ ۱٫۰
+## Before ratifying version 1.0
 
-**وضعیت ممیزی مستقل باز است.** کنترل‌گر دوم در همین پروژه نوشته شده و از همان کتابخانه‌های رمزنگاری استفاده می‌کند. آزمون سبز یا تطبیق بایت‌ها تأیید مستقل امنیت نیست.
+**Independent audit status is open.** The second checker was written in the same project and uses the same cryptographic libraries. A green test or byte-level conformance is not independent security validation.
 
-| کار باز | مدرک لازم برای بستن |
+| Open item | Evidence needed to close |
 |---|---|
-| بازبینی بیرونی پروتکل | بازبین مستقل، شناسهٔ دقیق نسخه و دامنه، ارزیابی مرز پوشش عمومی، امضا، هویت و گذار، گزارش و نتیجهٔ پیگیری |
-| تطبیق بین محصولات | پیاده‌سازی مستقل بر پایهٔ همین سند و تبادل دوطرفهٔ پیام و فایل با هر دو حالت، در هر دو نسخهٔ داخلی |
-| سازگاری تاریخی | نمونه‌های واقعی بیانیهٔ نسخهٔ ۱ و پوشش‌های قدیمی با منبع و نتیجهٔ ثبت‌شده |
-| پشتیبان‌گیری | تصمیم دربارهٔ نسخه‌بندی ساختار داخلی حساب و آزمون بازیابی بین نگارش‌ها، بدون انتشار کلید خصوصی واقعی |
-| دوام ذخیره‌سازی در برنامه | نگارش ۰٫۳٫۰ بازیابی پس از توقف فرایند را در `tests/test_recovery.py` و خطای نوشتن را در `tests/test_vault_transactions.py` می‌آزماید. آزمون قطع فیزیکی برق و دیسک‌های مختلف همچنان باز است |
-| انتشار | تثبیت قواعد تغییر شماره، گزارش آزمون چندسکویی، تعیین مسئول تأیید انتشار و امضای بسته |
+| External protocol review | Independent reviewer, exact version and scope identifier, assessment of the public framing, signature, identity, and transition boundaries, report, and follow-up outcome |
+| Cross-product conformance | Independent implementation from this specification and two-way message/file exchange in both modes and both inner versions |
+| Historical compatibility | Real version-1 transition statements and old wrappers with source and recorded result |
+| Backup interoperability | Decision on versioning the internal account structure and testing recovery between versions, without publishing real private keys |
+| Storage durability in the application | Version 0.3.0 tests process-interruption recovery in `tests/test_recovery.py` and write failure in `tests/test_vault_transactions.py`. Power-loss and cross-filesystem testing remain open |
+| Release | Ratified version-numbering rules, multi-platform test report, named release approver, and package signature |
 
-## قالب ثبت نتیجهٔ بازبین
+## Reviewer result template
 
 ```text
-نسخهٔ سند و شناسهٔ بسته =
-نام بازبین و تاریخ =
-برنامه، نسخه و سیستم‌عامل =
-قابلیت‌های آزموده‌شده و موارد خارج از دامنه =
-ورودی عمومی آزمون و نتیجهٔ مورد انتظار =
-نتیجهٔ واقعی و تفاوت‌ها =
-پیگیری، تصمیم و تاریخ بازآزمایی =
+Document version and bundle identifier =
+Reviewer name and date =
+Program, version, and operating system =
+Capabilities tested and items out of scope =
+Public test input and expected result =
+Actual result and differences =
+Follow-up, decision, and retest date =
 ```
 
-برای گزارش بیرونی فقط نمونه‌های ساختگی به کار ببرید. هیچ راز کاربر یا محتوای حساب در گزارش قرار نگیرد.
+Use only synthetic samples in external reports. No user secret or account content may appear in a report.
+
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [`../../LICENSE`](../../LICENSE))

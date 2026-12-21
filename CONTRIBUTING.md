@@ -1,56 +1,61 @@
-# راهنمای همکاران اَبینوت کلید
+# Contributing to Abinot Kelid
 
-از همیاری برای بهترشدن اَبینوت کلید سپاسگزاریم. این کارافزار باید ساده، سنجش‌پذیر، بازبینی‌پذیر و ایمن بماند.
+**Creators:** اَبینوت و fenrosys
 
-## پیش از دست‌زدن به کد
+🇺🇸 American English (current) · [🇮🇷 فارسی](CONTRIBUTING.fa.md)
 
-۱. `README.md`، `SECURITY.md` و نوشتارهای پوشهٔ `اسناد` را بخوانید.
-۲. جایگاه کنونی پیاده‌سازی را از خواسته‌های آینده جدا کنید.
-۳. آزمون‌های پایه را اجرا کنید.
-۴. پیش از دگرگونی در قالب پرونده یا نهان‌نگاری، طرح فنی و سازگاری رو به پس را بنویسید.
+Thank you for helping improve Abinot Kelid. This software must stay simple, testable, reviewable, and secure.
 
-## چیدمان کد
+## Before touching code
 
-| جای کد | کار |
+1. Read `README.md`, `SECURITY.md`, and the documents in `اسناد/` (English translations are under `docs/en/`).
+2. Separate the current implementation state from future wishes.
+3. Run the baseline test suite.
+4. Before changing a file format or cryptography, write a technical design and backward-compatibility plan.
+
+## Code layout
+
+| Location | Purpose |
 |---|---|
-| `src/kelid/crypto.py` | روش‌های کلید، گذرواژه، نهان‌سازی و امضا |
-| `src/kelid/container.py` | سرپوش پرونده و بسته‌بندی داده |
-| `src/kelid/vault.py` | نگهداری خزانه و فهرست حساب |
-| `src/kelid/service.py` | کارهای اصلی برنامه |
-| `src/kelid/plugins.py` | فهرست و چرخهٔ نصب هر حساب |
-| `src/kelid/plugin_manifest.py` | اعتبارسنجی تعریف افزونه |
-| `src/kelid/plugin_runtime.py` | تبدیل‌های محدود روی ورودی صریح |
-| `src/kelid/web/plugins.js` | نمایش فهرست، ساخت، پیش‌نمایش و اجرای افزونه |
-| `src/kelid/server.py` | درگاه وب محلی |
-| `src/kelid/cli.py` | فرمان‌های خط فرمان |
-| `src/kelid/web/` | نمای وب |
-| `tests/` | آزمون‌های خودکار |
+| `src/kelid/crypto.py` | Key, password, encryption, and signature primitives |
+| `src/kelid/container.py` | File envelope and data packaging |
+| `src/kelid/vault.py` | Vault storage and account registry |
+| `src/kelid/service.py` | Main application operations |
+| `src/kelid/plugins.py` | Per-account plugin registry and lifecycle |
+| `src/kelid/plugin_manifest.py` | Plugin definition validation |
+| `src/kelid/plugin_runtime.py` | Restricted transforms on explicit input |
+| `src/kelid/web/plugins.js` | Plugin listing, creation, preview, and execution UI |
+| `src/kelid/server.py` | Local web gateway |
+| `src/kelid/cli.py` | Command-line commands |
+| `src/kelid/web/` | Web frontend |
+| `tests/` | Automated tests |
 
-## آزمون رابط افزونه‌ها
+## Testing the plugin interface
 
-پس از نصب پروژه، اگر Playwright پایتون و Chromium نصب‌اند، با `python tests/browser_plugins.py` آزمون مرورگر را اجرا کنید. حساب موقت و درگاه محلی این آزمون مستقل از حساب‌های واقعی‌اند.
+After installing the project, if Python Playwright and Chromium are available, run the browser test with `python tests/browser_plugins.py`. The test uses a temporary account and local gateway independent of real accounts.
 
-## پیمان‌های ایمنی
+## Safety commitments
 
-- الگوریتم نهان‌نگاری تازه نسازید.
-- کلید RSA و Ed25519 را با هم یکی نکنید.
-- پارامترهای Argon2id، شیوهٔ ساخت `nonce`، `AAD` یا وارسی امضا را بدون بازبینی امنیتی دگرگون نکنید.
-- گذرواژه، کلید نهانی، متن پیام، بار گشوده‌شده یا نشانهٔ درگاه را در گزارش نگذارید.
-- هنگام نوشتن پرونده از نوشتن موقت و جابه‌جایی اتمی بهره بگیرید.
-- در گذار کلید، کلید پیشین را پاک یا بازنویسی نکنید.
-- اعتبار امضا را با شناسهٔ واقعی فرستنده یکی ندانید.
-- برای هر راه تازه، آزمون موفقیت، شکست، دست‌کاری و ناسازگاری بنویسید.
-- کار نیازمند خواست انسانی را بی‌درخواست کاربر خودکار نکنید.
+- Do not invent a new cryptographic algorithm or protocol.
+- Never reuse one key for both RSA and Ed25519.
+- Do not change Argon2id parameters, nonce generation, AAD, or signature verification without security review.
+- Never put passwords, secret keys, message text, decrypted payloads, or gateway tokens in logs.
+- Use temporary files and atomic replacement for file writes.
+- Never delete or overwrite an old key during a key transition.
+- Do not equate signature validity with the sender's real identity.
+- For every new path, write tests for success, failure, tampering, and incompatibility.
+- Do not automate actions requiring human consent without the user's request.
 
-## پیمان زبان
+## Language policy
 
-- نوشتارهای رو به کاربر به پارسی نوشته شوند.
-- واژهٔ پارسی جایگزین، در نخستین کاربرد با برچسب کم‌رنگ واژهٔ فنی بیاید.
-- شناسه‌های بیرونی مانند نام بستهٔ Python، راه‌های `API`، نام الگوریتم‌ها، فرمان `kelid` و نام وابستگی‌ها خودسرانه برگردان نشوند.
-- اگر شناسهٔ تازه‌ای با واژهٔ پارسی ساخته شد، یک یادداشت فارسی و یک یادداشت انگلیسی دربارهٔ معنای آن بیفزایید.
-- پروندهٔ `LICENSE` را در کاری بی‌ارتباط با پروانه دگرگون نکنید.
+- The application UI remains Persian.
+- Project documentation is maintained in Persian and English. Keep both counterparts in sync when behavior changes.
+- In user-facing Persian text, introduce a Persian term with its technical equivalent shown discreetly in parentheses or a small label.
+- Do not arbitrarily translate external identifiers such as the Python package name, `API` paths, algorithm names, the `kelid` command, or dependency names.
+- If a new identifier uses a Persian term, add a short Persian note and an English note explaining its meaning.
+- Do not change `LICENSE` in an unrelated work item.
 
-## روند کار
+## Workflow
 
 ```bash
 python -m venv .venv
@@ -59,11 +64,15 @@ python -m pip install -e ".[test]"
 pytest
 ```
 
-پس از دگرگونی:
+After a change:
 
 ```bash
 python -m compileall -q src
 pytest
 ```
 
-در درخواست هم‌گذاری، چرایی، پرونده‌های دست‌خورده، خطرها، آزمون‌های اجراشده، سازگاری و گام دستیِ نیازمند کاربر را بنویسید.
+In a pull request, describe why the change is needed, which files changed, the risks, the tests run, compatibility, and any manual step that requires the user.
+
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))

@@ -1,17 +1,21 @@
-# راهنمای درگاه برنامه‌نویسی اَبینوت کلید
+# Abinot Kelid API Gateway Guide
 
-این درگاه برای برنامه‌های روی همان دستگاه ساخته شده است؛ نه برای سرور مرکزی یا خدمت ابری.
+**Creators:** اَبینوت و fenrosys · **Version:** 0.4.1
 
-## راه‌اندازی
+🇺🇸 American English (current) · [🇮🇷 فارسی](API.fa.md)
+
+This gateway is built for applications on the same device, not for a central server or cloud service.
+
+## Startup
 
 ```bash
 python -m pip install -e .
 kelid serve
 ```
 
-برنامه نشانی‌ای مانند `http://127.0.0.1:54321/` را نشان می‌دهد. شمارهٔ درگاه در هر بار اجرا می‌تواند دگرگون شود. نشانهٔ نشست در `api.token` در پوشهٔ `~/.kelid` ساخته می‌شود. آن را به هیچ پایگاه یا برنامهٔ ناشناس نفرستید.
+The program displays a local URL such as `http://127.0.0.1:54321/`. The port number may change on each run. The session token is created in `api.token` under `~/.kelid`. Never send it to an unknown service or application.
 
-سرآیندهای زیر برای درخواست‌های JSON هستند. درخواست‌های باینری بخش فایل بزرگ نوع محتوای جداگانه دارند.
+The following headers are for JSON requests. Large-file chunk requests use a separate binary content type.
 
 ```http
 X-Kelid-Token: <contents-of-api.token>
@@ -19,40 +23,40 @@ X-Kelid-Session: <random-session-id>
 Content-Type: application/json
 ```
 
-برای ساخت، گشودن یا بازیابی حساب، شناسهٔ تصادفی و مستقل نشست را در سرآیند X-Kelid-Session بفرستید. شناسه باید ۲۰ تا ۱۲۸ نویسه از حروف لاتین، ارقام، زیرخط و خط تیره داشته باشد. شناسهٔ همان نشست را تا هنگام قفل‌کردن حساب نگه دارید.
+To create, unlock, or recover an account, send a random, independent session identifier in the `X-Kelid-Session` header. The identifier must be 20–128 characters using Latin letters, digits, underscore, and hyphen. Keep the same session identifier until you lock the account.
 
-درگاه تنها پیوند بازگشتی همان دستگاه را می‌پذیرد، `Origin` بیگانه را رد می‌کند و `CORS` باز ندارد. پروندهٔ `api.token` را در گزارش یا مخزن همگانی نگذارید.
+The gateway accepts only the loopback origin of the same device, rejects foreign `Origin` headers, and does not enable open CORS. Do not put `api.token` in logs or a public repository.
 
-## حساب و وضعیت
+## Account and state
 
-در نسخهٔ ۰٫۳٫۰، مهلت پیش‌فرض بی‌کاری ۹۰۰ ثانیه است. `GET /api/state` مقدار `idle_seconds` را برمی‌گرداند. در خروجی وضعیت و فهرست، هر ردیف `session_ref` نمایشی دارد. فقط برای نشست درخواست‌دهنده دو فیلد `session_id` و `idle_remaining` (ثانیه) وجود دارند. کلاینت‌ها برای جابه‌جایی حساب باید شناسه‌های خود را نگه دارند. شناسهٔ نمایشی مجوز دسترسی نیست.
+In version 0.3.0 and later, the default idle timeout is 900 seconds. `GET /api/state` returns the `idle_seconds` value. In state output and lists, each row has a display-only `session_ref`. Only the requesting session receives its own `session_id` and `idle_remaining` fields (in seconds). Clients must keep their own identifiers for account switching. A display reference is not an authorization credential.
 
-| روش | راه | رفتار |
+| Method | Path | Behavior |
 |---|---|---|
-| GET یا POST | `/api/sessions/list` | فهرست نشست‌های باز بدون تمدید زمان |
-| POST | `/api/sessions/activity` | با بدنهٔ خالی `{}` فقط هنگام تعامل کاربر، تمدید نشست باز کنونی |
-| POST | `/api/sessions/lock` | بستن نشست با شناسهٔ واقعی آن در فیلد `session_id` |
-| GET | `/api/audit/list` | فقط رویدادهای حساب باز جاری، در نبود آن خطای ۴۰۳ |
+| GET or POST | `/api/sessions/list` | List open sessions without extending their idle time |
+| POST | `/api/sessions/activity` | With an empty `{}` body, extend the current open session only on user interaction |
+| POST | `/api/sessions/lock` | Lock a session using its real identifier in the `session_id` field |
+| GET | `/api/audit/list` | Return events only for the currently open account; otherwise 403 |
 
-خواندن وضعیت یا گزارش، ثبت رویداد رابط و سنجش گذرواژه، نشست را تمدید نمی‌کنند. درخواست‌های نیازمند حساب پس از پایان نشست با خطا و `session_locked: true` برای شناسهٔ معتبرِ بسته‌شده برمی‌گردند. برای ادامه، ورود دوباره لازم است.
+Reading state or logs, reporting UI events, and checking passwords do not extend a session. Requests that require an account after the session expires fail with an error for the valid locked identifier and `session_locked: true`. To continue, unlock again.
 
-| روش | راه | کار |
+| Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/state` | خواندن وضعیت و فهرست حساب‌ها |
-| `POST` | `/api/accounts/create` | ساخت حساب |
-| `POST` | `/api/accounts/unlock` | گشودن خزانهٔ یک حساب |
-| `POST` | `/api/accounts/lock` | بستن خزانهٔ باز |
-| `POST` | `/api/accounts/rename` | دگرگونی نام یادآور |
-| `POST` | `/api/accounts/description` | دگرگونی یادداشت حساب |
-| `POST` | `/api/password/check` | سنجش گذرواژه در همان دستگاه |
-| `POST` | `/api/password/change` | دگرگونی گذرواژه |
+| `GET` | `/api/state` | Read state and the account list |
+| `POST` | `/api/accounts/create` | Create an account |
+| `POST` | `/api/accounts/unlock` | Unlock an account vault |
+| `POST` | `/api/accounts/lock` | Lock the open vault |
+| `POST` | `/api/accounts/rename` | Change the reminder name |
+| `POST` | `/api/accounts/description` | Change the account note |
+| `POST` | `/api/password/check` | Verify the password on this device |
+| `POST` | `/api/password/change` | Change the password |
 
-نمونهٔ ساخت حساب:
+Example account creation request:
 
 ```json
 {
-  "reminder": "درخت",
-  "description": "یادداشت دلخواه",
+  "reminder": "tree",
+  "description": "optional note",
   "password": "a long unique passphrase",
   "password_confirmation": "a long unique passphrase",
   "read_reminder_guide": true,
@@ -60,136 +64,140 @@ Content-Type: application/json
 }
 ```
 
-## دسته‌کلید، مخاطب و گروه
+## Keysets, contacts, and groups
 
-| روش | راه | کار |
+| Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/keysets/create` | ساخت دسته‌کلید جدا |
-| `POST` | `/api/keysets/rotate` | ساخت نسل نو و نگهداشت نسل پیشین |
-| `POST` | `/api/keysets/select` | گزینش دسته‌کلید |
-| `POST` | `/api/keysets/rename` | دگرگونی نام یادآور دسته‌کلید |
-| `POST` | `/api/keysets/export-public` | برون‌بری کلید همگانی |
-| `POST` | `/api/keysets/export-private` | خروجی خصوصی با `uuid`، `account_password` و `export_password` |
-| `POST` | `/api/keysets/import-private` | درون‌بردن کلید نهانی |
-| `POST` | `/api/keysets/transition` | ساخت بیانیهٔ گذار امضاشده |
-| `POST` | `/api/keysets/transition/verify` | وارسی بیانیهٔ گذار |
-| `POST` | `/api/contacts/import` | درون‌بردن کلید همگانی به دفترچه |
-| `POST` | `/api/contacts/delete` | زدودن مخاطب از دفترچه |
-| `POST` | `/api/groups/create` | ساخت گروه؛ تا ۷ عضو |
-| `POST` | `/api/groups/delete` | زدودن گروه |
+| `POST` | `/api/keysets/create` | Create a separate keyset |
+| `POST` | `/api/keysets/rotate` | Create a new generation and retain the previous one |
+| `POST` | `/api/keysets/select` | Select a keyset |
+| `POST` | `/api/keysets/rename` | Change the keyset reminder name |
+| `POST` | `/api/keysets/export-public` | Export the public key |
+| `POST` | `/api/keysets/export-private` | Private export requiring `uuid`, `account_password`, and `export_password` |
+| `POST` | `/api/keysets/import-private` | Import a private key |
+| `POST` | `/api/keysets/transition` | Create a signed transition statement |
+| `POST` | `/api/keysets/transition/verify` | Verify a transition statement |
+| `POST` | `/api/contacts/import` | Import a public key into the address book |
+| `POST` | `/api/contacts/delete` | Remove a contact from the address book |
+| `POST` | `/api/groups/create` | Create a group; up to 7 members |
+| `POST` | `/api/groups/delete` | Remove a group |
 
-## نهان‌سازی، گشودن و پشتیبان
+## Encryption, decryption, and backup
 
-| روش | راه | کار |
+| Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/encrypt/message` | نهان‌سازی پیام |
-| `POST` | `/api/encrypt/files` | نهان‌سازی پرونده‌ها |
-| `POST` | `/api/decrypt` | گشودن بسته |
-| `POST` | `/api/inspect` | وارسی ریختار و امضا |
-| `POST` | `/api/backup/export` | پشتیبان با `account_password` و `backup_password` |
-| `POST` | `/api/backup/import` | بازیابی پشتیبان با گذرواژهٔ نو |
+| `POST` | `/api/encrypt/message` | Encrypt a message |
+| `POST` | `/api/encrypt/files` | Encrypt files |
+| `POST` | `/api/decrypt` | Decrypt a packet |
+| `POST` | `/api/inspect` | Inspect format and signature |
+| `POST` | `/api/backup/export` | Backup requiring `account_password` and `backup_password` |
+| `POST` | `/api/backup/import` | Restore a backup with a new password |
 
-نمونهٔ پیام با گذرواژه:
+Password-mode message example:
 
 ```json
 {
-  "message": "متن نهانی",
+  "message": "secret text",
   "mode": "password",
   "password": "a different strong passphrase",
   "sign": false,
-  "public_note": "این یادداشت برای همگان خواندنی است",
-  "private_notes": ["یادداشت نهانی"]
+  "public_note": "this note is readable by anyone",
+  "private_notes": ["a private note"]
 }
 ```
 
-در حالت گیرنده‌ای، `mode` برابر `recipients` و فهرست `recipients` شامل شناسهٔ مخاطب یا گروه است. دادهٔ باینری در `JSON` با `Base64` جابه‌جا می‌شود.
+In recipient mode, `mode` is `recipients` and the `recipients` array contains contact or group identifiers. Binary data is carried in JSON as Base64.
 
-## افزونه‌های محلی
+## Local plugins
 
-همهٔ مسیرهای این بخش به `POST`، نشانهٔ معتبر و نشست باز همان حساب نیاز دارند. پیشوند مسیرها `/api/plugins/` است. سقف بدنهٔ درخواست `run` برابر ۳ MiB و برای دیگر درخواست‌های افزونه ۶۴ KiB است. همهٔ فیلدهای ورودی رشته‌اند. فیلد اضافی یا تکراری پذیرفته نمی‌شود.
+Every endpoint in this section requires `POST`, a valid token, and an open session for that account. Paths share the `/api/plugins/` prefix. The `run` request body limit is 3 MiB; other plugin requests are limited to 64 KiB. All input fields are strings. Extra or duplicate fields are rejected.
 
-| مسیر | بدنه | نتیجه |
+| Path | Body | Result |
 |---|---|---|
-| `list` | `{}` یا `{"query":"فارسی"}` | آرایهٔ `plugins` با نام، شناسه، نگارش، منشأ، عملیات، وضعیت نصب و فعال‌سازی |
-| `capabilities` | `{}` | نسخهٔ قالب `schema`، شناسه و نام فارسی گام‌ها در `steps` و سقف‌های ورودی در `limits` |
-| `disable-all` | `{}` | غیرفعال‌سازی همهٔ افزونه‌های همین حساب در یک ذخیره و بازگرداندن تعداد تغییرها در `disabled` |
-| `install` | `{"id":"persian-encoder"}` | نصب ابزار داخلی به‌صورت غیرفعال |
-| `preview` | `{"manifest":"…"}` | نمایش تعریف بررسی‌شده و `installed_version` بدون نصب |
-| `install-local` | `{"manifest":"…"}` | نصب افزونهٔ شخصی به‌صورت غیرفعال |
-| `update` | `{"manifest":"…"}` | جایگزینی با نگارش بزرگ‌تر همان شناسه و غیرفعال‌سازی |
-| `enable` | `{"id":"persian-encoder","grant":"text.encode,text.decode","version":"1"}` | جایگزینی مجوزها برای نگارش انتخاب‌شده |
-| `disable` | `{"id":"persian-encoder"}` | لغو مجوزها و بازگرداندن وضعیت تازه در `plugin` |
-| `export` | `{"id":"local.persian-cleanup"}` | رشتهٔ `manifest` برای اشتراک تعریف افزونهٔ شخصی |
-| `remove` | `{"id":"persian-encoder"}` | حذف از حساب و بازگرداندن شناسه در `removed` |
-| `run` | یکی از نمونه‌های زیر | اجرای صریح افزونهٔ فعال |
+| `list` | `{}` or `{"query":"Persian text"}` | A `plugins` array with name, identifier, version, origin, operations, install state, and enabled state |
+| `capabilities` | `{}` | Manifest `schema` version, step identifiers and Persian names in `steps`, and input limits in `limits` |
+| `disable-all` | `{}` | Disable all plugins for this account in one save and return the number of changes in `disabled` |
+| `install` | `{"id":"persian-encoder"}` | Install a built-in tool in the disabled state |
+| `preview` | `{"manifest":"…"}` | Show the validated definition and `installed_version` without installing |
+| `install-local` | `{"manifest":"…"}` | Install a local custom plugin in the disabled state |
+| `update` | `{"manifest":"…"}` | Replace the same identifier with a higher version and disable it |
+| `enable` | `{"id":"persian-encoder","grant":"text.encode,text.decode","version":"1"}` | Replace permissions for the selected version |
+| `disable` | `{"id":"persian-encoder"}` | Revoke permissions and return the new state in `plugin` |
+| `export` | `{"id":"local.persian-cleanup"}` | Return a `manifest` string for sharing a local plugin definition |
+| `remove` | `{"id":"persian-encoder"}` | Remove it from the account and return the identifier in `removed` |
+| `run` | One of the examples below | Explicitly run an enabled plugin |
 
 ```json
-{"id":"persian-encoder","operation":"encode","text":"درود"}
+{"id":"persian-encoder","operation":"encode","text":"Hello"}
 ```
 
-برای بازگردانی متن، مقدار خروجی `text` را با عملیات `decode` بفرستید. حد ورودی کدگذاری و تبدیل شخصی ۲۵۶ KiB در UTF-8 است. حد بازگردانی ۷۸۶۴۴۴ بایت است تا بزرگ‌ترین خروجی مجاز کدگذاری هم قابل بازگردانی باشد. Base42 یک نمایش برگشت‌پذیر است و محرمانگی ایجاد نمی‌کند.
+To restore text, send the `text` output with the `decode` operation. The input limit for encoding and custom transforms is 256 KiB in UTF-8. The decode limit is 786444 bytes so that even the largest permitted encoded output can be restored. Base42 is a reversible display encoding and provides no confidentiality.
 
 ```json
 {"id":"file-inspector","operation":"inspect","data":"YWJj"}
 ```
 
-ورودی `data` متن Base64 از حداکثر ۲ MiB دادهٔ باینری است. خروجی شامل `size` برحسب بایت و `sha256` در مبنای ۱۶ است. در خط فرمان، `run file-inspector inspect` بایت‌های خام را از ورودی استاندارد می‌خواند. این سقف فقط مربوط به افزونهٔ بررسی فایل است.
+The `data` input is Base64 text representing at most 2 MiB of binary data. The output contains `size` in bytes and `sha256` in hexadecimal. On the command line, `run file-inspector inspect` reads raw bytes from standard input. This limit applies only to the file inspector plugin.
 
 ```json
 {"id":"local.persian-cleanup","operation":"apply","text":"  كي 123  "}
 ```
 
 ```json
-{"id":"text-stats","operation":"count","text":"سلام دنیا"}
+{"id":"text-stats","operation":"count","text":"Hello world"}
 ```
 
-آمار متن شامل شمار نقاط کد یونیکد در `characters`، بخش‌های جداشده با فاصله‌های سفید در `words`، سطرها طبق `splitlines()` در `lines` و حجم UTF-8 در `bytes` است. پایان سطر نهایی به‌تنهایی یک سطر خالی اضافه نمی‌کند. سقف متن ۲۵۶ KiB است.
+Text statistics report Unicode code points in `characters`, whitespace-separated parts in `words`, lines according to `splitlines()` in `lines`, and UTF-8 size in `bytes`. A single trailing line break does not add an extra empty line. The text limit is 256 KiB.
 
-در پاسخ `list`، آرایهٔ `grants` مجوزهای فعال را مشخص می‌کند. مقدار `grant` را با یک یا چند شناسهٔ مجاز جداشده با ویرگول بدون فاصله بفرستید. [جدول مجوزها و سازگاری](اسناد/مجوز-افزونه.md)
+In the `list` response, the `grants` array identifies active permissions. Send the `grant` value as one or more allowed identifiers separated by commas with no spaces. See the [permission and compatibility table](docs/en/plugin-permissions.md).
 
-### تعریف افزونهٔ شخصی
+### Local plugin definition
 
-برای `manifest` متن کامل [پروندهٔ نمونه](examples/persian-cleanup.kelidplugin) را به شکل رشتهٔ JSON بفرستید. مثلاً در جاوااسکریپت بدنه را با `JSON.stringify({manifest: await file.text()})` بسازید. پس از پیش‌نمایش، همان محتوای بررسی‌شده را برای نصب ارسال کنید. شناسه و گام‌ها را بررسی کنید، چون نام نمایشی را نویسنده تعیین می‌کند و هویت ناشر بررسی نمی‌شود.
+For `manifest`, send the full text of the [example file](examples/persian-cleanup.kelidplugin) as a JSON string. For example, in JavaScript build the body with `JSON.stringify({manifest: await file.text()})`. After previewing, send the same validated content to install it. Check the identifier and steps, because the display name is chosen by the author and the publisher's identity is not verified.
 
-- قالب `schema` برابر ۱ است. شناسه از الگوی `local\.[a-z][a-z0-9-]{0,47}` پیروی می‌کند. نگارش یک عدد صحیح از ۱ تا ۹۹۹۹۹۹ است.
-- نام حداکثر ۶۴ نویسه و شامل حرف، عدد، فاصله، نیم‌فاصله، نقطه، خط تیره و زیرخط است. وجود دست‌کم یک حرف یا عدد لازم است.
-- هر حساب حداکثر ۳۲ افزونهٔ شخصی و هر تعریف حداکثر ۸ KiB و ۱ تا ۸ گام دارد. گام‌ها به ترتیب اجرا می‌شوند. `newlines` پایان سطرها را به LF تبدیل می‌کند، `trim` فاصله‌های دو سر متن را می‌زداید، `persian-letters` ی و ک عربی و `persian-digits` رقم‌های عربی و لاتین را فارسی می‌کند. `sha256` هش متن UTF-8 همان مرحله را می‌دهد.
-- برنامه کد اجرایی افزونه، نشانی شبکه یا مسیر پرونده را از API نمی‌پذیرد. افزونه‌ها به پیام، فایل یا کلید حساب دسترسی خودکار ندارند. نصب و وضعیت در خزانهٔ رمز‌شده ذخیره می‌شود. بازیابی پشتیبان همهٔ افزونه‌ها را غیرفعال می‌کند.
-- تغییر خزانه در نشستی دیگر، نشست قدیمی را در درخواست بعدی افزونه می‌بندد. در این حالت پاسخ خطای ۴۰۰ با `session_locked: true` برمی‌گردد و حساب باید دوباره باز شود.
+- Manifest `schema` is `1`. The identifier follows `local\.[a-z][a-z0-9-]{0,47}`. The version is an integer from 1 to 999999.
+- The name is at most 64 characters and may contain letters, digits, spaces, ZWNJ, dots, hyphens, and underscores, with at least one letter or digit.
+- Each account may have at most 32 local plugins; each definition is at most 8 KiB and has 1–8 steps. Steps run in order. `newlines` converts line endings to LF, `trim` removes leading/trailing whitespace, `persian-letters` converts Arabic Yeh and Kaf, and `persian-digits` converts Arabic and Latin digits to Persian. `sha256` hashes the UTF-8 text at that step.
+- The API accepts no executable plugin code, network address, or file path. Plugins have no automatic access to messages, files, or account keys. Installation and state are stored in the encrypted vault. Restoring a backup disables all plugins.
+- A vault change in another session locks the stale session on the next plugin request. That request returns a 400 error with `session_locked: true`, and the account must be unlocked again.
 
-## فایل بزرگ در وب
+## Large files on the web
 
-تمام مسیرهای این بخش به `POST`، نشانه، نشست باز و `Content-Length` نیاز دارند. پیشوند مسیرها `/api/large/` است. در هر نشست یک انتقال فعال می‌ماند. اگر طی ۱۲۰ ثانیه مرحلهٔ بعد انجام نشود، از ابتدا شروع کنید.
+All routes in this section require `POST`, the token, an open session, and `Content-Length`. Paths share the `/api/large/` prefix. Only one transfer may remain active per session. If the next step is not performed within 120 seconds, start over.
 
-برای `start` بدنهٔ JSON تا ۶۴ KiB پذیرفته می‌شود. نمونهٔ رمزنگاری امضاشده برای همان حساب با اندازهٔ بر حسب بایت به شکل رشته چنین است.
+For `start`, the JSON body may be up to 64 KiB. Example of a signed, encrypted transfer for that account, with size in bytes as a string:
 
 ```json
 {"direction":"encrypt","filename":"sample.bin","size":"32768","mode":"recipients","recipients":[],"include_self":true,"sign":true}
 ```
 
-برای حالت گذرواژه از `mode="password"` و فیلد `password` استفاده کنید. برای بازیابی `{"direction":"decrypt"}` را در صورت نیاز همراه با `password` بفرستید. پاسخ شامل `transfer`، `part_size` و `count` است. در بازیابی، شمار بخش‌ها ابتدا `null` است.
+For password mode, use `mode="password"` and the `password` field. For recovery, send `{"direction":"decrypt"}` and include `password` when needed. The response contains `transfer`, `part_size`, and `count`. During recovery, `count` is initially `null`.
 
-برای مراحل بعدی `X-Kelid-Transfer` را با مقدار `transfer` و نوع محتوا را `application/octet-stream` تنظیم کنید. هر درخواست را پس از دریافت کامل پاسخ قبلی بفرستید.
+For subsequent steps, set `X-Kelid-Transfer` to the `transfer` value and `Content-Type` to `application/octet-stream`. Send each request only after fully receiving the previous response.
 
-| مسیر | بدنه | پاسخ موفق |
+| Path | Body | Successful response |
 |---|---|---|
-| `manifest` | فقط در بازیابی، بایت‌های `manifest.kelid` | JSON شامل `filename`، `size`، `count`، `signed` و `fingerprint` |
-| `part` | یک بخش به ترتیب با سرآیند `X-Kelid-Part` از ۱ | بایت‌های بخش رمز‌شده یا بازشده |
-| `finish` | خالی | در رمزنگاری فهرست رمز‌شده و در بازیابی پس از تأیید هش کل فایل `{"ok":true}` |
-| `cancel` | خالی | `{"ok":true}` |
+| `manifest` | Recovery only: bytes of `manifest.kelid` | JSON containing `filename`, `size`, `count`, `signed`, and `fingerprint` |
+| `part` | One chunk in order with the `X-Kelid-Part` header starting at 1 | Encrypted or decrypted chunk bytes |
+| `finish` | Empty | On encryption, the encrypted manifest; on recovery, `{"ok":true}` after whole-file hash verification |
+| `cancel` | Empty | `{"ok":true}` |
 
-حداکثر ۱۰۰٬۰۰۰ بخش پذیرفته می‌شود. هر بخش ورودی رمزنگاری به‌جز بخش آخر دقیقاً ۶۹ MiB است. برای فایل خالی یک بخش با طول صفر بفرستید. سقف هر بخش رمز‌شده و فهرست ۷۰ MiB است. نام‌ها از `part-00001.kelid` آغاز می‌شوند. پاسخ باینری سرآیند `X-Kelid-SHA256` برای تطبیق بازخوانی دیسک دارد. در بازیابی، تا موفقیت `finish` خروجی را موقت نگه دارید. در صورت خطا انتقال را لغو کنید. این درگاه ادامه از بخش میانی ندارد.
+At most 100,000 chunks are accepted. Every input encryption chunk except the last is exactly 69 MiB. For an empty file, send one zero-length chunk. The limit for each encrypted chunk and for the manifest is 70 MiB. File names start at `part-00001.kelid`. The binary response carries the `X-Kelid-SHA256` header for comparison when read from disk. During recovery, keep the output temporary until `finish` succeeds. On error, cancel the transfer. This gateway has no resume from a middle chunk.
 
-## پیمان‌های داده
+## Data contracts
 
-- گذرواژه تنها در بدنهٔ درخواست `POST` فرستاده شود؛ نه در نشانی یا سرآیند.
-- نام یادآور، شناسهٔ حساب و نام مخاطب در بستهٔ پیام ارسالی نوشته نمی‌شوند.
-- گیرندگان کلیدهمگانی در نگارش پایه تا ۷ نفرند.
-- قالب بسته تا ۴ GiB را می‌پذیرد و داده‌های بزرگ‌تر از ۷۰ MiB را در قطعه‌های مستقلِ احرازشده رمز می‌کند. در مسیر عادی، کل درخواست در حافظه خوانده می‌شود و سقف بدنهٔ JSON برابر ۶۰۰ MiB است.
-- `public_note` عمداً بیرون از دادهٔ نهان‌شده است؛ هیچ راز یا دادهٔ شخصی را در آن ننویسید.
+- Send passwords only in the `POST` request body, never in the URL or headers.
+- Reminder names, account identifiers, and contact names are not written into the outgoing message packet.
+- The base version supports up to 7 public-key recipients per packet.
+- The packet format accepts up to 4 GiB and encrypts data over 70 MiB in independent authenticated chunks. On the standard path the whole request is read into memory, and the JSON body limit is 600 MiB.
+- `public_note` is intentionally outside the encrypted data; never write secrets or personal data in it.
 
-## مرز اعتماد
+## Trust boundary
 
-نشانهٔ درگاه، دسترسی به فرایند محلی اَبینوت کلید را می‌دهد. هر برنامه‌ای که آن را به دست آورد، می‌تواند درخواست‌های مجاز را بفرستد. این درگاه در برابر بدافزار یا فرایند بدخواهِ هم‌کاربر مرز ایمنی جداگانه‌ای نمی‌سازد.
+The gateway token grants access to the local Abinot Kelid process. Any program that obtains it can send authorized requests. This gateway does not create a separate security boundary against malware or a malicious process running as the same user.
 
-درگاه پایه هنوز نگارش‌بندی پایدار، دسترسی‌های ریزدانه، محدودسازی نرخ و بازبینی مستقل ندارد. دگرگونی راه‌ها یا ساختار داده‌ها باید با نگارش تازه و آزمون هم‌خوانی همراه باشد.
+The base gateway still has no stable versioning, fine-grained scopes, rate limiting, or independent review. Changes to routes or data structures must come with a new version and a conformance test.
+
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))

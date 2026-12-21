@@ -1,14 +1,16 @@
-# پروتکل کلید | KLP 1.0
+# Kelid Protocol | KLP 1.0
 
-**Abinot × FenroSys** · پیش‌نویس اول · ۱۹ دسامبر ۲۰۲۶ · مبنای تطبیق `kelid-client 0.2.9`
+**Creators:** اَبینوت و fenrosys · **First draft:** 19 December 2026 · **Conformance base:** `kelid-client 0.2.9`
 
-KLP قواعد تبادل آفلاین پیام، فایل و کلید عمومی را تعریف می‌کند. هدف این نسخه آن است که یک برنامهٔ دیگر بتواند فایل‌های کلید را بدون اجرای کلید بخواند و خروجی سازگار بسازد. انتشار عمومی، ممیزی مستقل و تثبیت نسخهٔ ۱٫۰ هنوز انجام نشده‌اند.
+🇺🇸 American English (current) · [🇮🇷 فارسی](README.fa.md)
 
-**شروع سریع** — پس از نصب وابستگی‌های پایتون پروژه، از همین پوشه `python -I check_vectors.py` را اجرا کنید. [نمونه‌ها و نتایج مورد انتظار](vectors/index.json) و [راهنمای آزمون و بازبینی](REVIEW.md) همراه سند هستند.
+KLP defines rules for offline exchange of messages, files, and public keys. The goal of this version is to let another program read Kelid files and produce compatible output without running Kelid. Public release, independent auditing, and ratification of version 1.0 have **not** yet happened.
 
-## KLP-001 · قرارداد خواندن و نوشتن
+**Quick start** — after installing the project's Python dependencies, run `python -I check_vectors.py` from this directory. The [samples and expected results](vectors/index.json) and the [test and review guide](REVIEW.md) accompany this document.
 
-سه شمارهٔ مستقل وجود دارد. `1.0-draft.1` شمارهٔ سند است، `0.2.9` نسخهٔ برنامه و هر لایهٔ باینری هم شمارهٔ مخصوص خود را دارد. هیچ بایت تازه‌ای به ابتدای فایل افزوده نمی‌شود.
+## KLP-001 · Read/write contract
+
+There are three independent numbers. `1.0-draft.1` is the document number, `0.2.9` is the application version, and each binary layer has its own number. No new bytes are added to the beginning of a file.
 
 ```text
 .kelid       KELID-FILE v2  →  KELIDC01 v1/v2  →  ZIP  →  manifest.json + data/*
@@ -18,65 +20,65 @@ transition   KELID-FILE v2  →  KELID-KEY-TRANSITION v2
 export       KELID-FILE v2  →  KELID-EXP1
 ```
 
-- `u8/u16/u32/u64` عدد صحیح بدون علامت برحسب بیت، با بایت پرارزش در ابتدا است. `B[n]` دقیقاً n بایت و `||` الحاق بدون جداکننده است. طول‌ها بایتی‌اند مگر صریحاً «نویسه» آمده باشد. رشته‌های ثابت لاتین با ASCII و بدون بایت پایانی‌اند. `00` در نمایش هگز یک بایت صفر است.
-- متن و JSON با UTF-8 سخت‌گیرانه، بدون BOM و بدون تغییر شکل نویسه‌ها نوشته می‌شوند. ترتیب حروف فارسی، نیم‌فاصله و CR/LF حفظ می‌شود. در JSON نویسنده کلیدها را مرتب می‌کند، فاصلهٔ اضافی نمی‌گذارد و نام تکراری تولید نمی‌کند. استثنای مهم تبدیل متن گذار در KLP-007 است.
-- Base64 در فیلدهای JSON از الفبای معمولی با padding لازم و بدون شکست خط استفاده می‌کند. در فرمول‌ها SHA256 خروجی خام ۳۲ بایتی دارد. فیلدهای `sha256` رشتهٔ هگز کوچک ۶۴ رقمی‌اند. زمان‌های تولید UTC و ISO 8601 هستند.
-- خواننده باید پیش از تخصیص حافظه، طول را با سقف و دادهٔ باقی‌مانده بسنجد. در ناکامی بررسی ساختار، امضای موجود، برچسب صحت یا محتوای داخلی، خروجی نهایی را تحویل ندهد. نام، مسیر و نوع فایل از ورودی به‌تنهایی مجوز نوشتن روی دیسک نمی‌دهند.
-- محدودهٔ پایه بخش‌های ۰۰۱ تا ۰۰۵ و ۰۱۱ تا ۰۱۲ است. گیرنده، امضا و نوشتن نسخهٔ ۲ را جداگانه در گزارش پشتیبانی اعلام کنید. انتقال، گذار، پشتیبان، افزونه و Base42 قابلیت‌های جداگانه هستند. محدودیت‌های محلی و قابلیت‌های پشتیبانی‌نشده را آشکارا اعلام کنید.
+- `u8/u16/u32/u64` are unsigned integers in bits, big-endian (most significant byte first). `B[n]` is exactly n bytes, and `||` is concatenation with no separator. Lengths are in bytes unless explicitly marked as characters. Fixed Latin strings are ASCII with no trailing bytes. `00` in hexadecimal notation is one zero byte.
+- Text and JSON are written as strict UTF-8, without BOM and without altering character forms. Persian letter order, zero-width non-joiners, and CR/LF are preserved. In JSON the writer sorts keys, adds no extra whitespace, and produces no duplicate names. The important exception is the transition text conversion in KLP-007.
+- Base64 in JSON fields uses the standard alphabet with required padding and no line breaks. In formulas, SHA256 produces the raw 32-byte value. `sha256` fields are 64-character lowercase hexadecimal strings. Generation times are UTC and ISO 8601.
+- Before allocating memory, the reader must compare each length with its limit and with the remaining data. If structure validation, an existing signature, an authentication tag, or internal content fails verification, the final output must not be delivered. Names, paths, and file types supplied by input alone do not authorize writing to disk.
+- The base scope is sections 001–005 and 011–012. Declare recipient, signature, and version-2 writing support separately in the support report. Transition, migration, backup, plugins, and Base42 are separate capabilities. Declare local limits and unsupported capabilities openly.
 
-## KLP-002 · هویت و کلیدها
+## KLP-002 · Identity and keys
 
-شناسهٔ دقیق مجموعهٔ روش‌ها در JSON زیر است.
+The exact identifier of the algorithm suite is the JSON string below.
 
 ```text
 RSA-3072-OAEP-SHA256+Ed25519+AES-256-GCM+Argon2id
 ```
 
-بدنهٔ عمومی یک شیء JSON با `format="KELID-PUBLIC-KEY"`، `version=1`، `suite` بالا، `rsa_public` و `ed25519_public` است. کلید RSA برابر Base64 ساختار DER SubjectPublicKeyInfo با اندازهٔ ۳۰۷۲ بیت است. نویسنده توان عمومی ۶۵۵۳۷ را برمی‌گزیند. کلید Ed25519 برابر Base64 کلید عمومی خام ۳۲ بایتی است. نام و شناسهٔ محلی حساب جزو این شیء نیستند. نویسندهٔ تازه باید suite را بنویسد. خوانندهٔ مرجع برای بستهٔ عمومی قدیمی بدون این فیلد، همان مقدار ثابت را در نظر می‌گیرد.
+The public body is a JSON object with `format="KELID-PUBLIC-KEY"`, `version=1`, the `suite` above, `rsa_public`, and `ed25519_public`. The RSA key is Base64 of a DER SubjectPublicKeyInfo structure of 3072 bits. The writer selects public exponent 65537. The Ed25519 key is Base64 of the raw 32-byte public key. Account local names and identifiers are not part of this object. A new writer must emit `suite`. For old public files without this field, the reference reader assumes the same constant value.
 
-دو اثرانگشت جدا وجود دارد. R و E بایت‌های کلیدهای عمومی پس از بازکردن Base64 هستند.
+There are two distinct fingerprints. R and E are the public-key bytes after Base64 decoding.
 
 ```text
 identity = SHA256("KELID-FINGERPRINT-v1" || R || E)
 signer   = SHA256("KELID-SIGNER-v1" || E)
 ```
 
-نمایش هر دو به شکل هگز بزرگ در ۱۶ گروه چهاررقمی با یک فاصلهٔ ASCII است. برای تشخیص هویت، اثرانگشت هویت را از راهی جدا با مخاطب تطبیق دهید. امضای بسته فقط کلید امضا را همراه دارد.
+Both are displayed as uppercase hexadecimal in 16 groups of four digits separated by one ASCII space. To identify an identity, compare the identity fingerprint with the contact through a separate trusted channel. A packet signature carries only the signing key.
 
-## KLP-003 · پیام و فایل درون بسته
+## KLP-003 · Message and file inside the packet
 
-ورودی رمزنگاری یک ZIP با روش DEFLATE است. خواننده روش STORE را هم می‌پذیرد. رمزگذاری خود ZIP، نام عضو تکراری و عضو اضافه مجاز نیست. `manifest.json` در ریشه قرار دارد. فیلدهای آن در جدول آمده‌اند.
+The encryption input is a ZIP using DEFLATE. The reader also accepts STORE. ZIP encryption, duplicate member names, and extra members are not allowed. `manifest.json` is at the root. Its fields are in the table.
 
-| فیلد | مقدار نویسنده |
+| Field | Writer value |
 |---|---|
-| `format`, `version` | `KELID-PAYLOAD` و عدد ۱ |
-| `kind`, `created_at` | `message` یا `file` و زمان UTC |
-| `message` | متن دارای دست‌کم یک نویسهٔ غیرفاصله برای پیام و `null` برای فایل |
-| `private_notes` | آرایهٔ حداکثر ۶۴ رشته با مجموع حداکثر ۱ MiB پس از UTF-8 |
-| `items` | آرایهٔ خالی برای پیام، ۱ تا ۲۵۶ شیء برای فایل |
+| `format`, `version` | `KELID-PAYLOAD` and the number 1 |
+| `kind`, `created_at` | `message` or `file`, and a UTC time |
+| `message` | For messages, text with at least one non-whitespace character; for files, `null` |
+| `private_notes` | Array of at most 64 strings totaling at most 1 MiB after UTF-8 encoding |
+| `items` | Empty array for a message; 1 to 256 objects for a file |
 
-عضو شمارهٔ i از صفر، مسیر `data/0000.bin` با شمارهٔ ده‌دهی چهاررقمی دارد. هر شیء در items حاوی `internal` برابر همین مسیر، `name` مسیر نسبی اصلی، `mime` متن حداکثر ۲۵۵ نویسه بدون نویسهٔ کنترلی زیر ۳۲، `role` یکی از `file/primary/attachment`، `modified` عدد صحیح با پیش‌فرض صفر، `size` اندازهٔ اصلی و `sha256` چکیدهٔ بایت‌های اصلی است. اندازه و چکیده باید تطبیق کنند.
+Member number i (zero-based) has path `data/0000.bin` formatted with four decimal digits. Each object in `items` contains `internal` equal to that path, `name` as the original relative path, `mime` as text of at most 255 characters with no control characters below 32, `role` as one of `file/primary/attachment`, `modified` as an integer defaulting to zero, `size` as the original size, and `sha256` as the digest of the original bytes. Size and digest must match.
 
-نام‌ها یکتا، حداکثر ۴۰۹۶ بایت و با جداکنندهٔ `/` نوشته شوند. مسیر مطلق، جزء خالی، نقطه، دو نقطهٔ پیاپی به‌عنوان جزء مسیر، علامت `:` و NUL ننویسید. خوانندهٔ مرجع پیش از بررسی، بک‌اسلش را به اسلش تبدیل و مسیر را با PurePosixPath یکدست می‌کند. استخراج باید در پوشهٔ انتخابی کاربر محدود بماند. مجموع اندازهٔ بازشده حداکثر ۴ GiB است. سازندهٔ مرجع برای فایل‌های اصلی ۲ MiB از همین سقف کنار می‌گذارد.
+Names are unique, at most 4096 bytes, and written with `/` separators. Do not write absolute paths, empty components, `.` or consecutive `..` path components, the `:` character, or NUL. Before validation, the reference reader converts backslashes to slashes and normalizes with PurePosixPath. Extraction must remain confined to the user-selected directory. The total unpacked size is at most 4 GiB. For primary files the reference producer reserves the same limit minus 2 MiB.
 
-**نمایش پیام در متن** — بدنهٔ درونی از اولین بایت `KELIDC01` تا پایان امضا به Base64 تبدیل می‌شود. در هر سطر حداکثر ۷۲ نویسه با LF بنویسید. خط اول `-----BEGIN KELID MESSAGE-----` و خط آخر `-----END KELID MESSAGE-----` است. خروجی مرجع بعد از خط آخر LF ندارد. خواننده فاصله‌های بدنه را حذف می‌کند. پوشش بیرونی فایل داخل این متن قرار نمی‌گیرد.
+**Inline message display** — The inner body from the first byte of `KELIDC01` through the end of the signature is converted to Base64. Write at most 72 characters per line with LF. The first line is `-----BEGIN KELID MESSAGE-----` and the last line is `-----END KELID MESSAGE-----`. The reference output has no LF after the last line. The reader removes spaces from the body. The outer file wrapper does not go inside this text.
 
-## KLP-004 · دستور باینری
+## KLP-004 · Binary framing
 
-### پوشش بیرونی فایل
+### Outer file wrapper
 
-| موقعیت از صفر | اندازه | مقدار |
+| Offset from zero | Size | Value |
 |---|---|---|
-| ۰ | ۱۰ | `KELID-FILE` |
-| ۱۰ | ۱ | صفر |
-| ۱۱ | ۱ | شمارهٔ پوشش، نویسنده ۲ و خواننده ۱ یا ۲ |
-| ۱۲ | ۴ | `u32 H` بین ۱ تا ۱۶۳۸۴ |
-| ۱۶ | H | JSON عمومی |
-| ۱۶ + H | تا انتهای فایل | بدنهٔ غیرخالی از نوع مورد انتظار |
+| 0 | 10 | `KELID-FILE` |
+| 10 | 1 | zero |
+| 11 | 1 | wrapper number: writer 2, reader 1 or 2 |
+| 12 | 4 | `u32 H` from 1 to 16384 |
+| 16 | H | Public JSON |
+| 16 + H | to end of file | Non-empty body of the expected type |
 
-شیء ریشه یک عضو `faradade` دارد. اعضای لازم آن `شناسه` برابر `KELID-FILE`، `نسخه` عدد برابر بایت ۱۱ و `گونه` مطابق جدول است. نویسندهٔ مرجع همچنین `maqsad`، `mohtava`، `ravand`، `algoritm`، `نسخه_اَبینوت` و `زمان_ساخت` را می‌نویسد. حروف این نام‌ها و مقادیر گونه باید دقیقاً حفظ شوند.
+The root object has a `faradade` member. Its required members are `شناسه` equal to `KELID-FILE`, `نسخه` equal to byte 11 as a number, and `گونه` matching the table. The reference writer also emits `maqsad`, `mohtava`, `ravand`, `algoritm`, `نسخه_اَبینوت`, and `زمان_ساخت`. The spelling of these names and of the kind values must be preserved exactly.
 
-| گونه در فایل | شناسه در برنامه | بدنه |
+| Kind in file | Identifier in application | Body |
 |---|---|---|
 | `بستهٔ_رمزشده` | `ENCRYPTED_CONTAINER` | KELIDC01 |
 | `کلید_عمومی` | `PUBLIC_KEY` | KLP-002 |
@@ -84,33 +86,33 @@ signer   = SHA256("KELID-SIGNER-v1" || E)
 | `کلید_خصوصی` | `PRIVATE_KEY` | KLP-008 |
 | `پشتیبان_حساب` | `ACCOUNT_BACKUP` | KLP-008 |
 
-**مرز اعتماد** — این فراداده آشکار است و در امضای بستهٔ داخلی یا دادهٔ احرازشدهٔ آن قرار نمی‌گیرد. زمان و توضیح الگوریتم، مدرک هویت یا مبنای انتخاب روش رمزگشایی نیستند. نوع را با درخواست کاربر و ساختار واقعی بدنه تطبیق دهید.
+**Trust boundary** — This metadata is plaintext and is not covered by the inner packet signature or its authenticated data. Time, algorithm description, identity evidence, and the choice of decryption method are not established by it. Match the type against the user's request and the actual body structure.
 
-### سرآیند داخلی پیام و فایل
+### Inner header for messages and files
 
-به ترتیب از ابتدای بدنه خوانده شود. `P` تعداد بایت ZIP نهایی و `C = 73400320` معادل ۷۰ MiB است. نسخهٔ نویسنده برای `P <= C` برابر ۱ و برای `P > C` برابر ۲ است. فایل اصلیِ فشرده‌پذیر ممکن است با وجود اندازهٔ بزرگ، بستهٔ نسخهٔ ۱ بسازد.
+Read in order from the start of the body. `P` is the number of bytes in the final ZIP and `C = 73400320` (70 MiB). The writer version is 1 for `P <= C` and 2 for `P > C`. A compressible original file may still produce a version-1 packet despite a large original size.
 
-| میدان | نوع | قاعده |
+| Field | Type | Rule |
 |---|---|---|
-| magic | B[8] | `KELIDC01` در هر دو نسخه |
-| version, mode, flags | سه u8 | نسخه ۱ یا ۲، حالت ۰ گذرواژه یا ۱ گیرنده، پرچم ۰ یا ۱ برای وجود امضا |
-| salt | B[16] | تصادفی تازه در هر دو حالت |
-| nonce یا prefix | B[12] یا B[8] | تصادفی تازه، به‌ترتیب نسخهٔ ۱ یا ۲ |
-| public_note | u32 N سپس B[N] | متن آشکار UTF-8 تا ۴۰۹۶ بایت، نویسنده NUL نمی‌پذیرد |
-| slots | u8 S سپس S بار B[384] | حالت صفر S=0، حالت یک S=7 |
-| sender | u16 L سپس B[L] | بدون امضا L=0، با امضا L=32 و کلید خام Ed25519 |
-| توصیف نسخهٔ ۱ | u64 | اندازهٔ متن رمز‌شده به همراه برچسب یعنی P+16 |
-| توصیف نسخهٔ ۲ | u64 سپس دو u32 | P، سپس C و سپس تعداد قطعات برابر سقف تقسیم P بر C |
+| magic | B[8] | `KELIDC01` in both versions |
+| version, mode, flags | three u8 | version 1 or 2; mode 0 password or 1 recipient; flag 0 or 1 for signature presence |
+| salt | B[16] | fresh random in both modes |
+| nonce or prefix | B[12] or B[8] | fresh random, respectively for version 1 or 2 |
+| public_note | u32 N then B[N] | plaintext UTF-8 up to 4096 bytes; the writer rejects NUL |
+| slots | u8 S then S times B[384] | mode 0: S=0; mode 1: S=7 |
+| sender | u16 L then B[L] | no signature: L=0; signed: L=32 and raw Ed25519 public key |
+| version-1 descriptor | u64 | encrypted-text size including tag, i.e. P+16 |
+| version-2 descriptor | u64 then two u32 | P, then C, then number of chunks equal to ceiling(P/C) |
 
-تنها یکی از دو ردیف توصیف نوشته می‌شود. `A` همهٔ بایت‌های اصلی از magic داخلی تا پایان همان توصیف است. برای وارسی، A را از ورودی بردارید. سقف کل بستهٔ داخلی با سربار و امضا ۴ GiB است.
+Only one of the two descriptor rows is written. `A` is all original bytes from the inner magic through the end of that descriptor. Extract A from the input for verification. The total inner packet, including overhead and signature, is at most 4 GiB.
 
-### داده و پایان بسته
+### Data and packet trailer
 
-- نسخهٔ ۱ بلافاصله پس از A، دقیقاً P+16 بایت خروجی AES-GCM دارد.
-- نسخهٔ ۲ برای هر قطعه با اندیس i از صفر، ابتدا `u32 n` برابر `min(C, P-i*C)` و سپس `B[n+16]` می‌نویسد. شمارهٔ قطعه از ترتیب خواندن به دست می‌آید. قطعهٔ خالی یا تعداد نادرست رد می‌شود.
-- هر دو نسخه با `u16 T || B[T]` تمام می‌شوند. T در نبود امضا صفر و با امضا ۶۴ است. دادهٔ افزوده پس از آن ممنوع است.
+- Version 1 has exactly P+16 bytes of AES-GCM output immediately after A.
+- Version 2 writes, for each chunk index i from zero, first `u32 n` equal to `min(C, P-i*C)` and then `B[n+16]`. The chunk index comes from the read order. Empty chunks or an incorrect chunk count are rejected.
+- Both versions end with `u16 T || B[T]`. T is zero without a signature and 64 with a signature. Trailing data after that is forbidden.
 
-**مثال بایتی** — [signed.kelid](vectors/signed.kelid) دقیقاً ۹۶۸ بایت است. H برابر ۴۶۲ است. بازه‌ها با شروع شامل و پایان غیرشامل نوشته شده‌اند.
+**Byte example** — [signed.kelid](vectors/signed.kelid) is exactly 968 bytes. H is 462. Ranges are written with an inclusive start and exclusive end.
 
 ```text
 [  0,  16)  4b 45 4c 49 44 2d 46 49 4c 45 00 02 00 00 01 ce
@@ -121,46 +123,46 @@ signer   = SHA256("KELID-SIGNER-v1" || E)
 [904, 968)  Ed25519
 ```
 
-## KLP-005 · حفاظت و امضای بسته
+## KLP-005 · Packet protection and signature
 
-این بخش انتخاب‌های برنامهٔ ۰٫۲٫۹ را ثبت می‌کند. پارامترها در بدنه قابل مذاکره نیستند. پیاده‌سازی باید از کتابخانهٔ آزموده و مولد تصادفی رمزنگارانه استفاده کند.
+This section records the choices of application 0.2.9. Parameters are not negotiable in the body. Implementations must use tested libraries and a cryptographic random generator.
 
-**حالت ۰** — بایت‌های UTF-8 گذرواژه بدون کوتاه‌سازی یا تغییر شکل، salt سرآیند و Argon2id نسخهٔ ۱۹ ده‌دهی با حافظهٔ ۶۵۵۳۶ KiB، سه گذر و یک مسیر موازی، کلید ۳۲ بایتی را می‌سازند. قواعد قدرت گذرواژه سیاست برنامه‌اند. [مرجع Argon2](https://www.rfc-editor.org/rfc/rfc9106.html)
+**Mode 0** — The password's UTF-8 bytes, without shortening or normalization, plus the header salt, are passed to Argon2id version 19 (decimal) with memory 65536 KiB, three passes, one lane, and a 32-byte key. Password strength rules are the application's policy. [Argon2 reference](https://www.rfc-editor.org/rfc/rfc9106.html)
 
-**حالت ۱** — یک کلید محتوای تازهٔ ۳۲ بایتی برای بسته ساخته می‌شود. برای هر یک از ۱ تا ۷ گیرنده همان کلید با RSA-3072 OAEP، SHA-256، MGF1 با SHA-256 و برچسب دقیق `Kelid content key v1` پوشانده می‌شود. جایگاه‌های باقی‌مانده با ۳۸۴ بایت تصادفی برای هر جایگاه پر و هر هفت جایگاه به ترتیب تصادفی نوشته می‌شوند. salt در این حالت هم در A حضور دارد. کلید بازیابی‌شده باید ۳۲ بایت باشد. [مرجع RSAES-OAEP](https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1)
+**Mode 1** — A fresh 32-byte content key is generated for the packet. For each of 1 to 7 recipients, the same key is wrapped with RSA-3072 OAEP, SHA-256, MGF1 with SHA-256, and label exactly `Kelid content key v1`. Remaining slots are filled with 384 random bytes per unused slot and all seven slots are written in random order. The salt is still present in A in this mode. The recovered key must be 32 bytes. [RSAES-OAEP reference](https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1)
 
-**رمزگذاری** — AES-256-GCM با برچسب ۱۶ بایتی در انتهای خروجی هر فراخوانی. در نسخهٔ ۱ nonce همان ۱۲ بایت سرآیند و دادهٔ همراه احرازشده همان A است. در نسخهٔ ۲ برای هر قطعه از روابط زیر استفاده می‌شود. ترکیب کلید و nonce نباید تکرار شود. [مرجع AESGCM](https://cryptography.io/en/latest/hazmat/primitives/aead/#cryptography.hazmat.primitives.ciphers.aead.AESGCM)
+**Encryption** — AES-256-GCM with a 16-byte tag at the end of each call's output. In version 1, the nonce is the 12 bytes from the header and the authenticated data is A. Version 2 uses the following per-chunk relations. A key/nonce combination must never repeat. [AESGCM reference](https://cryptography.io/en/latest/hazmat/primitives/aead/#cryptography.hazmat.primitives.ciphers.aead.AESGCM)
 
 ```text
 nonce_i = prefix || u32(i)
 AAD_i   = A || "KELID-CHUNK-v2" || u32(i) || u32(n)
 ```
 
-**امضا** — امضای معمول Ed25519 روی ورودی زیر محاسبه می‌شود. در نسخهٔ ۲، `records` الحاق تمام رکوردهای طول و دادهٔ رمز‌شده به ترتیب است. تفاوت پوشش طول امضا در دو نسخه عمدی در این توصیف است و باید برای سازگاری حفظ شود. [مرجع Ed25519](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1)
+**Signature** — The normal Ed25519 signature is computed over the input below. In version 2, `records` is the concatenation of all length-prefixed records and ciphertext data in order. The difference in what is covered by the signature in the two versions is intentional in this specification and must be preserved for compatibility. [Ed25519 reference](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1)
 
 ```text
 v1  A || ciphertext_with_tag || u16(64)
 v2  "KELID-CONTAINER-SIGNATURE-v2" || SHA256(A || records)
 ```
 
-خواننده نخست ساختار و امضای موجود را می‌سنجد، سپس رمزگشایی و صحت تمام برچسب‌ها را بررسی می‌کند و در آخر ZIP را اعتبارسنجی می‌کند. «بدون امضا»، «امضای معتبر با کلید ناشناس» و «امضای معتبر با کلید مورد اعتماد» سه نتیجهٔ متفاوت‌اند. امضای نامعتبر به توقف عملیات می‌انجامد.
+The reader first validates the structure and any present signature, then decrypts and verifies all authentication tags, and finally validates the ZIP. "Unsigned", "valid signature with unknown key", and "valid signature with trusted key" are three different outcomes. An invalid signature aborts the operation.
 
-## KLP-006 · سه معنای قطعه
+## KLP-006 · Three meanings of a part
 
-| مسیر | واحد | خروجی |
+| Path | Unit | Output |
 |---|---|---|
-| KELIDC01 نسخهٔ ۲ | حداکثر ۷۰ MiB از ZIP | یک بسته با چند رکورد احرازشده |
-| `split-file` | ۱ بایت تا ۷۰ MiB از فایل آماده، پیش‌فرض ۷۰ MiB | قطعات باینری و فهرست آشکار `KELID-PARTS` |
-| `encrypt-large-file` | ۶۹ MiB از دادهٔ اصلی، آخرین بخش می‌تواند کوتاه‌تر باشد | بسته‌های مستقل تا ۷۰ MiB و فهرست رمز‌شدهٔ `KELID-LARGE-FILE` |
+| KELIDC01 version 2 | At most 70 MiB of the ZIP | One packet with multiple authenticated records |
+| `split-file` | 1 byte to 70 MiB of prepared file, default 70 MiB | Binary parts and plaintext `KELID-PARTS` manifest |
+| `encrypt-large-file` | 69 MiB of original data; the last part may be shorter | Independent packets up to 70 MiB and encrypted `KELID-LARGE-FILE` manifest |
 
-هر دو فهرست JSON دارای `format` مطابق جدول، `version=1`، `filename` نام پایه بدون مسیر، `size` اندازهٔ کل، `sha256`، `part_size` و آرایهٔ مرتب `parts` با ۱ تا ۱۰۰۰۰۰ عضو هستند. هر عضو `name`، `size` و `sha256` دارد. شمارش نام‌ها از یک و با دست‌کم پنج رقم ده‌دهی است. شمار قطعات برابر سقف تقسیم اندازه بر part_size است. در مسیر رمزگذاری فایل خالی نیز یک بخش صفر بایتی دارد.
+Both JSON manifests have `format` from the table, `version=1`, `filename` as the base name without a path, `size` as the total size, `sha256`, `part_size`, and an ordered `parts` array with 1 to 100000 members. Each member has `name`, `size`, and `sha256`. Names are numbered from one and have at least five decimal digits. The number of parts equals ceiling(size / part_size). In the encryption path, an empty file still has one zero-byte part.
 
-- در مسیر اولِ چندفایلی، برای `a.kelid` نام فهرست `a.kelid.parts.json` و نخستین قطعه `a.kelid.part00001` است. چکیده و اندازه برای خود بایت‌های انتقالی هستند. فهرست حداکثر ۴۸ MiB است. این چکیده‌ها برای بررسی بازسازی کاربرد دارند و هویت فرستنده را تأیید نمی‌کنند.
-- در مسیر دوم، `manifest.kelid` یک بستهٔ پیام است که متن آن JSON فهرست است. `part_size=72351744` است. نخستین `part-00001.kelid` یک بستهٔ فایل با تنها عضو اصلی به نام `part-00001.bin` است. اندازه و چکیدهٔ هر بخش و کل فایل به بایت‌های اصلی پس از رمزگشایی اشاره دارند. حالت و کلید عمومی امضاکننده یا نبود آن باید با فهرست یکسان باشد. نام، ترتیب، تعداد، اندازه و چکیده‌ها پیش از تحویل خروجی نهایی بررسی شوند.
+- In the first multi-file path, for `a.kelid` the manifest name is `a.kelid.parts.json` and the first part is `a.kelid.part00001`. Digests and sizes apply to the transferred bytes themselves. The manifest is at most 48 MiB. These digests are used to check reassembly and do not authenticate the sender's identity.
+- In the second path, `manifest.kelid` is a message packet whose text is the JSON manifest. `part_size=72351744`. The first `part-00001.kelid` is a file packet whose only primary member is named `part-00001.bin`. The size and digest of each part and of the whole file refer to the original bytes after decryption. The signing mode and public key, or their absence, must match the manifest. Names, order, count, sizes, and digests must all be checked before final output is delivered.
 
-## KLP-007 · گذار هویت
+## KLP-007 · Identity transition
 
-بدنهٔ بیانیه JSON است. در نسخهٔ ۲، شیء اصلی پیش از افزودن دو امضا دقیقاً فیلدهای زیر را دارد.
+The statement body is JSON. In version 2, before the two signatures are added, the core object has exactly these fields.
 
 ```text
 format = "KELID-KEY-TRANSITION"
@@ -174,9 +176,9 @@ old_key_structure_version new_key_structure_version
 migration_reason
 ```
 
-کلیدهای عمومی و suite مطابق بخش ۰۰۲ هستند. نسل پیشین عدد صحیح مثبت و نسل جدید دقیقاً یکی بیشتر است. نسخهٔ ساختار هر دو در نویسندهٔ فعلی ۱ است. دلیل گذار باید ۱ تا ۲۵۶ نویسه، دارای متن غیرسفید و بدون نویسهٔ زیر ۳۲ باشد. نویسنده فاصله‌های بین واژه‌های دلیل را یکدست می‌کند. زمان در حد ثانیه و با پسوند `+00:00` نوشته می‌شود.
+Public keys and suites follow section 002. The old generation is a positive integer and the new generation is exactly one greater. Both structure versions are 1 in the current writer. The migration reason must be 1 to 256 characters, contain non-whitespace text, and have no characters below 32. The writer normalizes runs of whitespace between words in the reason. The time is written to second precision with the `+00:00` suffix.
 
-برای تولید بایت‌های canonical، فقط فیلدهای اصلی را با نام‌های مرتب و بدون فاصلهٔ اضافه بنویسید. در این مورد خاص نویسه‌های غیر ASCII با escape یونیکد و ارقام هگز کوچک نوشته می‌شوند. خارج از BMP از جفت جانشین استفاده می‌شود. تبدیل مرجع در Python چنین است.
+To produce canonical bytes, write only the core fields with sorted names and no extra whitespace. In this particular case non-ASCII characters are written as Unicode escapes and hex digits are lowercase. Characters outside the BMP use surrogate pairs. The reference conversion in Python is:
 
 ```python
 json.dumps(core, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode("utf-8")
@@ -188,55 +190,59 @@ P = Ed25519_sign(new, "KELID-NEW-KEY-POSSESSION-v2" || D)
 Q = Ed25519_sign(old, "KELID-OLD-KEY-AUTHORIZATION-v2" || D || P)
 ```
 
-`new_key_possession` برابر Base64(P) و `old_key_authorization` برابر Base64(Q) به شیء افزوده می‌شوند. در ورودی Q خود P خام است. هر امضا باید دقیقاً ۶۴ بایت باشد. خواننده باید مجموعهٔ فیلدها، دو امضا و هر دو بستهٔ عمومی را بررسی کند. نمونهٔ [transition.kelid](vectors/transition.kelid) شامل دلیل فارسی است.
+`new_key_possession` is Base64(P) and `old_key_authorization` is Base64(Q), added to the object. In input Q, P itself is raw. Each signature must be exactly 64 bytes. The reader must validate the field set, both signatures, and both public-key bodies. The sample [transition.kelid](vectors/transition.kelid) includes a Persian reason.
 
-خواندن نگارش ۱ برای سازگاری، دو فیلد نسل، دو فیلد نسخهٔ ساختار و دلیل را از فهرست اصلی حذف می‌کند و در هر سه عبارت ثابت به‌جای v2 از v1 استفاده می‌کند. نویسندهٔ فعلی فقط نسخهٔ ۲ می‌سازد. پذیرش گذار نیازمند تطبیق با هویت قبلاً مورد اعتماد و انتخاب آگاهانهٔ کاربر است. کلید قدیمی برای تاریخچه بماند. بیانیهٔ عمومی پیوند این دو هویت را آشکار می‌کند.
+For compatibility, the version-1 reader removes the two generation fields, the two structure-version fields, and the reason from the main field set and uses `v1` instead of `v2` in all three constant strings. The current writer produces only version 2. Accepting a transition requires matching the previously trusted identity and an explicit user choice. Keep the old key for history. The public statement reveals the link between the two identities.
 
-## KLP-008 · پشتیبان و خروجی کلید خصوصی
+## KLP-008 · Backup and private-key export
 
-دو خروجی قابل انتقال با گذرواژهٔ جداگانه محافظت می‌شوند. purpose برای پشتیبان `account-backup-v1` و برای دسته‌کلید `private-keyset-v1` است.
+Two transportable exports are protected with a separate password. `purpose` is `account-backup-v1` for backup and `private-keyset-v1` for a keyset.
 
 ```text
 H = "KELID-EXP1" || salt[16] || nonce[12] || u16(len(purpose)) || purpose
 body = H || u64(len(ciphertext_with_tag)) || ciphertext_with_tag
 ```
 
-متن اصلی JSON فشردهٔ UTF-8 با فیلدهای مرتب و نویسه‌های فارسی مستقیم است. مشتق‌سازی کلید مانند حالت گذرواژه در بخش ۰۰۵ و دادهٔ همراه AES-GCM دقیقاً H تا انتهای purpose است. طول ۸ بایتی بیرون H می‌آید. نوع درخواستی و purpose باید پیش از تحویل نتیجه برابر باشند. ساختار داخلی حساب و کلید خصوصی و فایل محلی `.kvlt` وابسته به نسخهٔ برنامه‌اند. این سند سازگاری بازیابی حساب بین محصولات را تضمین نمی‌کند.
+The plaintext is JSON compressed as UTF-8, with sorted fields and direct Persian characters. Key derivation is as in password mode in section 005, and AES-GCM authenticated data is exactly H through the end of purpose. The 8-byte length is outside H. The requested type and purpose must match before output is delivered. The internal structure of accounts, private keys, and local `.kvlt` files depends on the application version. This document does not guarantee account-recovery compatibility across products.
 
-## KLP-009 · افزونهٔ اختیاری
+## KLP-009 · Optional plugin
 
-فایل `.kelidplugin` یک تعریف JSON آشکار UTF-8 تا ۸۱۹۲ بایت است. دقیقاً پنج فیلد یکتا دارد.
+A `.kelidplugin` file is a plaintext UTF-8 JSON definition of up to 8192 bytes. It has exactly five unique fields.
 
-| فیلد | قاعده |
+| Field | Rule |
 |---|---|
-| `schema` | عدد صحیح ۱ |
-| `id` | تطبیق کامل با `local\.[a-z][a-z0-9-]{0,47}` |
-| `name` | ۱ تا ۶۴ نویسه، بدون فاصله در دو سر، حداقل یک حرف یا عدد. حروف و اعداد یونیکد، فاصله، خط تیره، زیرخط، نقطه و نیم‌فاصله مجازند |
-| `version` | عدد صحیح ۱ تا ۹۹۹۹۹۹ |
-| `steps` | ۱ تا ۸ گام به ترتیب آرایه |
+| `schema` | integer 1 |
+| `id` | full match against `local\.[a-z][a-z0-9-]{0,47}` |
+| `name` | 1 to 64 characters, no leading/trailing whitespace, at least one letter or digit; Unicode letters and digits, spaces, hyphen, underscore, dot, and ZWNJ are allowed |
+| `version` | integer 1 to 999999 |
+| `steps` | 1 to 8 steps in array order |
 
-گام‌های این نسخه `trim`، `newlines`، `persian-digits`، `persian-letters` و `sha256` هستند. این تعریف حاوی کد اجرایی یا اختیار کار با کلید نیست. اجرای افزونه برای خواندن پیام لازم نیست. نصب یا بازیابی، مجوز فعال‌سازی خودکار نمی‌دهد. سیاست فروش و امضای بسته‌های نرم‌افزاری بیرون از این سند است.
+The steps in this version are `trim`, `newlines`, `persian-digits`, `persian-letters`, and `sha256`. This definition contains no executable code and grants no key-operation authority. Plugins are not required to read messages. Installation or restore does not grant automatic activation. Software-store and package-signing policy are outside this document.
 
-## KLP-010 · نمایش اختیاری Base42 فارسی
+## KLP-010 · Optional Persian Base42 display
 
-ترتیب دقیق ۴۲ نویسه از مقدار صفر تا ۴۱ در ترتیب منطقی یونیکد چنین است.
+The exact order of the 42 characters from value zero to 41 in Unicode logical order is:
 
 ```text
 ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی۰۱۲۳۴۵۶۷۸۹
 ```
 
-ابتدا طول اصلی بایت‌ها در یک u32 و سپس داده را در بلوک‌های ۴ بایتی بگذارید. انتهای بلوک ناقص را از راست با صفر پر کنید. هر بلوک یک عدد بدون علامت است که با شش رقم مبنای ۴۲ از رقم پرارزش به کم‌ارزش، همراه صفرهای آغازین، نمایش داده می‌شود. دادهٔ خالی نیز یک بلوک طول دارد.
+First write the original byte length in a u32, then place the data in 4-byte blocks. Pad the end of an incomplete block on the right with zeros. Each block is an unsigned integer displayed as six base-42 digits from most to least significant, including leading zeros. Empty data also has one length block.
 
-خواننده تعداد بلوک‌ها، دامنهٔ کمتر از ۲ به توان ۳۲، الفبا و صفر بودن پُرکننده را بررسی می‌کند. خوانندهٔ متنی فاصله‌ها را پیش از تبدیل حذف می‌کند. نمایش باینری سخت‌گیرانه فاصله ندارد. پیش‌فرض متن UTF-8 است. این تبدیل برگشت‌پذیر است و محرمانگی ایجاد نمی‌کند. متن داخل ZIP به صورت UTF-8 باقی می‌ماند.
+The reader checks the block count, the range below 2^32, the alphabet, and that padding is zero. A text reader removes whitespace before conversion. The strict binary representation has no spaces. The default text encoding is UTF-8. This conversion is reversible and provides no confidentiality. Text inside ZIP remains UTF-8.
 
-## KLP-011 · سازگاری
+## KLP-011 · Compatibility
 
-- شمارهٔ پوشش، بسته، بار، گذار و فهرست را جداگانه بخوانید. برای نسخهٔ ناشناخته خطای روشن بدهید. آن را به نسخهٔ قدیمی تبدیل نکنید.
-- در نبود پیشوند کامل `KELID-FILE` همراه بایت صفر، خوانندهٔ مرجع ورودی را به خوانندهٔ قدیمی همان نوع می‌فرستد. تأیید نوع قدیمی باید در آن خواننده انجام شود. پوشش دارای پیشوند معتبر ولی شماره یا طول خراب، پروندهٔ قدیمی محسوب نمی‌شود.
-- نویسندهٔ مرجع پوشش ۲، بستهٔ ۱ یا ۲، بار ۱، کلید عمومی ۱ و گذار ۲ تولید می‌کند. خوانندهٔ مرجع برای بسته‌های قدیمی نسخهٔ ۱ الزام تازهٔ P حداکثر C را تحمیل نمی‌کند.
-- رشتهٔ پیشنهادی قدیمی `KELIDF02` در فایل‌های این نسخه استفاده نمی‌شود. سقف ۴ GiB قالب به معنای پشتیبانی هر رابط از همان اندازه نیست. حد بدنهٔ درخواست وب ۶۰۰ MiB است و سربار ارسال را هم دربرمی‌گیرد.
-- برای تغییر ناسازگار، شمارهٔ لایهٔ مربوط، مشخصات انتقال، نمونهٔ آزمون و سیاست خواندن نسخه‌های پیشین باید پیش از انتشار مشخص شوند.
+- Read the wrapper, container, payload, transition, and manifest numbers separately. Return a clear error for an unknown version; do not downgrade it to an older version.
+- In the absence of the full `KELID-FILE` prefix plus the zero byte, the reference reader routes the input to the legacy reader for that type. The legacy reader must confirm the type. A wrapper with a valid prefix but an invalid number or length is not treated as a legacy file.
+- The reference writer produces wrapper 2, container 1 or 2, payload 1, public-key 1, and transition 2. For old containers, the reference reader does not retroactively impose the new requirement that P `<=` C on version 1.
+- The old proposed `KELIDF02` string is not used in files of this version. The format's 4 GiB limit does not mean every interface supports that size. The web request body limit is 600 MiB, including transfer overhead.
+- For a breaking change, the affected layer number, migration specification, test vectors, and policy for reading previous versions must be defined before release.
 
-## KLP-012 · انطباق
+## KLP-012 · Conformance
 
-از [فهرست بردارها](vectors/index.json) و [چک‌لیست بازبینی](REVIEW.md) استفاده کنید. خروجی تازه به علت زمان، نمک، nonce و تصادفی‌سازی رمزنگاری لزوماً با نمونهٔ ثابت برابر نیست. هنگام خواندن نمونهٔ ثابت بایت‌ها، اندازه‌ها و نتایج باید یکسان باشند. هنگام ساخت بستهٔ تازه، نتیجهٔ خواندن دوطرفه، محتوای بازیابی‌شده و وضعیت امضا را مقایسه کنید. دادهٔ آزمایشی عمومی است. هیچ گذرواژه یا کلید این آزمون‌ها نباید برای دادهٔ واقعی به کار رود.
+Use the [vector list](vectors/index.json) and [review checklist](REVIEW.md). Fresh outputs need not match the fixed sample bytes because of time, salt, nonce, and cryptographic randomization. When reading a fixed sample, bytes, sizes, and results must match. When producing a fresh packet, compare the two-way read result, recovered content, and signature status. Test data is public. No password or key from these tests may be used for real data.
+
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [`../../LICENSE`](../../LICENSE))

@@ -1,38 +1,46 @@
-# پیمان دستیارهای کدنویس برای اَبینوت کلید
+# Coding Assistant Rules for Abinot Kelid
 
-پیش از هر دگرگونی، `README.md`، `SECURITY.md` و نوشتارهای پوشهٔ `اسناد` را بخوان.
+**Creators:** اَبینوت و fenrosys · **Current version:** 0.4.1
 
-## قانون‌های بنیادین
+🇺🇸 American English (current) · [🇮🇷 فارسی](AGENTS.fa.md)
 
-۱. نام پارسی کارافزار **اَبینوت کلید** و نام لاتین برند همواره `Abinot` با `A` بزرگ است.
-۲. هیچ سرور مرکزی یا خدمت ابری نساز؛ مگر آن‌که نگهدارنده جداگانه تصویب کند.
-۳. کد موجود را پیش از دگرگونی بخوان؛ از روی خواسته‌ها نتیجه نگیر که ویژگی از پیش پیاده شده است.
-۴. هیچ بخش نهان‌نگاری را برای آسانی نمای کاربری سست نکن.
-۵. الگوریتم نهان‌نگاری تازه نساز؛ از کتابخانه‌های شناخته‌شده و روش‌های نسخه‌بندی‌شده بهره بگیر.
-۶. دادهٔ هر حساب، شناسهٔ نشست، کلید و دفترچهٔ مخاطبان باید جدا بمانند.
-۷. گذرواژه، کلید نهانی، متن خام پیام، دادهٔ گشوده‌شده یا نشانهٔ درگاه را ثبت نکن.
-۸. گذار کلید باید با خواست آگاهانه انجام شود؛ کلید پیشین را خودکار پاک نکن.
-۹. وارسی امضا تنها درستی امضا را می‌سنجد؛ به‌تنهایی نام و هویت واقعی فرستنده را ثابت نمی‌کند.
-۱۰. درصد پیشرفت را تنها با سنجهٔ واقعی نشان بده؛ در نبود سنجه، درصد نساز.
-۱۱. نوشتن پرونده باید اتمی باشد؛ پیام پیروزی را تنها پس از نوشتن و وارسی موفق نشان بده.
-۱۲. همهٔ آزمون‌های پایه را پیش و پس از دگرگونی اجرا کن و برآیند واقعی را بنویس.
+Before making any change, read `README.md`, `SECURITY.md`, and the documents in `اسناد/` (and their English counterparts under `docs/en/`).
 
-## جایگاه کنونی
+## Fundamental rules
 
-- نگارش کنونی `0.4.1` است.
-- هر نمونهٔ خدمت یک حساب باز دارد. مدیریت هم‌زمان چند نشست در `sessions.py` انجام می‌شود.
-- چرخش کلید، نسل پیشین را با نشان `historical` نگه می‌دارد.
-- بیانیهٔ گذار پایه نسخهٔ ۱ است.
-- بستهٔ پیام/پرونده `.kelid` دارد؛ گونه‌های دیگر هنوز پسوندهای جدا دارند.
-- گزارش رویداد فراگیر، نمودار زنده، پیوند اثرانگشت به مخاطب و بازطراحی کامل، کار آینده‌اند.
+1. The Persian software name is **اَبینوت کلید** and the Latin brand name is always `Abinot` with a capital `A`.
+2. Do not build a central server or cloud service unless the maintainer separately approves it.
+3. Read existing code before changing it; do not infer from requests that a feature is already implemented.
+4. Never weaken any cryptographic part for UI convenience.
+5. Do not invent new cryptographic algorithms; use well-known libraries and versioned schemes.
+6. Keep each account's data, session identifier, keys, and address book separate.
+7. Never log passwords, secret keys, raw message text, decrypted data, or gateway tokens.
+8. Key transition must be deliberate; do not automatically delete previous keys.
+9. Signature verification checks only signature validity; by itself it does not prove the sender's real name or identity.
+10. Show progress percentages only from real measurements; never invent a percentage when no measurement exists.
+11. File writes must be atomic; show a success message only after writing and verification succeed.
+12. Run all baseline tests before and after a change and report the actual results.
 
-## زبان و شناسه‌ها
+## Current state
 
-نوشتار و نمای کاربری پارسی باشد. شناسه‌های پایدار مانند `kelid`, `kelid.cli`, `AES-256-GCM`, `Ed25519`، مسیرهای درگاه و نام وابستگی‌ها را بی‌طرح سازگاری دگرگون نکن. برای هر شناسهٔ پارسی تازه، یک یادداشت فارسی و یک یادداشت انگلیسی دربارهٔ معنای آن بنویس.
+- Current version: `0.4.1`.
+- Each service instance has one open account. Concurrent multi-session handling lives in `sessions.py`.
+- Key rotation keeps the previous generation with the `historical` marker.
+- The base transition statement uses version 1.
+- Message and file packets use `.kelid`; other kinds still have separate extensions.
+- The global event log, live graph, fingerprint-to-contact linking, and full redesign are future work.
 
-## مرجع‌ها
+## Language and identifiers
 
-- نقشهٔ راه: `اسناد/نقشه-راه.md`
-- نمای فنی: `اسناد/نمای-فنی.md`
-- زمینهٔ دستیار هوشمند: `اسناد/شناخت-برای-هوش-مصنوعی.md`
-- سنجه‌های پذیرش: `اسناد/آزمون-پذیرش.md`
+The software UI remains Persian; project documentation is maintained in both Persian and English. Stable identifiers such as `kelid`, `kelid.cli`, `AES-256-GCM`, `Ed25519`, gateway paths, and dependency names must not be changed without a compatibility plan. For every new Persian identifier, write a Persian note and an English note explaining its meaning.
+
+## References
+
+- Roadmap: `docs/en/roadmap.md` / `اسناد/نقشه-راه.md`
+- Technical overview: `docs/en/technical-overview.md` / `اسناد/نمای-فنی.md`
+- AI assistant context: `docs/en/ai-context.md` / `اسناد/شناخت-برای-هوش-مصنوعی.md`
+- Acceptance criteria: `docs/en/acceptance-tests.md` / `اسناد/آزمون-پذیرش.md`
+
+---
+
+**Creators:** اَبینوت و fenrosys · **License:** GNU GPL v3 (see [LICENSE](LICENSE))
