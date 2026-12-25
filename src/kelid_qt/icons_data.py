@@ -1,0 +1,37 @@
+"""SVG path data extracted from src/kelid/web/index.html."""
+
+PATHS = {
+    'i-arrow': 'M20 12H4m7-7-7 7 7 7',
+    'i-search': 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
+    'i-moon': 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+    'i-sun': 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+    'i-close': 'M6 6l12 12M6 18 18 6',
+    'i-copy': 'M8 8h13v13H8zM15 5V3H3v12h2',
+    'i-menu': 'M3 6h18M3 12h18M3 18h18',
+    'i-home': 'm3 10 9-7 9 7v11h-6v-7H9v7H3z',
+    'i-message': 'M3 5h18v14H3zM3 6l9 7 9-7',
+    'i-files': 'M2 5h8l2 3h10v12H2zM2 11h20',
+    'i-decrypt': 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0m-4 8v2',
+    'i-keys': 'M14 14a6 6 0 1 0-4-4l-8 8v4h4v-3h3v-2zM16 8h.1',
+    'i-contacts': 'M5 3h16v18H5zM2 7h4m-4 5h4m-4 5h4m4 0a3 3 0 0 1 6 0M15 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+    'i-groups': 'M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m4-3a3.5 3.5 0 0 1 0 7m1 3q5 0 5 6',
+    'i-backup': 'M3 14v6h18v-6M12 3v12M6 9l6-6 6 6',
+    'i-plugins': 'M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM14 6.5h7M17.5 3v7',
+    'i-inspect': 'M13 21H4V3h10l5 5v3M14 3v5h5m-1 6a3 3 0 1 1-3 3 3 3 0 0 1 3-3m2 5 3 3',
+    'i-count': 'M4 20V9m8 11V4m8 16v-7',
+    'i-encode': 'M4 8h16l-5-5m5 13H4l5 5',
+    'i-audit': 'M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v6l3 2',
+    'i-lock': 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
+    'i-plus': 'M12 5v14M5 12h14',
+    'i-restore': 'M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v10m-4-4 4 4 4-4',
+    'i-help': 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01',
+    'i-user': 'M15 21a6 6 0 0 0-12 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0m6 1v6m-3-3h6',
+    'i-github': 'M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21',
+    'i-clock': 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
+    'i-info': 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5m0-8h.01',
+    'i-check': 'M4 12l5 5L20 6',
+    'i-alert': 'M12 3 2 21h20zM12 9v5m0 3h.01',
+    'i-chevron': 'm9 6 6 6-6 6',
+}
+
+LOGO_INNER = '<rect x="0.75" y="0.75" width="38.5" height="38.5" rx="2" fill="#151313" stroke="#39FF88" stroke-width="1.5"/>\n      <path d="M20 22a7.5 7.5 0 1 0-2-2L8 30v2h5v-3h4v-4z" fill="none" stroke="#39FF88" stroke-width="1.6"/>\n      <circle cx="26" cy="14" r="2.6" fill="#39FF88"/>'

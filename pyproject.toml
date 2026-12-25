@@ -13,9 +13,11 @@ dependencies = ["cryptography>=45.0", "argon2-cffi>=23.1"]
 
 [project.optional-dependencies]
 test = ["pytest>=8.0"]
+qt = ["PySide6>=6.7"]
 
 [project.scripts]
 kelid = "kelid.cli:main"
+kelid-qt = "kelid_qt.app:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -26,6 +28,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 kelid = ["web/*.html", "web/*.css", "web/*.js", "web/help/*.html"]
+kelid_qt = ["assets/*.svg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

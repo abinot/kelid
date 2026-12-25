@@ -96,6 +96,17 @@ kelid serve
 
 The web interface opens on `127.0.0.1`. Run `kelid --help` to see all commands. For test tooling and browser prerequisites, see the [install and usage guide](docs/en/install-and-usage.md).
 
+## Qt desktop edition
+
+The Qt desktop edition uses the same cryptographic core and the same `~/.kelid` data directly, without starting the local web gateway (`127.0.0.1`). Its layout, pages, dialogs, and `Ctrl+K` palette follow the web interface and require no browser.
+
+```bash
+python -m pip install -e ".[qt]"
+kelid-qt
+```
+
+Options: `--data-dir`, `--idle-minutes` (1–240 minutes, default 15), and `--lang fa|en`. If PySide6 is not installed, the web and command-line interfaces continue to work unchanged.
+
 ## Local plugins
 
 In the web interface, open **افزونه‌ها** (Plugins) from the menu after signing in. Click **نصب** (Install) and then **فعال‌سازی** (Enable), and choose only the operations you want to allow. **اجرا** (Run) processes only the input typed into that plugin window. **غیرفعال‌سازی همه** (Disable all) revokes permissions while keeping plugin definitions for the account.
