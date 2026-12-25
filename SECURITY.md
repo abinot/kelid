@@ -35,6 +35,16 @@ Argon2id parameters in the base code are 64 MiB of memory, three passes, one lan
 - Private export and backup on the web require re-confirmation of the account password and verification of the vault version. Python code inside the same process is still trusted. A program with a valid token and an open session can change plugin permissions. Permissions restrict operations that can be executed on data the user selects.
 - In the SDK, the key state reflects the time the output was produced. To authenticate the sender, verify their public key through an independent channel and pass it as `expected_signer`.
 
+## Qt edition boundaries (`qt-gui` branch)
+
+- The Qt desktop edition calls `KelidService` directly in the same process and does not open the `127.0.0.1` gateway, `api.token`, or a browser. This removes the local gateway attack surface, but code inside the process and the device itself remain trusted.
+- Idle lock is measured from window input events. Closing the window ends the app; leaving it open keeps the unlocked account accessible, so users on shared devices must click **Lock account** manually.
+- Multiple Qt windows editing one data directory concurrently are unsupported. Web, CLI, and Qt share `~/.kelid` formats; concurrent editing can cause version conflicts and stale-session locking.
+- Qt exports use a temporary file, `fsync`, hash read-back, and atomic replacement; success is shown only after verification.
+- Qt uses the same encryption, plugin, backup, and audit paths and adds no algorithms or formats.
+- Native file dialogs and in-app notifications may leave traces in temporary system memory or the window manager; definitive erasure is not guaranteed.
+- Everyday user precautions are in the [Human security guide](docs/en/human-security-guide.md) / [راهنمای امنیت برای انسان‌ها](اسناد/راهنمای-امنیت-برای-انسان‌ها.md); the technical boundaries in this document take precedence.
+
 ## Data on disk
 
 - `registry.json` contains reminder names and random account identifiers; it does not contain secret keys.

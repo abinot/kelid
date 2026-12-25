@@ -63,6 +63,8 @@ Changes to accounts, contacts, groups, and keys enter the active session after b
 - Small groups of up to 7 recipients.
 - Encrypted backups and private keyset export protected by a separate password.
 - Key-transition statements with proof of possession of the new key and a signature by the previous key.
+- A searchable per-account event report, lockable sessions, and a measured process-load chart.
+- **Native Qt desktop edition (PySide6)** with the same look and features as the web interface and no local web gateway (optional, on the `qt-gui` branch).
 - A local HTTP API and command-line tool.
 
 ### What is not implemented yet
@@ -78,34 +80,48 @@ Changes to accounts, contacts, groups, and keys enter the active session after b
 
 ## Quick start
 
-Requires **Python 3.11 or newer**.
+Requires **Python 3.11 or newer**. Always install inside a `.venv`; on Linux use `python3` and never run `pip install` with `sudo`.
+
+**Linux (Debian/Ubuntu):**
 
 ```bash
-python -m venv .venv
-
-# Linux and macOS
+sudo apt update
+sudo apt install python3 python3-venv python3-pip git
+python3 -m venv .venv
 source .venv/bin/activate
-
-# Windows PowerShell
-# .venv\Scripts\Activate.ps1
-
-python -m pip install -e ".[test]"
-pytest
-kelid serve
-```
-
-The web interface opens on `127.0.0.1`. Run `kelid --help` to see all commands. For test tooling and browser prerequisites, see the [install and usage guide](docs/en/install-and-usage.md).
-
-## Qt desktop edition
-
-The Qt desktop edition uses the same cryptographic core and the same `~/.kelid` data directly, without starting the local web gateway (`127.0.0.1`). Its layout, pages, dialogs, and `Ctrl+K` palette follow the web interface and require no browser.
-
-```bash
+python -m pip install --upgrade pip
 python -m pip install -e ".[qt]"
 kelid-qt
 ```
 
-Options: `--data-dir`, `--idle-minutes` (1–240 minutes, default 15), and `--lang fa|en`. If PySide6 is not installed, the web and command-line interfaces continue to work unchanged.
+If `python3 -m venv` fails with an `ensurepip` error, install `python3-venv` (or `python3-full`). `externally-managed-environment` means PEP 668 blocks system pip; use the virtual environment instead.
+
+**Windows (PowerShell):**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[qt]"
+kelid-qt
+```
+
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` for that window. If `kelid-qt` is not recognized, run `.\.venv\Scripts\kelid-qt.exe` or `.\.venv\Scripts\python.exe -m kelid_qt`.
+
+For the web edition and tests: `python -m pip install -e ".[test]"`, then `pytest` and `kelid serve`. The web interface opens on `127.0.0.1`. Helper installers: `scripts/install-linux.sh` and `scripts/install-windows.ps1`. Full Linux/Windows steps, troubleshooting, macOS, updates, and removal are in the [install and usage guide](docs/en/install-and-usage.md) and its Persian counterpart [اسناد/راهنمای-نصب-و-بهره‌گیری.md](اسناد/راهنمای-نصب-و-بهره‌گیری.md).
+
+## Qt desktop edition
+
+The Qt desktop edition uses the same cryptographic core and the same `~/.kelid` data directly, without starting the local web gateway (`127.0.0.1` or `api.token`). Pages, dialogs, plugins, large-file handling, backups, event reports, and the `Ctrl+K` palette mirror the web interface and need no browser.
+
+```bash
+# after activating .venv
+python -m pip install -e ".[qt]"
+kelid-qt
+# without activation: .venv/bin/kelid-qt  (Windows: .\.venv\Scripts\kelid-qt.exe)
+```
+
+Options: `--data-dir`, `--idle-minutes` (1–240 minutes, default 15), and `--lang fa|en`. If PySide6 is not installed, the web and command-line interfaces continue to work unchanged. See the [Qt desktop guide](docs/en/qt-desktop.md) and its Persian counterpart [اسناد/راهنمای-نسخه-Qt.md](اسناد/راهنمای-نسخه-Qt.md) for architecture, pages, tests, and limitations.
 
 ## Local plugins
 
@@ -193,6 +209,10 @@ All primary documentation is available in English and Persian. Root project file
 | Technical overview | [Technical overview](docs/en/technical-overview.md) | [نمای فنی](اسناد/نمای-فنی.md) |
 | Roadmap | [Roadmap](docs/en/roadmap.md) | [نقشهٔ راه](اسناد/نقشه-راه.md) |
 | Install and usage | [Install and usage](docs/en/install-and-usage.md) | [راهنمای نصب و بهره‌گیری](اسناد/راهنمای-نصب-و-بهره‌گیری.md) |
+| Qt desktop edition | [Qt desktop edition](docs/en/qt-desktop.md) | [راهنمای نسخهٔ Qt](اسناد/راهنمای-نسخه-Qt.md) |
+| Human security guide | [Human security guide](docs/en/human-security-guide.md) | [راهنمای امنیت برای انسان‌ها](اسناد/راهنمای-امنیت-برای-انسان‌ها.md) |
+| Philosophy and versioning | [Philosophy and versioning](docs/en/philosophy-and-versioning.md) | [فلسفه و نسخه‌بندی](اسناد/فلسفه-و-نسخه‌بندی.md) |
+| Knowledge system and skills | [Knowledge system and skills](docs/en/knowledge-system-and-skills.md) | [سیستم دانش و مهارت‌ها](اسناد/سیستم-دانش-و-مهارت‌ها.md) |
 | File-format proposal (historical) | [File-format proposal](docs/en/file-format-proposal.md) | [راهنمای قالب پرونده](اسناد/راهنمای-قالب-پرونده.md) |
 | Key transition | [Key transition](docs/en/key-transition.md) | [گذار کلیدها](اسناد/گذار-کلیدها.md) |
 | Human contributors | [Contributors guide](docs/en/contributors.md) | [برای همکاران](اسناد/برای-همکاران.md) |
@@ -214,6 +234,7 @@ Root documents:
 - [`CHANGELOG.md`](CHANGELOG.md) — change history ([فارسی](CHANGELOG.fa.md))
 - [`AGENTS.md`](AGENTS.md) — rules for coding assistants ([فارسی](AGENTS.fa.md))
 - [`SECURITY_FIX_REPORT.md`](SECURITY_FIX_REPORT.md) — historical 0.1.1 fix report ([فارسی](SECURITY_FIX_REPORT.fa.md))
+- [`.opencode/skills/`](.opencode/skills/) — AI agent skills for security, Qt parity, docs/release, and install support ([guide](docs/en/knowledge-system-and-skills.md))
 - [`protocol/klp-1.0/README.md`](protocol/klp-1.0/README.md) — KLP 1.0 draft ([فارسی](protocol/klp-1.0/README.fa.md))
 - [`protocol/klp-1.0/REVIEW.md`](protocol/klp-1.0/REVIEW.md) — KLP review guide ([فارسی](protocol/klp-1.0/REVIEW.fa.md))
 

@@ -8,10 +8,11 @@ Thank you for helping improve Abinot Kelid. This software must stay simple, test
 
 ## Before touching code
 
-1. Read `README.md`, `SECURITY.md`, and the documents in `اسناد/` (English translations are under `docs/en/`).
-2. Separate the current implementation state from future wishes.
+1. Read `README.md`, `SECURITY.md`, `AGENTS.md`, and the documents in `اسناد/` (English counterparts are under `docs/en/`). Load the relevant skill under `.opencode/skills/` when doing specialized work.
+2. Separate the current implementation state from future wishes; see the [versioning contract](docs/en/philosophy-and-versioning.md) and [knowledge system](docs/en/knowledge-system-and-skills.md).
 3. Run the baseline test suite.
 4. Before changing a file format or cryptography, write a technical design and backward-compatibility plan.
+5. For documentation or installation changes, read the [install guide](docs/en/install-and-usage.md), [Qt guide](docs/en/qt-desktop.md), and [human security guide](docs/en/human-security-guide.md).
 
 ## Code layout
 
@@ -28,7 +29,11 @@ Thank you for helping improve Abinot Kelid. This software must stay simple, test
 | `src/kelid/server.py` | Local web gateway |
 | `src/kelid/cli.py` | Command-line commands |
 | `src/kelid/web/` | Web frontend |
-| `tests/` | Automated tests |
+| `src/kelid_qt/` | Native PySide6/Qt desktop frontend (direct `KelidService`, no local gateway) |
+| `tests/` | Automated tests, including headless `tests/test_qt.py` |
+| `scripts/` | Linux/Windows `.venv` install helpers |
+| `.opencode/skills/` | Project AI agent skills (security, Qt parity, docs/release, install support) |
+| `اسناد/` and `docs/en/` | Paired Persian and English project documentation |
 
 ## Testing the plugin interface
 
@@ -57,21 +62,40 @@ After installing the project, if Python Playwright and Chromium are available, r
 
 ## Workflow
 
+On Linux (Debian/Ubuntu), install `python3 python3-venv python3-pip git` first. Do not install into system Python or run `sudo pip`; on Linux use `python3` outside the virtual environment:
+
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[test]"
+python -m pip install --upgrade pip
+python -m pip install -e ".[qt,test]"
+pytest
+# headless Qt tests on a server:
+QT_QPA_PLATFORM=offscreen pytest tests/test_qt.py
+```
+
+On Windows PowerShell:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[qt,test]"
 pytest
 ```
+
+Helper scripts `scripts/install-linux.sh` and `scripts/install-windows.ps1` perform the virtual-environment setup. For web/CLI only, replace `.[qt,test]` with `.[test]` (or `.[qt]` for desktop runtime).
 
 After a change:
 
 ```bash
 python -m compileall -q src
 pytest
+python -I protocol/klp-1.0/check_vectors.py
 ```
 
-In a pull request, describe why the change is needed, which files changed, the risks, the tests run, compatibility, and any manual step that requires the user.
+Documentation and behavior changes must keep Persian and English counterparts in sync (`README.md`/`README.en.md`, `*.fa.md` pairs, `اسناد/` and `docs/en/`), update `CHANGELOG.md`/`CHANGELOG.fa.md`, and mark roadmap items accurately.
+
+In a pull request, describe why the change is needed, which files changed, the risks, the tests run (with actual results), compatibility, documentation/skill updates, and any manual step that requires the user.
 
 ---
 

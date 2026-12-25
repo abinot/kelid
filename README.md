@@ -63,6 +63,8 @@ python -I protocol/klp-1.0/check_vectors.py
 - گروه‌های کوچک تا ۷ گیرنده.
 - پشتیبان نهان‌شده و برون‌بری دسته‌کلید نهانی با گذرواژهٔ جداگانه.
 - بیانیهٔ گذار کلید با گواهی در دست داشتن کلید نو و امضای کلید پیشین.
+- گزارش رویداد جست‌وجوپذیر برای هر حساب، نشست‌های قابل قفل، و نمودار سنجش‌پذیر بار پردازه.
+- **نسخهٔ میزکار بومی Qt (PySide6)** با همان ظاهر و قابلیت‌های رابط وب، بدون درگاه وب محلی (اختیاری، در شاخهٔ `qt-gui`).
 - درگاه برنامه‌نویسی HTTP محلی و خط فرمان.
 
 ### آنچه هنوز انجام نشده
@@ -78,34 +80,48 @@ python -I protocol/klp-1.0/check_vectors.py
 
 ## راه‌اندازی تند
 
-به **Python 3.11 یا نوتر** نیاز دارد.
+به **Python 3.11 یا نوتر** نیاز دارد. همیشه در یک محیط مجازی `.venv` نصب کنید؛ روی Linux از `python3` استفاده کنید و فرمان `pip install` را با `sudo` اجرا نکنید.
+
+**Linux (Debian/Ubuntu):**
 
 ```bash
-python -m venv .venv
-
-# Linux و macOS
+sudo apt update
+sudo apt install python3 python3-venv python3-pip git
+python3 -m venv .venv
 source .venv/bin/activate
-
-# Windows PowerShell
-# .venv\Scripts\Activate.ps1
-
-python -m pip install -e ".[test]"
-pytest
-kelid serve
-```
-
-رابط وب روی `127.0.0.1` باز می‌شود. برای دیدن همهٔ فرمان‌ها `kelid --help` را اجرا کنید. ابزارهای آزمون و پیش‌نیازهای مرورگر در [راهنمای نصب و بهره‌گیری](اسناد/راهنمای-نصب-و-بهره‌گیری.md) آمده‌اند.
-
-## نسخهٔ میزکار Qt
-
-نسخهٔ میزکار Qt همان هستهٔ رمزنگاری و همان داده‌های `~/.kelid` را مستقیم و بدون راه‌اندازی درگاه وب محلی (`127.0.0.1`) به کار می‌گیرد. ظاهر، صفحه‌ها، گفت‌وگوها و میان‌بر `Ctrl+K` بر پایهٔ همان رابط وب ساخته شده‌اند و نیازی به مرورگر ندارند.
-
-```bash
+python -m pip install --upgrade pip
 python -m pip install -e ".[qt]"
 kelid-qt
 ```
 
-گزینه‌های `--data-dir`، `--idle-minutes` (۱ تا ۲۴۰ دقیقه، پیش‌فرض ۱۵) و `--lang fa|en` در دسترس‌اند. اگر PySide6 نصب نباشد، نسخهٔ وب و خط فرمان همچنان بدون تغییر کار می‌کنند.
+اگر `python3 -m venv` با خطای `ensurepip` شکست خورد، `python3-venv` (یا `python3-full`) را نصب کنید. خطای `externally-managed-environment` یعنی نباید روی پایتون سیستم نصب کنید؛ راه‌حل همان محیط مجازی است.
+
+**Windows (PowerShell):**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[qt]"
+kelid-qt
+```
+
+اگر PowerShell از فعال‌سازی جلوگیری کرد: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`. اگر `kelid-qt` شناخته نشد: `.\.venv\Scripts\kelid-qt.exe` یا `.\.venv\Scripts\python.exe -m kelid_qt`.
+
+برای نسخهٔ وب و آزمون‌ها: `python -m pip install -e ".[test]"` سپس `pytest` و `kelid serve`. رابط وب روی `127.0.0.1` باز می‌شود. اسکریپت‌های آمادهٔ نصب: `scripts/install-linux.sh` و `scripts/install-windows.ps1`. راهنمای کامل Linux/Windows، خطاهای رایج، macOS، به‌روزرسانی و حذف در [راهنمای نصب و بهره‌گیری](اسناد/راهنمای-نصب-و-بهره‌گیری.md) و همتای انگلیسی آن در [docs/en/install-and-usage.md](docs/en/install-and-usage.md) است.
+
+## نسخهٔ میزکار Qt
+
+نسخهٔ میزکار Qt همان هستهٔ رمزنگاری و همان داده‌های `~/.kelid` را مستقیم و بدون راه‌اندازی درگاه وب محلی (`127.0.0.1` یا `api.token`) به کار می‌گیرد. ظاهر، صفحه‌ها، گفت‌وگوها، افزونه‌ها، فایل بزرگ، پشتیبان، گزارش رویداد و میان‌بر `Ctrl+K` بر پایهٔ همان رابط وب ساخته شده‌اند و نیازی به مرورگر ندارند.
+
+```bash
+# پس از فعال‌سازی .venv
+python -m pip install -e ".[qt]"
+kelid-qt
+# اجرا بدون فعال‌سازی: .venv/bin/kelid-qt  (Windows: .\.venv\Scripts\kelid-qt.exe)
+```
+
+گزینه‌های `--data-dir`، `--idle-minutes` (۱ تا ۲۴۰ دقیقه، پیش‌فرض ۱۵) و `--lang fa|en` در دسترس‌اند. اگر PySide6 نصب نباشد، نسخهٔ وب و خط فرمان همچنان بدون تغییر کار می‌کنند. جزئیات معماری، صفحه‌ها، آزمون‌ها و محدودیت‌ها در [راهنمای نسخهٔ Qt](اسناد/راهنمای-نسخه-Qt.md) و [docs/en/qt-desktop.md](docs/en/qt-desktop.md) آمده است.
 
 ## افزونه‌های محلی
 
@@ -193,6 +209,10 @@ kelid encrypt-file document.pdf --password-mode --note-file private-note.txt
 | نمای فنی | [نمای فنی](اسناد/نمای-فنی.md) | [Technical overview](docs/en/technical-overview.md) |
 | نقشهٔ راه | [نقشهٔ راه](اسناد/نقشه-راه.md) | [Roadmap](docs/en/roadmap.md) |
 | نصب و بهره‌گیری | [راهنمای نصب و بهره‌گیری](اسناد/راهنمای-نصب-و-بهره‌گیری.md) | [Install and usage](docs/en/install-and-usage.md) |
+| نسخهٔ میزکار Qt | [راهنمای نسخهٔ Qt](اسناد/راهنمای-نسخه-Qt.md) | [Qt desktop edition](docs/en/qt-desktop.md) |
+| امنیت برای کاربران | [راهنمای امنیت برای انسان‌ها](اسناد/راهنمای-امنیت-برای-انسان‌ها.md) | [Human security guide](docs/en/human-security-guide.md) |
+| فلسفه و نسخه‌بندی | [فلسفه و نسخه‌بندی](اسناد/فلسفه-و-نسخه‌بندی.md) | [Philosophy and versioning](docs/en/philosophy-and-versioning.md) |
+| سیستم دانش و مهارت‌ها | [سیستم دانش و مهارت‌ها](اسناد/سیستم-دانش-و-مهارت‌ها.md) | [Knowledge system and skills](docs/en/knowledge-system-and-skills.md) |
 | قالب پرونده (تاریخی) | [راهنمای قالب پرونده](اسناد/راهنمای-قالب-پرونده.md) | [File-format proposal](docs/en/file-format-proposal.md) |
 | گذار کلید | [گذار کلیدها](اسناد/گذار-کلیدها.md) | [Key transition](docs/en/key-transition.md) |
 | همکاران انسانی | [برای همکاران](اسناد/برای-همکاران.md) | [Contributors guide](docs/en/contributors.md) |
@@ -214,6 +234,7 @@ kelid encrypt-file document.pdf --password-mode --note-file private-note.txt
 - [`CHANGELOG.fa.md`](CHANGELOG.fa.md) — تاریخچهٔ دگرگونی‌ها ([English](CHANGELOG.md))
 - [`AGENTS.fa.md`](AGENTS.fa.md) — پیمان دستیارهای کدنویس ([English](AGENTS.md))
 - [`SECURITY_FIX_REPORT.fa.md`](SECURITY_FIX_REPORT.fa.md) — گزارش تاریخی اصلاحات ۰٫۱٫۱ ([English](SECURITY_FIX_REPORT.md))
+- [`.opencode/skills/`](.opencode/skills/) — مهارت‌های عامل‌های هوشمند برای امنیت، هم‌خوانی Qt، مستندات/نسخه‌بندی و پشتیبانی نصب ([راهنما](اسناد/سیستم-دانش-و-مهارت‌ها.md))
 - [`protocol/klp-1.0/README.fa.md`](protocol/klp-1.0/README.fa.md) — پیش‌نویس KLP 1.0 ([English](protocol/klp-1.0/README.md))
 - [`protocol/klp-1.0/REVIEW.fa.md`](protocol/klp-1.0/REVIEW.fa.md) — راهنمای بازبینی KLP ([English](protocol/klp-1.0/REVIEW.md))
 
