@@ -1,6 +1,6 @@
 # Qt Desktop Edition Guide
 
-The Abinot Kelid desktop edition is a native **PySide6 (Qt 6)** interface that replaces the local `127.0.0.1` web gateway on a personal device. It lives on the `qt-gui` branch and mirrors the features and visual language of `src/kelid/web`.
+The Abinot Kelid desktop edition (version `0.6.0`) is a native **PySide6 (Qt 6)** interface that replaces the local `127.0.0.1` web gateway on a personal device. Since version `0.6.0` it is developed on the `main` branch and mirrors the features and visual language of `src/kelid/web`.
 
 ## Architecture
 

@@ -52,7 +52,7 @@ Public visibility does not transfer copyright ownership. `LICENSE` governs use, 
 
 ## Current snapshot
 
-Version `0.4.1` includes the cryptographic core and vaults, local web gateway, CLI, and optional Qt desktop edition. See [philosophy and versioning](philosophy-and-versioning.md), [roadmap](roadmap.md), and the [human security guide](human-security-guide.md).
+Version `0.5.0` of the localhost web/CLI edition and version `0.6.0` of the Qt desktop edition (both on `main`) include the cryptographic core and vaults, local web gateway, CLI, and optional Qt desktop edition. See [philosophy and versioning](philosophy-and-versioning.md), [roadmap](roadmap.md), and the [human security guide](human-security-guide.md).
 
 ---
 

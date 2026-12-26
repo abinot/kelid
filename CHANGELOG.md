@@ -6,14 +6,20 @@ All notable **confirmed** changes to Abinot Kelid are recorded here. Planned wor
 
 🇺🇸 American English (current) · [🇮🇷 فارسی](CHANGELOG.fa.md)
 
-## Unreleased — Qt desktop edition and documentation (branch `qt-gui`)
+## Version 0.6.0 — 2026-12-27 (Qt desktop edition)
 
-- Add an optional native PySide6/Qt desktop interface (`src/kelid_qt/`, entry point `kelid-qt`, extra `qt`) that calls `KelidService` directly and does not open the local `127.0.0.1` web gateway or use `api.token`.
+- Add the optional native PySide6/Qt desktop interface (`src/kelid_qt/`, entry point `kelid-qt`, extra `qt`) that calls `KelidService` directly and does not open the local `127.0.0.1` web gateway or use `api.token`.
+- Qt desktop reports its own version `0.6.0` (`kelid_qt.__version__`); the Qt edition now lives on the `main` branch rather than a separate branch.
 - Port the web dark theme tokens, inline SVG icons, Persian/English phrases, pages, dialogs, plugin workflow, large-file chunking, backup/restore, audit/session views, command palette (`Ctrl+K`), and idle auto-lock to Qt.
 - Add headless Qt smoke tests (`tests/test_qt.py`); full suite currently passes 194 tests and KLP draft.1 vectors 7/7.
+- Add project AI agent skills under `.opencode/skills/` for security review, Qt parity, docs/release, and installation support; update `AGENTS`, `CONTRIBUTING`, READMEs, roadmap, technical overview, AI context, and acceptance tests.
+- No cryptographic algorithm, key, or packet format was changed.
+
+## Version 0.5.0 — 2026-12-27 (localhost web edition)
+
+- Localhost web interface and CLI (`kelid serve`, `kelid`) report version `0.5.0` (`kelid.__version__`); the web edition is published from the `main` branch.
 - Rewrite installation documentation for Linux and Windows with virtual environments, PEP 668 guidance, Qt runtime library troubleshooting, `kelid-qt` command fallback, macOS, update/removal, and helper scripts `scripts/install-linux.sh` and `scripts/install-windows.ps1`.
 - Add the Qt desktop guide, human security guide, philosophy/versioning contract, knowledge-system/AI-skills guide, and matching English documentation under `docs/en/`.
-- Add project AI agent skills under `.opencode/skills/` for security review, Qt parity, docs/release, and installation support; update `AGENTS`, `CONTRIBUTING`, READMEs, roadmap, technical overview, AI context, and acceptance tests.
 - No cryptographic algorithm, key, or packet format was changed.
 
 ## Version 0.4.1 — 2026-12-20

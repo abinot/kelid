@@ -3,7 +3,7 @@
 > Note: the Qt desktop edition (`kelid-qt`) calls `KelidService` directly and does not use this HTTP gateway or `api.token`.
 
 
-**Creators:** اَبینوت و fenrosys · **Version:** 0.4.1
+**Creators:** اَبینوت و fenrosys · **Version:** 0.5.0
 
 🇺🇸 American English (current) · [🇮🇷 فارسی](API.fa.md)
 

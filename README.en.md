@@ -15,7 +15,7 @@
 - This project is not a commercial product or hosted service.
 - There is **no central server and no cloud sync**. `kelid serve` opens only a local web gateway on the same device.
 
-> **Status:** This is version `0.4.1` and remains an early implementation. It has **not** undergone an independent cryptographic or security audit. Treat it as a work in progress and review the trust boundaries in [`SECURITY.md`](SECURITY.md) before relying on it for high-value data.
+> **Status:** The localhost web/CLI edition `0.5.0` and the Qt desktop edition `0.6.0` remain early implementations. They have **not** undergone an independent cryptographic or security audit. Treat them as a work in progress and review the trust boundaries in [`SECURITY.md`](SECURITY.md) before relying on it for high-value data.
 
 ## Key Exchange Protocol (KLP)
 
@@ -45,7 +45,7 @@ In **کلید عمومی** (Public key) mode, select at least one recipient from
 
 ## Current state
 
-Version `0.4.1` is a base release for further development. Each open account in the web interface locks separately after **15 minutes of inactivity**. You can see the remaining time on the **گزارش و نشست‌ها** (Reports and sessions) page. Unsaved text is cleared from the page when the session locks. You can change the timeout for a single run with `kelid serve --idle-minutes 5`; the accepted range is **1–240 minutes**.
+The localhost web interface and CLI are at version `0.5.0`, and the Qt desktop edition is at version `0.6.0`; both are developed on the `main` branch and are base releases for further development. Each open account in the web interface locks separately after **15 minutes of inactivity**. You can see the remaining time on the **گزارش و نشست‌ها** (Reports and sessions) page. Unsaved text is cleared from the page when the session locks. You can change the timeout for a single run with `kelid serve --idle-minutes 5`; the accepted range is **1–240 minutes**.
 
 Changes to accounts, contacts, groups, and keys enter the active session after being saved. If deleting a contact fails to write to disk, a later edit does not record that deletion. If the application reports an unknown save state, reopen the account and verify the recipient's name and key fingerprint before sending a message. See [crash recovery and save-failure boundaries](SECURITY.md#save-error-recovery).
 
@@ -64,7 +64,7 @@ Changes to accounts, contacts, groups, and keys enter the active session after b
 - Encrypted backups and private keyset export protected by a separate password.
 - Key-transition statements with proof of possession of the new key and a signature by the previous key.
 - A searchable per-account event report, lockable sessions, and a measured process-load chart.
-- **Native Qt desktop edition (PySide6)** with the same look and features as the web interface and no local web gateway (optional, on the `qt-gui` branch).
+- **Native Qt desktop edition (PySide6, version `0.6.0`)** with the same look and features as the web interface and no local web gateway (optional, on `main`).
 - A local HTTP API and command-line tool.
 
 ### What is not implemented yet

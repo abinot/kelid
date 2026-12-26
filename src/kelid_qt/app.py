@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from kelid import __version__
+    from . import __version__
 
     parser = argparse.ArgumentParser(
         prog="kelid-qt",
@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName("Abinot Kelid")
     app.setApplicationDisplayName("Abinot Kelid")
     app.setOrganizationName("Abinot")
-    from kelid import __version__
+    from . import __version__
 
     app.setApplicationVersion(__version__)
     from .main_window import MainWindow

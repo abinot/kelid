@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from kelid import __version__
+from . import __version__
 from kelid.audit import AuditTrail
 from kelid.service import KelidService
 from kelid.vault import VaultError

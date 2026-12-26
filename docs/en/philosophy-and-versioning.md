@@ -47,7 +47,7 @@ Abinot Kelid keeps identity and data exchange on the user's own device. There is
 
 ### Software version
 
-The application version follows `MAJOR.MINOR.PATCH` and is kept consistent in `src/kelid/__init__.py`, `pyproject.toml`, and interfaces (`kelid --help`, `kelid-qt --version`). Current version: `0.4.1`.
+Each interface version follows `MAJOR.MINOR.PATCH`: the localhost web/CLI version lives in `src/kelid/__init__.py` (current `0.5.0`) and the Qt desktop version in `src/kelid_qt/__init__.py` (current `0.6.0`). `pyproject.toml` tracks the Python distribution/latest release version `0.6.0`. `kelid version` reports `0.5.0` and `kelid-qt --version` reports `0.6.0`.
 
 | Component | When it increases | Example |
 |---|---|---|
@@ -66,7 +66,9 @@ Additional rules:
 
 | Surface | Current version | Change rule |
 |---|---|---|
-| Python package / application | `0.4.1` | Table above |
+| Python package / latest release | `0.6.0` | Table above |
+| Localhost web and CLI | `0.5.0` | Independent web/CLI version |
+| Qt desktop | `0.6.0` | Independent Qt version |
 | KLP protocol draft | `1.0 draft` | Until ratified, changes need test vectors and review notes |
 | Inner message/file packet | Reads `v1` and `v2`; writes `v2` for large payloads | New version must keep reading old versions and add compatibility tests |
 | `.kelid` envelope | `v2` (reads `v1` and un-enveloped files) | Header changes need migration plan and tests |
@@ -80,8 +82,8 @@ Additional rules:
 1. Bump the version in one focused change together with `CHANGELOG.md` and `CHANGELOG.fa.md`.
 2. Any data/interface-breaking change needs a rollback path and migration guide before release.
 3. Dependency ranges in `pyproject.toml` stay explicit; Qt remains optional so web/CLI work without it.
-4. `kelid-qt` and `kelid` report the same version; Qt reads `kelid.__version__` rather than a separate hard-coded number.
-5. After release, the Git tag and published artifact must match file versions.
+4. Each interface reports its own version: `kelid` reads `kelid.__version__` (localhost web/CLI, currently `0.5.0`) and `kelid-qt` reads `kelid_qt.__version__` (Qt desktop, currently `0.6.0`). Bump both together in one focused change.
+5. After release, the Git tag (for example `v0.5.0` for localhost web and `v0.6.0` for Qt) and published artifact must match that interface's file version; repeated version changes without releases are not allowed.
 
 ## 3. Release process
 
@@ -98,7 +100,7 @@ Before release:
 
 ## 4. Qt edition versioning
 
-The Qt desktop edition lives on `qt-gui` and takes its application version from the core. Changes to Qt and web/CLI must:
+The Qt desktop edition no longer has a separate branch; it is developed on `main` alongside the web/CLI core. Its version is independent (`src/kelid_qt/__init__.py`, currently `0.6.0`) from the web/CLI core (`0.5.0`). Changes to Qt and web/CLI must:
 
 - use `KelidService` security paths and add no new algorithms;
 - remain compatible with `~/.kelid` data;

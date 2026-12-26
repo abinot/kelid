@@ -29,9 +29,9 @@ This file gives coding assistants stable project context so they do not mix the 
 12. `CHANGELOG.md` / `CHANGELOG.fa.md`: confirmed changes only.
 13. `.opencode/skills/`: specialized agent workflows.
 
-## Current implementation (version 0.4.1 and `qt-gui` branch)
+## Current implementation (web `0.5.0`, Qt `0.6.0`, on `main`)
 
-- Application version is `0.4.1` (`src/kelid/__init__.py` and `pyproject.toml`); `kelid-qt` reports the same version.
+- The localhost web/CLI version is `0.5.0` (`src/kelid/__init__.py`) and the Qt desktop version is `0.6.0` (`src/kelid_qt/__init__.py`); `pyproject.toml` and the latest release are `0.6.0`. Both editions are developed on `main`.
 - Multiple accounts live in `registry.json` with separate vaults. Each `KelidService` has one open account; concurrent sessions are managed in `sessions.py` and the web layer.
 - Algorithms: `RSA-3072-OAEP-SHA256`, `AES-256-GCM`, `Ed25519`, `Argon2id`, and `SHA-256`.
 - Message/file packets use `KELIDC01` with inner v1/v2 and `.kelid` envelope v2; old formats remain readable.

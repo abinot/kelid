@@ -6,7 +6,7 @@
 
 🇺🇸 American English (current) · [🇮🇷 فارسی](SECURITY_FIX_REPORT.fa.md)
 
-This is a historical, focused fix report for version 0.1.1. It is **not** an independent security audit, and it does not describe the complete security review of later versions such as 0.4.1. See [SECURITY.md](SECURITY.md) for the current security model.
+This is a historical, focused fix report for version 0.1.1. It is **not** an independent security audit, and it does not describe the complete security review of later versions such as 0.4.1, 0.5.0, and 0.6.0. See [SECURITY.md](SECURITY.md) for the current security model.
 
 ## Cause and fix
 

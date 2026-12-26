@@ -2,7 +2,7 @@
 
 A feature is not accepted merely because it appears in the UI. Every criterion needs an automated test or a reproducible manual procedure.
 
-## Version 0.4.1 and Qt tests
+## Version 0.5.0 (web/CLI) and 0.6.0 (Qt) tests
 
 Install the project and test dependencies in a virtual environment (`python -m pip install -e ".[qt,test]"`). On Linux use `python3` outside the venv; on headless servers set `QT_QPA_PLATFORM=offscreen`. Browser tests need Playwright and Chromium and always use temporary accounts/directories — never personal data.
 
@@ -25,6 +25,7 @@ Baseline at the time of writing: 194 passing `pytest` tests (including two headl
 - Creating the window headlessly (`offscreen`) succeeds without errors.
 - Cover account creation, visiting/refreshing all pages, message/signature/public-note roundtrip, file container creation, second keyset, `Ctrl+K` page search, large-file encrypt/decrypt, Persian/English language toggle and rebuild, account lock, and safe page refresh while locked.
 - The Qt edition must not open any local HTTP socket/server or create `api.token`.
+- `kelid version` reports `0.5.0` and `kelid-qt --version` reports `0.6.0`; `pyproject.toml` carries release version `0.6.0`.
 - Qt exports must be atomic with hash read-back; success appears only after write verification.
 - Confirmation dialogs appear for sensitive operations (contact/group deletion, private/backup export, key status changes, transition acceptance).
 - Installation failures (bare `python`, PEP 668, missing PySide6, `kelid-qt: command not found`) are covered in the install guide; `scripts/` pass `bash -n` / PowerShell syntax checks.

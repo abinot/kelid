@@ -1,2 +1,3 @@
 [console_scripts]
 kelid = kelid.cli:main
+kelid-qt = kelid_qt.app:main

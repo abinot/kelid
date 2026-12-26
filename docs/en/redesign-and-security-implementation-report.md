@@ -5,7 +5,7 @@
 
 ## Scope
 
-This package extends the base client while preserving prior data compatibility; existing algorithms and parameters were deliberately left unchanged. The Qt desktop edition (PySide6) and expanded documentation were added on the `qt-gui` branch without changing cryptography or packet formats.
+This package extends the base client while preserving prior data compatibility; existing algorithms and parameters were deliberately left unchanged. The Qt desktop edition (PySide6) and expanded documentation were integrated onto `main` (released as web `0.5.0` and Qt `0.6.0`) without changing cryptography or packet formats.
 
 ## Completed changes
 

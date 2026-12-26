@@ -1,5 +1,8 @@
 cryptography>=45.0
 argon2-cffi>=23.1
 
+[qt]
+PySide6>=6.7
+
 [test]
 pytest>=8.0

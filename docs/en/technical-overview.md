@@ -79,7 +79,7 @@ Extensions alone are not trusted; internal markers and format versions are valid
 
 - Automated tests in `tests/`; at the time of writing 194 pass, including `tests/test_qt.py` under `QT_QPA_PLATFORM=offscreen`.
 - Protocol vectors: `python -I protocol/klp-1.0/check_vectors.py`, baseline `KLP draft.1 | 7/7 | OK`.
-- Application version is consistent between `src/kelid/__init__.py` and `pyproject.toml`; `kelid-qt` reports the same version.
+- Localhost web/CLI version is `0.5.0` in `src/kelid/__init__.py` and Qt version is `0.6.0` in `src/kelid_qt/__init__.py`; `pyproject.toml` carries package/release version `0.6.0`.
 - Documentation pairs live in `اسناد/` and `docs/en/`; synchronization rules are in `docs/en/knowledge-system-and-skills.md`.
 
 ## Data and performance notes
