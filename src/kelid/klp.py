@@ -7,24 +7,23 @@ import json
 from typing import Any
 
 from kelid import __version__
-from kelid.container import decode_container, unarmor_message, verify_parsed_container
+from kelid.container import decode_container, verify_parsed_container
 from kelid.crypto import (
     b64d, b64e, fingerprint, load_ed_private, load_ed_public, parse_public_bundle, sign, utc_now,
 )
 from kelid.fileformat import pack_file, unpack_file
+from kelid.message_export import read_document
 
 
 def read_envelope(raw: bytes) -> tuple[bytes, dict[str, Any]]:
-    raw, file_metadata = unpack_file(raw, expected_type="ENCRYPTED_CONTAINER")
-    if raw.lstrip().startswith(b"-----BEGIN KELID MESSAGE-----"):
-        raw = unarmor_message(raw.decode("utf-8"))
-    return raw, file_metadata
+    raw, faradadeh = unpack_file(raw, expected_type="ENCRYPTED_CONTAINER")
+    return read_document(raw), faradadeh
 
 
 def pack_checked_container(raw: bytes) -> bytes:
     """Package and parse-check a newly generated encrypted container."""
     wrapped = pack_file("ENCRYPTED_CONTAINER", raw, application_version=__version__)
-    inner, _metadata = unpack_file(wrapped, expected_type="ENCRYPTED_CONTAINER")
+    inner, _faradadeh = unpack_file(wrapped, expected_type="ENCRYPTED_CONTAINER")
     parsed = decode_container(inner, views=True)
     signature = verify_parsed_container(parsed)
     if parsed["file_size"] != len(inner) or (signature["signed"] and not signature["valid"]):
@@ -33,7 +32,7 @@ def pack_checked_container(raw: bytes) -> bytes:
 
 
 def inspect(raw: bytes) -> dict[str, Any]:
-    raw, file_metadata = read_envelope(raw)
+    raw, faradadeh = read_envelope(raw)
     parsed = decode_container(raw, views=True)
     signature = verify_parsed_container(parsed)
     return {
@@ -45,7 +44,7 @@ def inspect(raw: bytes) -> dict[str, Any]:
         "public_note": parsed["public_note"],
         "file_size": parsed["file_size"],
         "private_metadata_visible": False,
-        "file_metadata": file_metadata,
+        "file_metadata": faradadeh,
     }
 
 
@@ -81,7 +80,7 @@ def build_key_transition(old: dict[str, Any], new: dict[str, Any], reason: str) 
 def verify_key_transition(blob: bytes) -> dict[str, Any]:
     """Verify a portable transition statement without needing a Vault."""
     try:
-        blob, _metadata = unpack_file(blob, expected_type="KEY_STATEMENT")
+        blob, _faradadeh = unpack_file(blob, expected_type="KEY_STATEMENT")
         statement = json.loads(blob.decode("utf-8"))
         if (not isinstance(statement, dict) or statement.get("format") != "KELID-KEY-TRANSITION"
                 or type(statement.get("version")) is not int or statement["version"] not in (1, 2)):

@@ -523,10 +523,10 @@ def build_payload(
                 "role": role,
                 "modified": int(item.get("modified", 0) or 0),
             })
-        metadata = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        if total + len(metadata) > MAX_CONTAINER_SIZE:
+        faradadeh = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        if total + len(faradadeh) > MAX_CONTAINER_SIZE:
             raise ContainerError("حجم فایل‌ها و فراداده از سقف مجاز بیشتر است.")
-        archive.writestr("manifest.json", metadata)
+        archive.writestr("manifest.json", faradadeh)
     return output.getvalue()
 
 

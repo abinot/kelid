@@ -16,22 +16,24 @@ def exercise(browser, url, password, server):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(url)
+    page.click("#first-skip")
     page.locator(".account-choice").filter(has_text="درخت").click()
 
     def login(name):
         page.fill("#unlock-password", password)
         page.click("#unlock-submit")
-        expect(page.locator("#home-name")).to_have_text(name)
+        expect(page.locator("#account-switcher option:checked")).to_have_text(name)
 
     login("درخت")
     page.select_option("#account-switcher", label="ابر")
     login("ابر")
     page.select_option("#account-switcher", label="درخت [باز]")
-    expect(page.locator("#home-name")).to_have_text("درخت")
+    expect(page.locator("#account-switcher option:checked")).to_have_text("درخت")
     assert len(server.active_sessions()) == 2
 
     separate = browser.new_page()
     separate.goto(url)
+    expect(separate.locator("#first-run")).to_be_hidden()
     separate.locator(".account-choice").filter(has_text="درخت").click()
     expect(separate.locator("#unlock-dialog")).to_be_visible()
     separate.close()

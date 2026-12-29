@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
     QCheckBox,
+    QComboBox,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -35,6 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from kelid import large_file
+from kelid.message_export import TEXT_FORMATS, render_message
 from kelid.transfer import TransferError, cleanup_created, source_version, verify_saved
 
 from .base import (
@@ -61,6 +63,7 @@ from .widgets import (
     card_heading,
     check_row,
     clear_layout,
+    encoding_picker,
     label,
     repolish,
 )
@@ -150,7 +153,7 @@ class WelcomeView(QWidget):
         self.title.setText(self.tr("ورود به کلید" if returning else "به کلید خوش آمدید"))
         self.hint.setText(self.tr(
             "برای ورود، حساب خود را انتخاب کنید." if returning
-            else "پیام‌ها و فایل‌ها را روی همین دستگاه رمزنگاری کنید."
+            else "پیام‌ها و پرونده‌ها را روی همین دستگاه رمزنگاری کنید."
         ))
         self.hint.setVisible(bool(self.hint.text()))
         if returning:
@@ -267,8 +270,8 @@ class DashboardPage(PageBase):
         tiles = [
             ("i-message", tr("رمزنگاری پیام"), tr("نوشتن و بستن متن در بستهٔ .kelid"), "message"),
             ("i-decrypt", tr("رمزگشایی پیام"), tr("باز کردن بستهٔ دریافتی"), "decrypt"),
-            ("i-files", tr("رمزنگاری فایل"), tr("یک یا چند فایل و پوشه"), "files"),
-            ("i-inspect", tr("رمزگشایی فایل"), tr("بازگرداندن پرونده‌های بسته"), "decrypt"),
+            ("i-files", tr("رمزنگاری پرونده"), tr("یک یا چند پرونده و پوشه"), "files"),
+            ("i-inspect", tr("رمزگشایی پرونده"), tr("بازگرداندن پرونده‌های بسته"), "decrypt"),
             ("i-keys", tr("امضای دیجیتال"), tr("امضا با کلید Ed25519"), "message"),
             ("i-audit", tr("بررسی امضا"), tr("بازبینی بسته و اثرانگشت امضا"), "decrypt"),
         ]
@@ -611,7 +614,7 @@ class MessagePage(BaseComposePage):
         # Message text card
         message_card = Card()
         top = QHBoxLayout()
-        top.addWidget(label(tr("متن پیام"), "label"))
+        top.addWidget(label(tr("نوشتهٔ پیام"), "label"))
         self.count_label = label(f"{self.tr.number(0)} {self.tr('نویسه')}", "micro")
         top.addWidget(self.count_label)
         top.addStretch(1)
@@ -621,10 +624,14 @@ class MessagePage(BaseComposePage):
         top.addWidget(self.clear_button)
         message_card.body.addLayout(top)
         self.message_text = QPlainTextEdit()
-        self.message_text.setPlaceholderText(tr("متن پیام را اینجا بنویسید…"))
+        self.message_text.setPlaceholderText(tr("نوشتهٔ پیام را اینجا بنویسید…"))
         self.message_text.setMinimumHeight(190)
         self.message_text.textChanged.connect(self._message_changed)
         message_card.body.addWidget(self.message_text)
+        message_card.body.addWidget(label(tr("شیوهٔ نویسه‌گردانی"), "label"))
+        self.encoding = encoding_picker(tr)
+        self.encoding.currentIndexChanged.connect(self._invalidate_output)
+        message_card.body.addWidget(self.encoding)
         self.notes_toggle = button(tr("افزودن یادداشت (اختیاری)"), "link")
         self.notes_toggle.clicked.connect(self._toggle_notes)
         message_card.body.addWidget(self.notes_toggle, 0, Qt.AlignmentFlag.AlignLeft if not tr.is_rtl else Qt.AlignmentFlag.AlignRight)
@@ -638,7 +645,7 @@ class MessagePage(BaseComposePage):
         self.private_note.setPlaceholderText(tr("فقط پس از رمزگشایی دیده می‌شود؛ برای چند پانوشت، بین متن‌ها --- بگذارید."))
         self.private_note.textChanged.connect(self._invalidate_output)
         notes_layout.addWidget(self.private_note)
-        notes_layout.addWidget(label(tr("یادداشت عمومی پیش از رمزگشایی"), "label"))
+        notes_layout.addWidget(label(tr("یادداشت همگانی پیش از رمزگشایی"), "label"))
         self.public_note = QLineEdit()
         self.public_note.setMaxLength(500)
         self.public_note.setPlaceholderText(tr("این متن عمداً برای همه قابل‌مشاهده خواهد بود (اختیاری)"))
@@ -662,8 +669,6 @@ class MessagePage(BaseComposePage):
         # Output card
         self.output_card = Card(output=True)
         self.result_heading = label(tr("پیام رمزنگاری شد"), "h3", selectable=False)
-        self.output_card.body.addLayout(card_heading(tr("آمادهٔ جابه‌جایی"), tr("آمادهٔ جابه‌جایی"), None))
-        # Replace heading row with proper eyebrow/title/tag
         header = QHBoxLayout()
         title_box = QVBoxLayout()
         title_box.setSpacing(1)
@@ -672,15 +677,21 @@ class MessagePage(BaseComposePage):
         header.addLayout(title_box)
         header.addStretch(1)
         header.addWidget(label(tr("رمز‌شده"), "tagGreen"))
-        # Remove the placeholder heading row and insert the real one at index 0.
-        first = self.output_card.body.takeAt(0)
-        if first.layout() is not None:
-            clear_layout(first.layout())
-        self.output_card.body.insertLayout(0, header)
+        self.output_card.body.addLayout(header)
+        formats = QHBoxLayout()
+        formats.addWidget(label(tr("پسوند برون‌داد"), "label"))
+        self.export_format = QComboBox()
+        self.export_format.setAccessibleName(tr("پسوند برون‌داد"))
+        self.export_format.addItem(tr("بستهٔ دودویی (.kelid)"), "kelid")
+        for ext in TEXT_FORMATS:
+            self.export_format.addItem("." + ext, ext)
+        formats.addWidget(self.export_format)
+        formats.addStretch(1)
+        self.output_card.body.addLayout(formats)
         delivery = QHBoxLayout()
         delivery.setSpacing(8)
-        self.copy_button = button(tr("کپی پیام"), "primary")
-        self.save_button = button(tr("ذخیرهٔ فایل پیام"), "outline")
+        self.copy_button = button(tr("رونوشت پیام"), "primary", icon_name="i-copy")
+        self.save_button = button(tr("نگهداری پیام"), "outline")
         self.open_button = button(tr("باز کردن همین بسته"), "outline")
         self.copy_button.clicked.connect(self._copy)
         self.save_button.clicked.connect(self._save)
@@ -690,7 +701,7 @@ class MessagePage(BaseComposePage):
         delivery.addWidget(self.open_button)
         delivery.addStretch(1)
         self.output_card.body.addLayout(delivery)
-        self.show_armor_button = button(tr("نمایش متن رمزنگاری‌شده"), "link")
+        self.show_armor_button = button(tr("نمایش نوشتهٔ رمزشده"), "link")
         self.show_armor_button.clicked.connect(self._toggle_armor)
         self.output_card.body.addWidget(self.show_armor_button, 0, Qt.AlignmentFlag.AlignLeft if not tr.is_rtl else Qt.AlignmentFlag.AlignRight)
         self.armor_view = QPlainTextEdit()
@@ -728,7 +739,7 @@ class MessagePage(BaseComposePage):
 
     def _toggle_armor(self) -> None:
         self.armor_view.setVisible(not self.armor_view.isVisible())
-        self.show_armor_button.setText(self.tr("بستن متن رمزنگاری‌شده") if self.armor_view.isVisible() else self.tr("نمایش متن رمزنگاری‌شده"))
+        self.show_armor_button.setText(self.tr("بستن نوشتهٔ رمزشده") if self.armor_view.isVisible() else self.tr("نمایش نوشتهٔ رمزشده"))
 
     def _message_changed(self) -> None:
         text = self.message_text.toPlainText()
@@ -746,6 +757,7 @@ class MessagePage(BaseComposePage):
             return
         self.last_armor = ""
         self.last_bytes = None
+        self.show_armor_button.setText(self.tr("نمایش نوشتهٔ رمزشده"))
         self.output_card.hide()
         self.armor_view.clear()
         self.armor_view.hide()
@@ -753,7 +765,7 @@ class MessagePage(BaseComposePage):
     def _encrypt(self) -> None:
         self.error.hide()
         if not self.message_text.toPlainText().strip():
-            self.error.setText(self.tr("متن پیام را بنویسید.")); self.error.show(); return
+            self.error.setText(self.tr("نوشتهٔ پیام را بنویسید.")); self.error.show(); return
         validation = self.validate_encryption()
         if validation:
             self.error.setText(validation); self.error.show(); return
@@ -763,6 +775,7 @@ class MessagePage(BaseComposePage):
         try:
             result = self.ctx.service.encrypt_message(
                 message=self.message_text.toPlainText(),
+                encoding=self.encoding.currentData(),
                 mode=options["mode"],
                 recipients=options["recipients"],
                 password=options["password"],
@@ -776,12 +789,13 @@ class MessagePage(BaseComposePage):
             self.ctx.record_failure("api.encrypt.message", "message", type(exc).__name__)
             self.error.setText(self.tr(str(exc))); self.error.show(); return
         self.ctx.record_success("api.encrypt.message", "message")
+        self._clear_passwords()
         self.last_armor = result["armor"]
         self.last_bytes = data
+        self.armor_view.setLayoutDirection(Qt.LayoutDirection.RightToLeft if result["encoding"] == "persian" else Qt.LayoutDirection.LeftToRight)
         self.armor_view.setPlainText(self.last_armor)
         self.armor_view.hide()
         self.output_card.show()
-        self._clear_passwords()
         self.error.hide()
         self.output_card.setFocus()
 
@@ -794,11 +808,17 @@ class MessagePage(BaseComposePage):
     def _save(self) -> None:
         if not self.last_bytes:
             self.error.setText(self.tr("ابتدا پیام را رمزنگاری کنید.")); self.error.show(); return
-        path, _ = QFileDialog.getSaveFileName(self, self.tr("ذخیرهٔ فایل پیام"), "message.kelid", "Kelid (*.kelid);;All files (*)")
+        ext = self.export_format.currentData()
+        path, _ = QFileDialog.getSaveFileName(self, self.tr("نگهداری پیام"), f"message.{ext}", f"{ext.upper()} (*.{ext})")
         if not path:
             return
         try:
-            saved = save_bytes_atomic(path, self.last_bytes)
+            if not path.lower().endswith("." + ext):
+                path += "." + ext
+                if Path(path).exists():
+                    raise ValueError(self.tr("این نام از پیش به کار رفته است."))
+            data = self.last_bytes if ext == "kelid" else render_message(self.last_armor, ext)
+            saved = save_bytes_atomic(path, data)
         except Exception as exc:
             self.ctx.toast(self.tr(str(exc)), "error"); return
         self.ctx.toast(self.tr("پیام رمزنگاری‌شده ذخیره و تأیید شد: {path}", path=str(saved)), "success")
@@ -824,10 +844,10 @@ class DropZone(QFrame):
         icon_label.setPixmap(accent_icon("i-backup", 20).pixmap(20, 20))
         icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(icon_label)
-        title = label(ctx.tr("فایل‌ها را انتخاب کنید یا اینجا رها کنید"), "strong")
+        title = label(ctx.tr("پرونده‌ها را انتخاب کنید یا اینجا رها کنید"), "strong")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
-        subtitle = label(ctx.tr("تا ۲۵۶ فایل در هر بسته"), "micro")
+        subtitle = label(ctx.tr("تا ۲۵۶ پرونده در هر بسته"), "micro")
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(subtitle)
 
@@ -859,20 +879,20 @@ class FilesPage(BaseComposePage):
     def _build(self) -> None:
         tr = self.tr
         self.body.addLayout(section_intro(
-            "", "", tr("یک یا چند فایل یا یک پوشه انتخاب کنید. نام فایل‌ها و مسیر پوشه‌ها داخل بستهٔ .kelid رمز می‌شوند."),
+            "", "", tr("یک یا چند پرونده یا یک پوشه انتخاب کنید. نام پرونده‌ها و مسیر پوشه‌ها داخل بستهٔ .kelid رمز می‌شوند."),
         ))
         grid = QHBoxLayout()
         grid.setSpacing(16)
         # File selection card
         file_card = Card()
-        file_card.body.addWidget(label(tr("انتخاب فایل‌ها یا پوشه"), "label"))
+        file_card.body.addWidget(label(tr("گزینش پرونده‌ها یا پوشه"), "label"))
         self.drop_zone = DropZone(self, self._choose_paths)
         file_card.body.addWidget(self.drop_zone)
         folder_button = button(tr("انتخاب پوشه"), "outline", icon_name="i-files")
         folder_button.clicked.connect(self._choose_folder)
         file_card.body.addWidget(folder_button)
         summary_row = QHBoxLayout()
-        self.selection_status = label(tr("هنوز فایلی انتخاب نشده است."), "micro")
+        self.selection_status = label(tr("هنوز پرونده‌ای برگزیده نشده است."), "micro")
         summary_row.addWidget(self.selection_status)
         summary_row.addStretch(1)
         self.clear_files_button = button(tr("پاک‌کردن انتخاب"), "quiet", small=True)
@@ -899,7 +919,7 @@ class FilesPage(BaseComposePage):
         self.private_note.setPlaceholderText(tr("این یادداشت داخل بسته رمزنگاری می‌شود؛ برای چند پانوشت بین آن‌ها --- بگذارید."))
         self.private_note.textChanged.connect(self._invalidate_output)
         notes_layout.addWidget(self.private_note)
-        notes_layout.addWidget(label(tr("یادداشت عمومی"), "label"))
+        notes_layout.addWidget(label(tr("یادداشت همگانی"), "label"))
         self.public_note = QPlainTextEdit()
         self.public_note.setFixedHeight(56)
         self.public_note.setPlaceholderText(tr("اختیاری؛ متن آزاد و قابل‌خواندن پیش از رمزگشایی."))
@@ -912,17 +932,17 @@ class FilesPage(BaseComposePage):
 
         # Protection card
         card = self.protection_card
-        self._add_sign_controls("امضای دیجیتال فایل", "اگر امضا را فعال کنید، کلید عمومی امضاکننده در بسته قرار می‌گیرد؛ نام و شناسهٔ محلی ارسال نمی‌شود.")
+        self._add_sign_controls("امضای دیجیتال پرونده", "اگر امضا را فعال کنید، کلید عمومی امضاکننده در بسته قرار می‌گیرد؛ نام و شناسهٔ محلی ارسال نمی‌شود.")
         self.error = label("", "error", wrap=True)
         self.error.hide()
         card.body.addWidget(self.error)
         self.encrypt_button = button(tr("ساخت بستهٔ رمزنگاری‌شده"), "primary")
         self.encrypt_button.clicked.connect(self._encrypt_files)
         card.body.addWidget(self.encrypt_button)
-        self.large_button = button(tr("بخش‌بندی و رمزنگاری یک فایل بزرگ"), "outline")
+        self.large_button = button(tr("بخش‌بندی و رمزنگاری یک پروندهٔ بزرگ"), "outline")
         self.large_button.clicked.connect(self._encrypt_large)
         card.body.addWidget(self.large_button)
-        card.body.addWidget(label(tr("برای یک فایل بدون یادداشت، بخش‌هایی تا ۷۰ مِبی‌بایت در پوشه‌ای تازه می‌سازیم. پوشه را با همهٔ بخش‌ها و فهرست آن نگه دارید."), "micro", wrap=True))
+        card.body.addWidget(label(tr("برای یک پرونده بدون یادداشت، بخش‌هایی تا ۷۰ مِبی‌بایت در پوشه‌ای تازه می‌سازیم. پوشه را با همهٔ بخش‌ها و فهرست آن نگه دارید."), "micro", wrap=True))
         self.large_box = QFrame()
         self.large_box.setProperty("surface3", True)
         large_layout = QVBoxLayout(self.large_box)
@@ -993,7 +1013,7 @@ class FilesPage(BaseComposePage):
 
     def _choose_paths(self, paths: list[Path] | None) -> None:
         if paths is None:
-            picked, _ = QFileDialog.getOpenFileNames(self, self.tr("انتخاب فایل‌ها"))
+            picked, _ = QFileDialog.getOpenFileNames(self, self.tr("گزینش پرونده‌ها"))
             paths = [Path(item) for item in picked]
         self._set_paths(paths, None)
 
@@ -1031,8 +1051,8 @@ class FilesPage(BaseComposePage):
         count = len(self.file_entries)
         total_mb = sum(entry["size"] for entry in self.file_entries) / 1048576
         self.selection_status.setText(
-            f"{tr.number(count)} {tr('فایل')} · {tr.number(total_mb, 2)} {tr('مِبی‌بایت')}"
-            if count else tr("هنوز فایلی انتخاب نشده است.")
+            f"{tr.number(count)} {tr('پرونده')} · {tr.number(total_mb, 2)} {tr('مِبی‌بایت')}"
+            if count else tr("هنوز پرونده‌ای برگزیده نشده است.")
         )
         self.clear_files_button.setVisible(bool(count))
         self.selected_host.setVisible(bool(count))
@@ -1043,11 +1063,11 @@ class FilesPage(BaseComposePage):
             layout.setContentsMargins(12, 8, 12, 8)
             layout.addWidget(label(entry["rel"], "mono", wrap=True, selectable=True), 1)
             if index == 0:
-                layout.addWidget(label(tr("فایل اصلی"), "tagGreen"))
+                layout.addWidget(label(tr("پروندهٔ اصلی"), "tagGreen"))
             layout.addWidget(label(f"{tr.number(entry['size'] / 1024, 1)} {tr('کیبی‌بایت')}", "micro"))
             self.selected_layout.addWidget(row)
         if count > 60:
-            self.selected_layout.addWidget(label(tr("و {n} فایل دیگر…", n=tr.number(count - 60)), "micro"))
+            self.selected_layout.addWidget(label(tr("و {n} پرونده دیگر…", n=tr.number(count - 60)), "micro"))
 
     def _clear_files(self) -> None:
         self.file_entries = []
@@ -1074,14 +1094,14 @@ class FilesPage(BaseComposePage):
     def _encrypt_files(self) -> None:
         self.error.hide()
         if not self.file_entries:
-            self.error.setText(self.tr("دست‌کم یک فایل انتخاب کنید.")); self.error.show(); return
+            self.error.setText(self.tr("دست‌کم یک پرونده انتخاب کنید.")); self.error.show(); return
         validation = self.validate_encryption()
         if validation:
             self.error.setText(validation); self.error.show(); return
         if len(self.file_entries) > 256:
-            self.error.setText(self.tr("حداکثر ۲۵۶ فایل مجاز است.")); self.error.show(); return
+            self.error.setText(self.tr("حداکثر ۲۵۶ پرونده مجاز است.")); self.error.show(); return
         if sum(4 * ((entry["size"] + 2) // 3) for entry in self.file_entries) >= 600 * 1024 * 1024:
-            self.error.setText(self.tr("اندازه یا شمار فایل‌ها از سقف بستهٔ معمولی بیشتر است. برای یک فایل بزرگ، گزینهٔ بخش‌بندی را بزنید.")); self.error.show(); return
+            self.error.setText(self.tr("اندازه یا شمار پرونده‌ها از سقف بستهٔ معمولی بیشتر است. برای یک پروندهٔ بزرگ، گزینهٔ بخش‌بندی را بزنید.")); self.error.show(); return
         options = self._protection_options()
         items = []
         try:
@@ -1108,15 +1128,15 @@ class FilesPage(BaseComposePage):
             self.ctx.record_failure("api.encrypt.files", "files", type(exc).__name__)
             self.error.setText(self.tr(str(exc))); self.error.show(); return
         self.ctx.record_success("api.encrypt.files", "files")
+        self._clear_passwords()
         self.last_container = result
         self.output_details.setText(
-            self.tr("{n} فایل در یک بستهٔ رمزنگاری‌شده؛ اندازهٔ خروجی {size} مِبی‌بایت.",
+            self.tr("{n} پرونده در یک بستهٔ رمزنگاری‌شده؛ اندازهٔ خروجی {size} مِبی‌بایت.",
                     n=self.tr.number(len(self.file_entries)), size=self.tr.number(len(result) / 1048576, 2))
         )
         self.output_name.setText("file.kelid")
         self.output_location.setText(self.tr("هنوز پرونده‌ای ذخیره نشده است."))
         self.output_card.show()
-        self._clear_passwords()
         self.error.hide()
 
     def _save_container(self) -> None:
@@ -1162,7 +1182,7 @@ class FilesPage(BaseComposePage):
         self.large_cancel_button.show()
         self.large_cancel = False
         if len(self.file_entries) != 1 or "/" in self.file_entries[0]["rel"]:
-            self.large_status.setText(self.tr("فقط یک فایل انتخاب کنید."))
+            self.large_status.setText(self.tr("فقط یک پرونده انتخاب کنید."))
             self.large_cancel_button.hide()
             return
         if self.public_note.toPlainText().strip() or self.private_note.toPlainText().strip():
@@ -1206,7 +1226,7 @@ class FilesPage(BaseComposePage):
                     self.ctx.record_success("api.large.part", "files")
                     del raw
                 if stream.read(1) or source_version(source) != initial:
-                    raise TransferError(self.tr("فایل ورودی هنگام رمزنگاری تغییر کرد."))
+                    raise TransferError(self.tr("پروندهٔ ورودی هنگام رمزنگاری تغییر کرد."))
             self.large_status.setText(self.tr("وارسی فهرست"))
             manifest = writer.finish(self.ctx.service)
             self._write_part_verified(output_dir / large_file.MANIFEST_NAME, manifest, created)

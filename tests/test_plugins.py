@@ -1,5 +1,3 @@
-import base64
-import hashlib
 import io
 import json
 import sys
@@ -19,9 +17,7 @@ PASSWORD = "Isolated account example passphrase 2026!"
 EXAMPLE = Path(__file__).parents[1] / "examples" / "persian-cleanup.kelidplugin"
 SPEC = json.loads(EXAMPLE.read_text("utf-8"))
 LOCAL = {"id": SPEC["id"]}
-ENCODER = {"id": "persian-encoder"}
 ALLOW_LOCAL = dict(LOCAL, grant="text.apply", version="1")
-ALLOW_ENCODER = dict(ENCODER, grant="text.encode,text.decode", version="1")
 
 
 def manifest(**changes):
@@ -39,7 +35,7 @@ def test_lifecycle_and_account_isolation(service, tmp_path):
     request = service.plugin_request
     revision = service.vault_revision
     assert "plugins" not in service.data
-    assert {p["id"] for p in request("list", {})["plugins"]} == {"text-stats", "persian-encoder", "file-inspector"}
+    assert request("list", {}) == {"plugins": []}
     assert request("preview", manifest()) == {"manifest": SPEC, "installed_version": None}
     assert service.vault_revision == revision
     installed = request("install-local", manifest())["plugin"]
@@ -83,38 +79,46 @@ def test_lifecycle_and_account_isolation(service, tmp_path):
 
 
 def test_stale_session_cannot_run_disabled_plugin(tmp_path, service):
-    service.plugin_request("install", ENCODER)
-    service.plugin_request("enable", ALLOW_ENCODER)
+    service.plugin_request("install-local", manifest())
+    service.plugin_request("enable", ALLOW_LOCAL)
     stale = KelidService(tmp_path)
     stale.unlock_account("باران", PASSWORD)
-    service.plugin_request("disable", ENCODER)
+    service.plugin_request("disable", LOCAL)
     with pytest.raises(VaultConflict):
-        stale.plugin_request("run", dict(ENCODER, operation="encode", text="abc"))
+        stale.plugin_request("run", dict(LOCAL, operation="apply", text="abc"))
     assert not stale.unlocked
 
 
 def test_failed_write_does_not_activate(service, monkeypatch):
-    service.plugin_request("install", ENCODER)
+    service.plugin_request("install-local", manifest())
 
     def fail(*args, **kwargs):
         raise OSError("disk full")
 
     monkeypatch.setattr(service.store, "save", fail)
     with pytest.raises(OSError):
-        service.plugin_request("enable", ALLOW_ENCODER)
-    assert not service.data["plugins"]["persian-encoder"]["enabled"]
+        service.plugin_request("enable", ALLOW_LOCAL)
+    assert not service.data["plugins"][LOCAL["id"]]["enabled"]
     service.unlock_account("باران", PASSWORD)
-    assert not service.data["plugins"]["persian-encoder"]["enabled"]
+    assert not service.data["plugins"][LOCAL["id"]]["enabled"]
 
 
 def test_backup_revalidates_and_deactivates(service, tmp_path):
-    for action, body in [("install", ENCODER), ("install-local", manifest()),
-                         ("enable", ALLOW_LOCAL), ("enable", ALLOW_ENCODER)]:
-        service.plugin_request(action, body)
+    service.plugin_request("install-local", manifest())
+    service.plugin_request("enable", ALLOW_LOCAL)
+    # Simulate a backup from before the utilities moved into the core.
+    retired = dict(SPEC, id="local.retired", steps=["trim", "sha256"])
+    service.data["plugins"]["local.retired"] = dict(manifest=retired, enabled=True,
+                                                   grants=["text.apply"], grant_version=1)
+    service.data["plugins"]["persian-encoder"] = dict(enabled=True, grants=["text.encode"], grant_version=1)
     target = KelidService(tmp_path / "restore")
     target.import_backup(service.export_backup(PASSWORD), PASSWORD, "ابر", PASSWORD)
     installed = [p for p in target.plugin_request("list", {})["plugins"] if p["installed"]]
     assert len(installed) == 2 and not any(p["enabled"] or p["grants"] for p in installed)
+    assert [p["id"] for p in installed if p["retired"]] == ["local.retired"]
+    with pytest.raises(ValueError):
+        target.plugin_request("enable", dict(ALLOW_LOCAL, id="local.retired"))
+    assert json.loads(target.plugin_request("export", {"id": "local.retired"})["manifest"]) == retired
     target.plugin_request("enable", ALLOW_LOCAL)
     assert target.plugin_request("run", dict(LOCAL, operation="apply", text="9"))["text"] == "۹"
     service.data["plugins"][LOCAL["id"]]["manifest"]["steps"] = ["unknown"]
@@ -125,7 +129,7 @@ def test_backup_revalidates_and_deactivates(service, tmp_path):
 
 @pytest.mark.parametrize("changes", [
     {"schema": True}, {"schema": 2}, {"version": False}, {"version": 0}, {"version": 1.0},
-    ENCODER, {"id": "local../abc"}, {"id": "local.a\n"}, {"name": "<b>html</b>"},
+    {"id": "persian-encoder"}, {"steps": ["sha256"]}, {"id": "local../abc"}, {"id": "local.a\n"}, {"name": "<b>html</b>"},
     {"name": "a\u202eb"}, {"steps": []}, {"steps": ["trim"] * 9}, {"steps": [{}]},
     {"steps": ["exec"]}, {"code": "untrusted"}, {"url": "https://example.org"},
 ])
@@ -147,39 +151,20 @@ def test_strict_format_and_capacity():
     with pytest.raises(ValueError):
         plugins.request(registry, "install-local", manifest())
     plugins.request(registry, "update", manifest(id="local.a0", version=2))
-    plugins.request(registry, "install", ENCODER)
     assert plugins.validate_registry(registry) == registry
 
 
-def test_base42_full_limit_and_rejected_inputs():
-    registry = {}
-    plugins.request(registry, "install", ENCODER)
-    plugins.request(registry, "enable", ALLOW_ENCODER)
-    text = "🙂" * (plugins.MAX_TEXT // 4)
-    body = dict(ENCODER, operation="encode", text=text)
-    encoded = plugins.request(registry, "run", body)["text"]
-    assert len(encoded.encode()) == plugins.MAX_ENCODED
-    assert len(json.dumps(dict(body, text=encoded))) < plugins.MAX_REQUEST
-    assert plugins.request(registry, "run", dict(body, operation="decode", text=encoded))["text"] == text
-    for invalid in [dict(body, text=text + "0"), dict(body, text="\ud800"), dict(body, path="key"),
-                    dict(body, operation="apply"), dict(body, operation="decode", text="secret")]:
-        with pytest.raises(ValueError) as err:
-            plugins.request(registry, "run", invalid)
-        assert "secret" not in str(err.value)
-
-
-def test_inspector_binary_limit_and_invalid_base64():
-    registry = {}
-    inspector = {"id": "file-inspector"}
-    plugins.request(registry, "install", inspector)
-    plugins.request(registry, "enable", dict(inspector, grant="file.inspect", version="1"))
-    body = {"id": "file-inspector", "operation": "inspect"}
-    for raw in (b"", bytes(range(256)) * (plugins.MAX_BINARY // 256)):
-        result = plugins.request(registry, "run", dict(body, data=base64.b64encode(raw).decode()))
-        assert result == {"size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
-    for data in ("?", "💡", base64.b64encode(raw + b"0").decode()):
+def test_retired_utilities_cannot_run_as_plugins():
+    old = {pid: {"enabled": True} for pid in ("persian-encoder", "text-stats", "file-inspector")}
+    old[LOCAL["id"]] = dict(enabled=True, grant_version=1, grants=["text.apply"],
+                            manifest=dict(SPEC, steps=["sha256"]))
+    registry = plugins.validate_registry(old)
+    assert set(registry) == {LOCAL["id"]} and not registry[LOCAL["id"]]["enabled"]
+    for pid in old:
         with pytest.raises(ValueError):
-            plugins.request(registry, "run", dict(body, data=data))
+            plugins.request(registry, "run", dict(id=pid, text="hello", operation="apply"))
+    plugins.request(registry, "update", manifest(version=2))
+    assert not plugins.request(registry, "list", {})["plugins"][0]["retired"]
 
 
 def test_plugin_cli(service, tmp_path, monkeypatch, capsysbinary):
@@ -225,9 +210,13 @@ def test_plugin_http_authorization_and_private_audit(tmp_path):
 
     try:
         post("plugins/list", {}, 403, token="bad")
+        post("tools/encode", {"text": "sensitive-input"}, 403, token="bad")
+        post("tools/encode", {"text": "sensitive-input"}, 400)
         post("plugins/list", {}, 400)
         post("accounts/create", dict(reminder="باران", password=PASSWORD, password_confirmation=PASSWORD,
                                      read_reminder_guide=True, remembered_password=True))
+        encoded = post("tools/encode", {"text": "sensitive-input"})
+        assert post("tools/decode", encoded)["text"] == "sensitive-input"
         post("plugins/list", {}, 400, session="B" * 32)
         post("plugins/capabilities", {}, 400, session="B" * 32)
         post("plugins/disable-all", {}, 400, session="B" * 32)
@@ -270,39 +259,20 @@ def test_capabilities_are_current_and_detached():
     for step in info["steps"]:
         assert plugins.request({}, "preview", manifest(steps=[step]))["manifest"]["steps"] == [step]
     info["steps"].clear()
-    assert "sha256" in plugins.request({}, "capabilities", {})["steps"]
+    assert set(plugins.request({}, "capabilities", {})["steps"]) == {
+        "trim", "newlines", "persian-digits", "persian-letters"}
     for action in ("disable-all", "capabilities"):
         with pytest.raises(ValueError):
             plugins.request({}, action, {"id": "text-stats"})
 
 
-@pytest.mark.parametrize(("text", "words", "lines"), [
-    ("", 0, 0), ("   ", 0, 1), ("سلام\r\nدنیا 🙂\n", 3, 2), ("می‌روم\t123", 2, 1),
-])
-def test_text_stats(text, words, lines):
-    registry = {}
-    plugin = {"id": "text-stats"}
-    body = dict(plugin, operation="count", text=text)
-    plugins.request(registry, "install", plugin)
-    with pytest.raises(ValueError):
-        plugins.request(registry, "run", body)
-    plugins.request(registry, "enable", dict(plugin, grant="text.count", version="1"))
-    assert plugins.request(registry, "run", body) == {
-        "bytes": len(text.encode()), "characters": len(text), "words": words, "lines": lines,
-    }
-    for invalid in [dict(body, text="a" * (plugins.MAX_TEXT + 1)), dict(body, data=""),
-                    dict(body, operation="encode")]:
-        with pytest.raises(ValueError):
-            plugins.request(registry, "run", invalid)
-
-
 def test_disable_all_is_atomic_persistent_and_idempotent(service, monkeypatch):
     request = service.plugin_request
-    request("install", ENCODER)
-    request("enable", ALLOW_ENCODER)
+    request("install-local", manifest(id="local.second"))
+    request("enable", dict(ALLOW_LOCAL, id="local.second"))
     request("install-local", manifest())
     request("enable", ALLOW_LOCAL)
-    request("install", {"id": "text-stats"})
+    request("install-local", manifest(id="local.third"))
     before = request("list", {})
 
     def fail(*args, **kwargs):
@@ -323,73 +293,65 @@ def test_disable_all_is_atomic_persistent_and_idempotent(service, monkeypatch):
     assert json.loads(request("export", LOCAL)["manifest"]) == SPEC
 
 
-def test_explicit_scopes_replace_previous_consent_and_gate_runtime(service, monkeypatch):
+def test_explicit_scopes_gate_runtime(service, monkeypatch):
     request = service.plugin_request
-    request("install", ENCODER)
-    encode = dict(ENCODER, operation="encode", text="سلام")
-    response = request("enable", dict(ALLOW_ENCODER, grant="text.encode"))
-    assert response["plugin"]["grants"] == ["text.encode"]
+    request("install-local", manifest())
+    run = dict(LOCAL, operation="apply", text="سلام")
+    response = request("enable", ALLOW_LOCAL)
+    assert response["plugin"]["grants"] == ["text.apply"]
     response["plugin"]["grants"].append("text.decode")
     service.lock()
     service.unlock_account("باران", PASSWORD)
-    encoded = request("run", encode)["text"]
-    decode = dict(ENCODER, operation="decode", text=encoded)
+    assert request("run", run)["text"] == run["text"]
     with monkeypatch.context() as patch:
         patch.setattr(plugins.runtime, "run", lambda *args: pytest.fail("ungranted operation reached runtime"))
         with pytest.raises(ValueError):
-            request("run", decode)
-    request("enable", dict(ALLOW_ENCODER, grant="text.decode"))
-    assert request("run", decode)["text"] == encode["text"]
+            request("run", dict(run, operation="decode"))
+    assert request("disable", LOCAL)["plugin"]["grants"] == []
+    assert service.data["plugins"][LOCAL["id"]] == {"enabled": False, "manifest": SPEC}
     with pytest.raises(ValueError):
-        request("run", encode)
-    assert request("disable", ENCODER)["plugin"]["grants"] == []
-    assert service.data["plugins"][ENCODER["id"]] == {"enabled": False}
-    with pytest.raises(ValueError):
-        request("run", decode)
+        request("run", run)
 
 
 def test_invalid_consent_never_changes_existing_permissions():
     registry = {}
-    plugins.request(registry, "install", ENCODER)
-    plugins.request(registry, "enable", dict(ALLOW_ENCODER, grant="text.decode"))
-    for grant in ["", "text.encode,", "text.encode,text.encode", "text.apply", "file.inspect",
+    plugins.request(registry, "install-local", manifest())
+    plugins.request(registry, "enable", ALLOW_LOCAL)
+    for grant in ["", "text.apply,", "text.apply,text.apply", "text.encode", "file.inspect",
                   "text.encode,text.count", " text.encode", "TEXT.ENCODE", "a" * 257, ["text.encode"]]:
         with pytest.raises(ValueError):
-            plugins.request(registry, "enable", dict(ALLOW_ENCODER, grant=grant))
-    for body in [ENCODER, dict(ALLOW_ENCODER, version="01"), dict(ALLOW_ENCODER, extra="1")]:
+            plugins.request(registry, "enable", dict(ALLOW_LOCAL, grant=grant))
+    for body in [LOCAL, dict(ALLOW_LOCAL, version="01"), dict(ALLOW_LOCAL, extra="1")]:
         with pytest.raises(ValueError):
             plugins.request(registry, "enable", body)
-    assert registry[ENCODER["id"]]["grants"] == ["text.decode"]
+    assert registry[LOCAL["id"]]["grants"] == ["text.apply"]
 
 
 def test_legacy_and_changed_versions_require_new_consent():
-    pid = ENCODER["id"]
-    legacy = {pid: {"enabled": True}}
-    disabled = {pid: {"enabled": False}}
+    pid = LOCAL["id"]
+    legacy = {pid: {"enabled": True, "manifest": SPEC}}
+    disabled = {pid: {"enabled": False, "manifest": SPEC}}
     assert plugins.validate_registry(legacy) == disabled
-    assert plugins.validate_registry({LOCAL["id"]: {"enabled": True, "manifest": SPEC}}) == {
-        LOCAL["id"]: {"enabled": False, "manifest": SPEC}
-    }
-    active = dict(enabled=True, grant_version=1, grants=["text.encode"])
+    active = dict(enabled=True, grant_version=1, grants=["text.apply"], manifest=SPEC)
     assert plugins.validate_registry({pid: dict(active, grant_version=2)}) == disabled
     for entry in [dict(active, grant_version=True), dict(active, enabled=False),
                   {"enabled": True, "grants": ["text.encode"]}, {"enabled": True, "grant_version": 1},
                   *(dict(active, grants=value) for value in (None, [], [{}], "text.encode", ["text.count"]))]:
         with pytest.raises(ValueError):
-            plugins.validate_registry({pid: entry}, restoring=True)
+            plugins.validate_registry({pid: dict(entry, manifest=SPEC)}, restoring=True)
 
 
 def test_cli_consent_requires_terminal_or_explicit_flag(service, monkeypatch):
-    pid = ENCODER["id"]
-    service.plugin_request("install", ENCODER)
+    pid = LOCAL["id"]
+    service.plugin_request("install-local", manifest())
     stdin = io.StringIO("y\nno\nبله\n")
     monkeypatch.setattr(sys, "stdin", stdin)
     with pytest.raises(ValueError, match="--grant"):
         cli._plugin_consent(service, pid, None)
     monkeypatch.setattr(stdin, "isatty", lambda: True)
-    assert cli._plugin_consent(service, pid, None) == ALLOW_ENCODER
+    assert cli._plugin_consent(service, pid, None) == ALLOW_LOCAL
     with pytest.raises(ValueError):
         cli._plugin_consent(service, pid, None)
-    assert cli._plugin_consent(service, pid, None) == ALLOW_ENCODER
+    assert cli._plugin_consent(service, pid, None) == ALLOW_LOCAL
     with pytest.raises(ValueError):
         cli._plugin_consent(service, pid, None)

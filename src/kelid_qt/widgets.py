@@ -9,6 +9,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
+    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -19,8 +20,19 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from kelid.text_codec import ENCODINGS
+
 from .icons import accent_icon, icon
 from .theme import TOKENS
+
+
+def encoding_picker(tr) -> QComboBox:
+    picker = QComboBox()
+    picker.setProperty("mono", True)
+    picker.setAccessibleName(tr("شیوهٔ نویسه‌گردانی"))
+    for mode, name in zip(ENCODINGS, ("فارسی", "پایهٔ ۵۸ (Base58)", "پایهٔ ۶۴ (Base64)"), strict=True):
+        picker.addItem(tr(name), mode)
+    return picker
 
 
 class LayoutButton(QPushButton):

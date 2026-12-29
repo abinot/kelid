@@ -130,6 +130,10 @@ If PySide6 reports incompatible Qt libraries, recreate `.venv` and make sure the
 
 ## Running the applications
 
+On first launch, choose Persian (default) or English (United States), then start the tour or continue to the app. Help opens locally in either edition. PDF dependencies (`fpdf2` and `uharfbuzz`) install with the application in the virtual environment.
+
+The web UI stores `fa` or `en` in `web-language` in the selected data directory. Your choice survives a change of localhost port. Qt remembers the language and first-run choice separately in its desktop settings.
+
 ### Qt desktop edition
 
 ```bash
@@ -223,6 +227,8 @@ A reminder name is a display label, not proof of real identity.
 5. Only then encrypt a message for that contact.
 
 ## Encrypting messages and files
+
+For a short message choose spaced Persian, Base58 or Base64. Copy both marker lines and the body, or save `.txt`, `.md`, `.html` or `.pdf`. Paste the text or open the document under Decrypt. Use binary `.kelid` for older recipients. Encrypted files of any size remain binary.
 
 - Password mode uses a separate strong password shared between sender and receiver out of band.
 - Recipient mode requires the contact's public key in the address book.

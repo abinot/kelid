@@ -7,16 +7,13 @@ from typing import Any
 
 from kelid import plugin_runtime as runtime
 from kelid.plugin_manifest import MAX_MANIFEST, MAX_STEPS, parse_manifest, unique_fields, validate_manifest
-from kelid.plugin_runtime import BUILTINS, MAX_BINARY, MAX_ENCODED, MAX_TEXT, bounded, operations, require_fields
+from kelid.plugin_runtime import MAX_TEXT, bounded, require_fields
 
 MAX_LOCAL = 32
 MAX_REQUEST = 3 * 1024 * 1024
+LEGACY_BUILTINS = {"persian-encoder", "file-inspector", "text-stats"}
 PERMISSIONS = {
-    "encode": {"id": "text.encode", "label": "کدگذاری متن واردشده"},
-    "decode": {"id": "text.decode", "label": "بازگردانی متن کدگذاری‌شده"},
     "apply": {"id": "text.apply", "label": "اجرای گام‌های نمایش‌داده‌شده روی متن"},
-    "inspect": {"id": "file.inspect", "label": "بررسی اندازه و اثرانگشت فایل انتخابی"},
-    "count": {"id": "text.count", "label": "شمارش نویسه‌ها، واژه‌ها و سطرها و محاسبهٔ حجم متن"},
 }
 
 
@@ -27,22 +24,16 @@ def capabilities() -> dict:
         "steps": {key: label for key, (label, _) in runtime.STEPS.items()},
         "limits": {
             "manifest": MAX_MANIFEST, "steps": MAX_STEPS, "local": MAX_LOCAL,
-            "text": MAX_TEXT, "encoded": MAX_ENCODED, "binary": MAX_BINARY,
+            "text": MAX_TEXT,
         },
     }
 
 
-def _grants(pid: str, values: Any) -> list[str]:
-    """Require a nonempty, duplicate-free subset in a stable order."""
-    allowed = [PERMISSIONS[op]["id"] for op in operations(pid)]
-    if (not isinstance(values, list) or not 1 <= len(values) <= len(allowed)
-            or any(value not in allowed for value in values) or len(set(values)) != len(values)):
+def _grants(values: Any) -> list[str]:
+    allowed = [PERMISSIONS["apply"]["id"]]
+    if values != allowed:
         raise ValueError("مجوزهای انتخاب‌شده برای افزونه معتبر نیستند.")
-    return [scope for scope in allowed if scope in values]
-
-
-def _version(pid: str, entry: dict) -> int:
-    return BUILTINS[pid]["version"] if pid in BUILTINS else entry["manifest"]["version"]
+    return allowed
 
 
 def _disable(entry: dict) -> None:
@@ -53,45 +44,46 @@ def _disable(entry: dict) -> None:
 
 def validate_registry(registry: Any, *, restoring: bool = False) -> dict[str, dict]:
     """Validate persisted entries and detach them before any state change."""
-    if not isinstance(registry, dict) or len(registry.keys() - BUILTINS.keys()) > MAX_LOCAL:
+    if not isinstance(registry, dict):
+        raise ValueError("فهرست افزونه‌ها معتبر نیست.")
+    # Older vaults may still list removed built-in utilities; drop them safely.
+    registry = {pid: entry for pid, entry in registry.items() if pid not in LEGACY_BUILTINS}
+    if len(registry) > MAX_LOCAL:
         raise ValueError("فهرست افزونه‌ها معتبر نیست.")
     result = {}
     for pid, entry in registry.items():
-        builtin = pid in BUILTINS
-        fields = {"enabled"} if builtin else {"enabled", "manifest"}
+        fields = {"enabled", "manifest"}
         if (not isinstance(entry, dict) or type(entry.get("enabled")) is not bool
                 or set(entry) not in (fields, fields | {"grants", "grant_version"})):
             raise ValueError("وضعیت افزونه معتبر نیست.")
         # Older enabled flags are not consent to any specific operation.
         result[pid] = {"enabled": False}
-        if not builtin:
-            manifest = entry["manifest"]
-            validate_manifest(manifest)
-            if manifest["id"] != pid:
-                raise ValueError("شناسهٔ افزونه با تعریف آن سازگار نیست.")
-            result[pid]["manifest"] = {**manifest, "steps": list(manifest["steps"])}
+        manifest = entry["manifest"]
+        validate_manifest(manifest, persisted=True)
+        if manifest["id"] != pid:
+            raise ValueError("شناسهٔ افزونه با تعریف آن سازگار نیست.")
+        result[pid]["manifest"] = {**manifest, "steps": list(manifest["steps"])}
         if "grants" in entry:
             version = entry["grant_version"]
             if not entry["enabled"] or type(version) is not int or version < 1:
                 raise ValueError("وضعیت مجوزهای افزونه معتبر نیست.")
-            grants = _grants(pid, entry["grants"])
-            if not restoring and version == _version(pid, entry):
+            grants = _grants(entry["grants"])
+            if not restoring and version == manifest["version"] and not _retired(entry):
                 result[pid].update(enabled=True, grants=grants, grant_version=version)
     return result
 
 
-def _describe(pid: str, entry: dict | None) -> dict:
-    if pid in BUILTINS:
-        spec = {**BUILTINS[pid], "source": "builtin"}
-    else:
-        if entry is None:
-            raise ValueError("افزونهٔ شخصی نصب نیست.")
-        manifest = entry["manifest"]
-        spec = {**manifest, "steps": list(manifest["steps"]), "source": "local"}
+def _retired(entry: dict) -> bool:
+    # Keep old definitions exportable, but never grant or execute a modified pipeline.
+    return "sha256" in entry["manifest"]["steps"]
+
+
+def _describe(entry: dict) -> dict:
+    manifest = entry["manifest"]
     return {
-        **spec, "id": pid, "operations": operations(pid),
-        "installed": entry is not None, "enabled": bool(entry and entry["enabled"]),
-        "grants": list(entry.get("grants", [])) if entry else [],
+        **manifest, "steps": list(manifest["steps"]), "source": "local", "operations": ["apply"],
+        "installed": True, "enabled": entry["enabled"], "retired": _retired(entry),
+        "grants": list(entry.get("grants", [])),
     }
 
 
@@ -107,10 +99,10 @@ def _local_manifest(registry: dict, action: str, body: dict) -> dict:
             raise ValueError("به‌روزرسانی به نگارش بالاتر یک افزونهٔ نصب‌شده نیاز دارد.")
     elif installed is not None:
         raise ValueError("افزونه قبلاً نصب شده است.")
-    elif len(registry.keys() - BUILTINS.keys()) >= MAX_LOCAL:
+    elif len(registry) >= MAX_LOCAL:
         raise ValueError("ظرفیت افزونه‌های شخصی تکمیل است.")
     registry[pid] = {"enabled": False, "manifest": manifest}
-    return {"plugin": _describe(pid, registry[pid])}
+    return {"plugin": _describe(registry[pid])}
 
 
 def request(registry: dict, action: str, body: dict) -> dict:
@@ -130,7 +122,7 @@ def request(registry: dict, action: str, body: dict) -> dict:
         if body:
             require_fields(body, "query")
         query = bounded(body.get("query", ""), 256).strip().casefold()
-        catalog = [_describe(pid, registry.get(pid)) for pid in sorted(BUILTINS.keys() | registry.keys())]
+        catalog = [_describe(registry[pid]) for pid in sorted(registry)]
         return {"plugins": [p for p in catalog if query in p["id"] or query in p["name"].casefold()]}
     if action in {"preview", "install-local", "update"}:
         return _local_manifest(registry, action, body)
@@ -140,23 +132,18 @@ def request(registry: dict, action: str, body: dict) -> dict:
         require_fields(body, "id", "grant", "version")
     elif action != "run":
         require_fields(body, "id")
-    if action == "install" and pid in BUILTINS:
-        if pid in registry:
-            raise ValueError("افزونه قبلاً نصب شده است.")
-        registry[pid] = {"enabled": False}
-    elif pid not in registry:
+    if pid not in registry:
         raise ValueError("افزونه پیدا نشد یا نصب نیست.")
     elif action == "run":
         entry = registry[pid]
         if not entry["enabled"]:
             raise ValueError("ابتدا افزونه را فعال کنید.")
         operation = body.get("operation")
-        if (operation not in operations(pid) or entry.get("grant_version") != _version(pid, entry)
+        if (operation != "apply" or _retired(entry) or entry.get("grant_version") != entry["manifest"]["version"]
                 or PERMISSIONS[operation]["id"] not in entry.get("grants", [])):
             raise ValueError("مجوز این عملیات به افزونه داده نشده است.")
-        steps = () if pid in BUILTINS else tuple(entry["manifest"]["steps"])
-        return runtime.run(pid, body, steps)
-    elif action == "export" and pid not in BUILTINS:
+        return runtime.run(body, tuple(entry["manifest"]["steps"]))
+    elif action == "export":
         raw = json.dumps(registry[pid]["manifest"], sort_keys=True, ensure_ascii=False, indent=2)
         return {"manifest": raw + "\n"}
     elif action == "remove":
@@ -164,13 +151,15 @@ def request(registry: dict, action: str, body: dict) -> dict:
         return {"removed": pid}
     elif action == "enable":
         entry = registry[pid]
-        version = _version(pid, entry)
+        if _retired(entry):
+            raise ValueError("این افزونه از گام کنارگذاشته‌شده بهره می‌برد. از ابزار اثرانگشت استفاده کنید.")
+        version = entry["manifest"]["version"]
         if body["version"] != str(version):
             raise ValueError("نسخهٔ افزونه تغییر کرده است. دوباره مجوزها را بررسی کنید.")
-        grants = _grants(pid, bounded(body["grant"], 256).split(","))
+        grants = _grants(bounded(body["grant"], 256).split(","))
         entry.update(enabled=True, grants=grants, grant_version=version)
     elif action == "disable":
         _disable(registry[pid])
     else:
         raise ValueError("درخواست افزونه شناخته نشد.")
-    return {"plugin": _describe(pid, registry[pid])}
+    return {"plugin": _describe(registry[pid])}

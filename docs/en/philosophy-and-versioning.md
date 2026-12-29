@@ -47,18 +47,18 @@ Abinot Kelid keeps identity and data exchange on the user's own device. There is
 
 ### Software version
 
-Each interface version follows `MAJOR.MINOR.PATCH`: the localhost web/CLI version lives in `src/kelid/__init__.py` (current `0.5.0`) and the Qt desktop version in `src/kelid_qt/__init__.py` (current `0.6.0`). `pyproject.toml` tracks the Python distribution/latest release version `0.6.0`. `kelid version` reports `0.5.0` and `kelid-qt --version` reports `0.6.0`.
+Each interface version follows `MAJOR.MINOR.PATCH`: the localhost web/CLI version lives in `src/kelid/__init__.py` (current `1.1.0`) and the Qt desktop version in `src/kelid_qt/__init__.py` (current `1.1.0`). `pyproject.toml` tracks the Python distribution/latest release version `1.1.0`. `kelid version` reports `1.1.0` and `kelid-qt --version` reports `1.1.0`.
 
 | Component | When it increases | Example |
 |---|---|---|
-| `MAJOR` | From 1.0 onward: any incompatible public API, format, or behavior change without automatic migration | `1.0.0` → `2.0.0` |
-| `MINOR` | New feature, notable behavior change, or pre-1.0 incompatible change with an explicit migration plan and docs | `0.4.1` → `0.5.0` |
-| `PATCH` | Bug fix, documentation/translation improvement, compatible UI fix | `0.4.0` → `0.4.1` |
+| `MAJOR` | From 1.0 onward: any incompatible public API, format, or behavior change without automatic migration | `1.1.0` → `2.0.0` |
+| `MINOR` | New feature or notable compatible behavior change | `1.0.0` → `1.1.0` |
+| `PATCH` | Bug fix, documentation/translation improvement, compatible UI fix | `1.1.0` → `1.1.1` |
 
 Additional rules:
 
-- During `0.x`, `MINOR` may contain incompatible changes only when explicitly recorded in `CHANGELOG`, accompanied by migration guidance, compatibility or old-format reading tests, and a README warning. Silent undocumented breakage is forbidden.
-- Pre-release labels use `0.5.0-rc.1`, `-beta.1`, or `-alpha.1`. Ordering uses the increasing pre-release number; build metadata is not used for precedence.
+- The `0.x` development period ended with `1.0.0`. From 1.0 onward, `MINOR` and `PATCH` releases must remain backward-compatible; an incompatible public change requires a new `MAJOR` with an explicit migration plan. Historical `0.x` releases may have contained documented `MINOR` migrations.
+- Pre-release labels use `1.1.0-rc.1`, `-beta.1`, or `-alpha.1`. Ordering uses the increasing pre-release number; build metadata is not used for precedence.
 - The application version never replaces format or protocol versions.
 - No long-term support or back-porting commitment exists until the maintainer announces one; backwards-compatible reading of old formats is preferred.
 
@@ -66,9 +66,9 @@ Additional rules:
 
 | Surface | Current version | Change rule |
 |---|---|---|
-| Python package / latest release | `0.6.0` | Table above |
-| Localhost web and CLI | `0.5.0` | Independent web/CLI version |
-| Qt desktop | `0.6.0` | Independent Qt version |
+| Python package / latest release | `1.1.0` | Table above |
+| Localhost web and CLI | `1.1.0` | Independent web/CLI version |
+| Qt desktop | `1.1.0` | Independent Qt version |
 | KLP protocol draft | `1.0 draft` | Until ratified, changes need test vectors and review notes |
 | Inner message/file packet | Reads `v1` and `v2`; writes `v2` for large payloads | New version must keep reading old versions and add compatibility tests |
 | `.kelid` envelope | `v2` (reads `v1` and un-enveloped files) | Header changes need migration plan and tests |
@@ -82,8 +82,8 @@ Additional rules:
 1. Bump the version in one focused change together with `CHANGELOG.md` and `CHANGELOG.fa.md`.
 2. Any data/interface-breaking change needs a rollback path and migration guide before release.
 3. Dependency ranges in `pyproject.toml` stay explicit; Qt remains optional so web/CLI work without it.
-4. Each interface reports its own version: `kelid` reads `kelid.__version__` (localhost web/CLI, currently `0.5.0`) and `kelid-qt` reads `kelid_qt.__version__` (Qt desktop, currently `0.6.0`). Bump both together in one focused change.
-5. After release, the Git tag (for example `v0.5.0` for localhost web and `v0.6.0` for Qt) and published artifact must match that interface's file version; repeated version changes without releases are not allowed.
+4. Each interface reports its own version: `kelid` reads `kelid.__version__` (localhost web/CLI, currently `1.1.0`) and `kelid-qt` reads `kelid_qt.__version__` (Qt desktop, currently `1.1.0`). Bump both together in one focused change; keep them aligned unless the maintainer announces a separate release.
+5. After release, the Git tag (for example `v1.1.0` while both editions are aligned) and published artifact must match that interface's file version; repeated version changes without releases are not allowed.
 
 ## 3. Release process
 
@@ -96,11 +96,11 @@ Before release:
 - [ ] `CHANGELOG.md` / `CHANGELOG.fa.md` record confirmed changes; roadmap items are not marked done prematurely.
 - [ ] No real passwords, private keys, tokens, or account data appear in tests, examples, or reports.
 - [ ] Format/dependency compatibility is reviewed; failures are recorded with versioning/migration notes.
-- [ ] `LICENSE` and legal notices are not changed casually; the existing license discrepancy needs a separate maintainer decision.
+- [ ] Check `GPL-3.0-only` in the distribution and include the license and third-party notices.
 
 ## 4. Qt edition versioning
 
-The Qt desktop edition no longer has a separate branch; it is developed on `main` alongside the web/CLI core. Its version is independent (`src/kelid_qt/__init__.py`, currently `0.6.0`) from the web/CLI core (`0.5.0`). Changes to Qt and web/CLI must:
+The Qt desktop edition no longer has a separate branch; it is developed on `main` alongside the web/CLI core. Its version is tracked separately (`src/kelid_qt/__init__.py`, currently `1.1.0`) and is aligned in this release with the web/CLI core (`1.1.0`). Changes to Qt and web/CLI must:
 
 - use `KelidService` security paths and add no new algorithms;
 - remain compatible with `~/.kelid` data;

@@ -1,6 +1,6 @@
 # Qt Desktop Edition Guide
 
-The Abinot Kelid desktop edition (version `0.6.0`) is a native **PySide6 (Qt 6)** interface that replaces the local `127.0.0.1` web gateway on a personal device. Since version `0.6.0` it is developed on the `main` branch and mirrors the features and visual language of `src/kelid/web`.
+The Abinot Kelid desktop edition (version `1.1.0`) is a native **PySide6 (Qt 6)** interface that replaces the local `127.0.0.1` web gateway on a personal device. Since version `1.1.0` it is developed on the `main` branch and mirrors the features and visual language of `src/kelid/web`.
 
 ## Architecture
 
@@ -25,7 +25,7 @@ User ← MainWindow (Qt/PySide6)
 
 - Colours, spacing, radii, and fonts from `src/kelid/web/style.css` are mirrored in `src/kelid_qt/theme.py` and turned into QSS: background `#08090a`, surfaces `#0f1212`, `#161a1a`, and `#0b0e0e`, ink `#c7cecc` and `#f1f5f3`, accent `#39ff88`, danger `#e35d5d`, warning `#e8b55a`, and info `#66a3ff`.
 - Icons are rendered from the same inline SVG paths as `index.html` via `icons_data.py` and `icons.py`.
-- Interface strings come from the web dictionary in `phrases.py` (832 phrases) and `i18n.py`. The UI defaults to Persian RTL; the language toggle or `--lang en` switches to English LTR. Persian digits and locale-aware number formatting are supported.
+- Interface strings come from the web dictionary in `phrases.py` and `i18n.py`. The UI defaults to Persian RTL; the language toggle or `--lang en` switches to English LTR. Persian digits and locale-aware number formatting are supported.
 - Shell layout: top bar (brand, service status, help, GitHub, language toggle), grouped sidebar (Operations, Identity, Tools), page header with `Ctrl+K` search, account switcher, new account, and lock account.
 - `Ctrl+K` opens the page palette with Persian/English titles and aliases; use `↑`/`↓`/`Enter`/`Esc`.
 
@@ -33,15 +33,17 @@ User ← MainWindow (Qt/PySide6)
 
 | Page | Implemented features |
 |---|---|
+| First run | Bilingual welcome, language choice and seven-step tour; `QSettings` stores language and welcome completion |
 | Welcome and unlock | Local account list with search, three-step account creation with password meter and guidance, restore from backup |
 | Overview | Main operation cards, local keysets with select/edit, quick links to message, files, decrypt, backup, account, and keys |
-| Secure message | Public-key or password mode, recipient selection (contacts/local accounts/self), private and public notes, signing, preview and `.kelid` save, open directly in decrypt |
+| Secure message | Public-key or password mode, recipient selection (contacts/local accounts/self), private and public notes, signing, spaced Persian / Base58 / Base64 copy, binary `.kelid` or `.txt`, `.md`, `.html`, `.pdf` save, open directly in decrypt |
 | File and folder | Drag and drop or pick files/folders, multi-file container, notes, signing, destination folder and name, atomic save, chunked large-file encryption (70 MiB chunks) with measured progress |
 | Decrypt and verify | Inspect, decrypt message/file, signature and registered identity display, private notes, save file or ZIP, restore large-file folders, clear stale results when input changes |
 | Key sets | Create independent keyset, rotate generation while retaining historical generation, edit name/description, export public and private keys with account-password confirmation, import private keys, deprecate/revoke, create/verify/accept key-transition statements |
 | Contacts | Import public keys, store name and description, view fingerprints, select for message, export public key, change contact-key status, delete with confirmation |
 | Groups | Create groups with up to 7 contacts, member count, delete groups |
-| Plugins | List/search/filter, install/enable/disable/remove built-in plugins, per-operation permission selection, run with text or file input, export, import from file with preview, build local plugins in a step editor |
+| Text and hashes | Encode/decode, counts, file inspection and SHA-256 |
+| Plugins | Build and edit steps, preview and import, export, grant/revoke `text.apply`, and run on explicit text input |
 | Backup and transfer | Full encrypted backup with account-password confirmation, restore, rename reminder and description, change password |
 | Report and sessions | Active session and remaining time, end session with confirmation, search the current account's event log, refresh |
 
@@ -59,9 +61,10 @@ Frameless dialogs styled like the web UI: unlock, confirm, create account, resto
 | `src/kelid_qt/widgets.py` | Cards, panels, buttons, labels, scroll area, toasts |
 | `src/kelid_qt/base.py` | Shared page helpers, atomic save, file picker, recipient selector |
 | `src/kelid_qt/dialogs.py` | All modal dialogs and `Ctrl+K` palette |
+| `src/kelid_qt/guide.py` | Welcome and native Markdown help in `QTextBrowser` without a browser engine |
 | `src/kelid_qt/pages_main.py` | Welcome, overview, message, files |
 | `src/kelid_qt/pages_crypto.py` | Decrypt, key sets, contacts, groups |
-| `src/kelid_qt/pages_tools.py` | Plugins, backup, report |
+| `src/kelid_qt/pages_tools.py` | Text and hashes, plugins, backup, report |
 | `tests/test_qt.py` | Headless smoke tests (skipped if PySide6 is unavailable) |
 
 ## Running and testing
@@ -76,7 +79,7 @@ The tests create the window with `offscreen` and cover account creation, visitin
 
 ## Known boundaries
 
-- The Qt edition targets desktop Linux (X11/Wayland), Windows, and macOS; it does not reproduce the web mobile layout. The in-app help action still opens the local HTML help file in the default browser.
+- The Qt edition targets desktop Linux (X11/Wayland), Windows, and macOS; it does not reproduce the web mobile layout.
 - Idle lock is enforced inside the window, not on a local server; closing the window ends the application. Lock explicitly with **Lock account**.
 - Running multiple Qt windows against one data directory is not supported; switch accounts inside one window instead.
 - File pickers use native platform dialogs; headless tests mock them.

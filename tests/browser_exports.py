@@ -18,10 +18,11 @@ def exercise(browser, url, password):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.add_init_script("window.showSaveFilePicker = undefined;")
     page.goto(url)
+    page.click("#first-skip")
     page.locator(".account-choice").filter(has_text="کاج").click()
     page.fill("#unlock-password", password)
     page.click("#unlock-submit")
-    expect(page.locator("#home-name")).to_have_text("کاج")
+    expect(page.locator("#account-switcher option:checked")).to_have_text("کاج")
 
     account = page.locator("#export-account-password")
     file = page.locator("#export-file-password")

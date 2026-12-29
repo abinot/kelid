@@ -32,13 +32,14 @@ def exercise(browser, url, password, server):
           (await navigator.storage.getDirectory()).getFileHandle(suggestedName, {create:true});
     """)
     page.goto(url)
+    page.click("#first-skip")
     if os.environ.get("KELID_STRESS") == "gib":
         print("Browser storage quota", page.evaluate("async () => (await navigator.storage.estimate()).quota"),
               flush=True)
     page.locator(".account-choice").filter(has_text="درخت").click()
     page.fill("#unlock-password", password)
     page.click("#unlock-submit")
-    expect(page.locator("#home-name")).to_have_text("درخت")
+    expect(page.locator("#account-switcher option:checked")).to_have_text("درخت")
     page.click('[data-page="files"]')
     part_size = large_file.PART_PLAINTEXT_SIZE
     full_parts = 15 if os.environ.get("KELID_STRESS") == "gib" else 2

@@ -21,6 +21,8 @@ Use this skill for changes under `src/kelid_qt/`, `tests/test_qt.py`, Qt packagi
 - Reuse service security paths; do not reimplement cryptographic operations in Qt.
 - Shared data directory is `~/.kelid` (or `--data-dir`); keep parity with web/CLI formats.
 - Keep the dark theme tokens, Persian RTL default, English LTR toggle, and existing Persian strings.
+- Use `src/kelid/web/help/` and `en/` for both the tour and native Markdown reader. Test the first run with isolated settings and check sidebar alignment in each direction.
+- Keep Persian as the default short-message encoding in both languages. Reuse the core tools and document exporter, including copy and binary `.kelid` round trips.
 - Preserve atomic writes (`save_bytes_atomic`), idle auto-lock, account isolation, and confirmation dialogs for destructive/sensitive actions.
 - Never log secrets or show fake progress percentages.
 

@@ -1,4 +1,4 @@
-# Plugin Permissions in Abinot Kelid 0.4
+# Plugin permissions in Abinot Kelid
 
 ## Selecting and revoking
 
@@ -9,26 +9,22 @@
 
 | Plugin | Operation | Grant ID | Input/use |
 |---|---|---|---|
-| Persian Base42 encoder | `encode` | `text.encode` | Display text with Persian letters/digits |
-| Persian Base42 encoder | `decode` | `text.decode` | Restore encoded text |
-| File inspector | `inspect` | `file.inspect` | Size and SHA-256 of selected file |
-| Text statistics | `count` | `text.count` | Character/word/line/byte counts |
 | Local plugin | `apply` | `text.apply` | Run displayed steps in order on entered text |
 
-For example, granting only `text.encode` disables decode in the runner and rejects direct `decode` requests. Persian Base42 is not confidentiality.
+Encoding, statistics and file inspection are core tools. They require no plugin grants. Encoding provides no confidentiality.
 
 ## CLI
 
-Each `enable` replaces previous grants; disabling revokes them.
+Installation alone grants nothing. Disabling revokes the grant.
 
 ```sh
-kelid plugin --account Baram install persian-encoder
-kelid plugin --account Baram enable persian-encoder --grant text.encode
-kelid plugin --account Baram enable persian-encoder --grant text.encode,text.decode
-kelid plugin --account Baram disable persian-encoder
+kelid plugin --account Baram install-local examples/persian-cleanup.kelidplugin
+kelid plugin --account Baram enable local.persian-cleanup --grant text.apply
+kelid plugin --account Baram run local.persian-cleanup apply
+kelid plugin --account Baram disable local.persian-cleanup
 ```
 
-Without `--grant`, the CLI displays name/version/all proposed grants and only yes/y/yes approves all; non-interactive input requires explicit `--grant`. Use comma-separated IDs without spaces.
+The CLI prompts for confirmation in a terminal. Non-interactive use requires `--grant text.apply`.
 
 ## Gateway contract
 
@@ -37,7 +33,7 @@ In an open account session, `POST /api/plugins/capabilities` with `{}` returns t
 Example `POST /api/plugins/enable`:
 
 ```json
-{"id":"persian-encoder","grant":"text.encode","version":"1"}
+{"id":"local.persian-cleanup","grant":"text.apply","version":"1"}
 ```
 
 All three values are strings. Empty, duplicate, incompatible, or wrong-version grants are rejected without changing existing grants. Each successful request replaces the whole previous selection. Disable uses `id` only; `disable-all` uses `{}`.
@@ -45,6 +41,7 @@ All three values are strings. Empty, duplicate, incompatible, or wrong-version g
 ## Storage and compatibility
 
 - Grants are stored in that account's vault for the specific plugin ID/version. Locking keeps them; removing, disabling, updating, or restoring a backup clears them. `.kelidplugin` exports only the definition.
+- Old `persian-encoder`, `text-stats`, and `file-inspector` entries are ignored when reading the vault. Use core tools instead of `plugin install`. A stored definition containing `sha256` loses its grants and is marked `retired`. You can export or remove it. Recreate the desired steps without `sha256` and hash separately.
 - Legacy active state without explicit grants is treated as disabled in 0.4; definitions remain. Clients that only send an ID to enable must be updated.
 - Version 0.3 does not understand new active-plugin fields; keep pre-upgrade backups for rollback.
 - The service checks grants before execution. Local plugins are predefined step lists; grants do not allow external code, network access, arbitrary paths, or key access. Any program with an open session and valid gateway token can change grants itself; do not share the session/token with plugins or other apps.

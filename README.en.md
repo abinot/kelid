@@ -15,7 +15,7 @@
 - This project is not a commercial product or hosted service.
 - There is **no central server and no cloud sync**. `kelid serve` opens only a local web gateway on the same device.
 
-> **Status:** The localhost web/CLI edition `0.5.0` and the Qt desktop edition `0.6.0` remain early implementations. They have **not** undergone an independent cryptographic or security audit. Treat them as a work in progress and review the trust boundaries in [`SECURITY.md`](SECURITY.md) before relying on it for high-value data.
+> **Status:** The localhost web/CLI edition `1.1.0` and the Qt desktop edition `1.1.0` remain early implementations. They have **not** undergone an independent cryptographic or security audit. Treat them as a work in progress and review the trust boundaries in [`SECURITY.md`](SECURITY.md) before relying on it for high-value data.
 
 ## Key Exchange Protocol (KLP)
 
@@ -37,15 +37,17 @@ To integrate KLP into a Python application, read the [Python SDK guide](docs/en/
 
 ## Persian interface guide
 
-Open **راهنما** (“Help”) from the top of the application or the mobile menu to learn about creating an account, encrypting data, restoring messages, and making backups. The [help page](src/kelid/web/help/start.html) is part of the local web interface.
+On first launch, choose Persian or English (United States), then start the step-by-step tour or continue to the app. Persian is the default. Open [Help](src/kelid/web/help/en/start.md) again from the top bar. The web and desktop editions share the same local Markdown guides.
 
-On mobile, **خانه** (Home), **پیام** (Message), **فایل** (File), **رمزگشایی** (Decrypt), and **افزونه‌ها** (Plugins) are available from the bottom bar. The interface uses a fixed dark theme in this release; there is no theme toggle and the browser only displays the dark theme. On narrow screens, the sidebar becomes a mobile drawer.
+For a secure message, choose spaced Persian (the default in both languages), Base58, or Base64. After encryption, copy the entire message including both markers or save it as `.txt`, `.md`, `.html`, or `.pdf`. Paste the text or open the document under Decrypt. Choose binary `.kelid` for older recipients. File encryption always produces binary packets, regardless of file size.
+
+On mobile, **خانه** (Home), **پیام** (Message), **پرونده** (File), **رمزگشایی** (Decrypt), and **افزونه‌ها** (Plugins) are available from the bottom bar. The interface uses a fixed dark theme in this release; there is no theme toggle and the browser only displays the dark theme. On narrow screens, the sidebar becomes a mobile drawer.
 
 In **کلید عمومی** (Public key) mode, select at least one recipient from the list. To open the packet with the current account as well, enable the option to add this account. To send to someone else, use **افزودن مخاطب** (Add contact), enter their public key, and verify the fingerprint separately. If you change the message text, recipients, or settings after creating a packet, the previous output is hidden and you must encrypt again.
 
 ## Current state
 
-The localhost web interface and CLI are at version `0.5.0`, and the Qt desktop edition is at version `0.6.0`; both are developed on the `main` branch and are base releases for further development. Each open account in the web interface locks separately after **15 minutes of inactivity**. You can see the remaining time on the **گزارش و نشست‌ها** (Reports and sessions) page. Unsaved text is cleared from the page when the session locks. You can change the timeout for a single run with `kelid serve --idle-minutes 5`; the accepted range is **1–240 minutes**.
+The localhost web interface and CLI are at version `1.1.0`, and the Qt desktop edition is at version `1.1.0`; both are developed on the `main` branch and are base releases for further development. Each open account in the web interface locks separately after **15 minutes of inactivity**. You can see the remaining time on the **گزارش و نشست‌ها** (Reports and sessions) page. Unsaved text is cleared from the page when the session locks. You can change the timeout for a single run with `kelid serve --idle-minutes 5`; the accepted range is **1–240 minutes**.
 
 Changes to accounts, contacts, groups, and keys enter the active session after being saved. If deleting a contact fails to write to disk, a later edit does not record that deletion. If the application reports an unknown save state, reopen the account and verify the recipient's name and key fingerprint before sending a message. See [crash recovery and save-failure boundaries](SECURITY.md#save-error-recovery).
 
@@ -64,7 +66,7 @@ Changes to accounts, contacts, groups, and keys enter the active session after b
 - Encrypted backups and private keyset export protected by a separate password.
 - Key-transition statements with proof of possession of the new key and a signature by the previous key.
 - A searchable per-account event report, lockable sessions, and a measured process-load chart.
-- **Native Qt desktop edition (PySide6, version `0.6.0`)** with the same look and features as the web interface and no local web gateway (optional, on `main`).
+- **Native Qt desktop edition (PySide6, version `1.1.0`)** with the same look and features as the web interface and no local web gateway (optional, on `main`).
 - A local HTTP API and command-line tool.
 
 ### What is not implemented yet
@@ -125,9 +127,9 @@ Options: `--data-dir`, `--idle-minutes` (1–240 minutes, default 15), and `--la
 
 ## Local plugins
 
-In the web interface, open **افزونه‌ها** (Plugins) from the menu after signing in. Click **نصب** (Install) and then **فعال‌سازی** (Enable), and choose only the operations you want to allow. **اجرا** (Run) processes only the input typed into that plugin window. **غیرفعال‌سازی همه** (Disable all) revokes permissions while keeping plugin definitions for the account.
+After signing in, open **Plugins** and create or import a local plugin. Review the steps before granting `text.apply`. **Run** works only on the text you enter in that window. **Disable all** revokes grants while keeping the definitions.
 
-To build a plugin without programming, use **ساخت افزونه** (Create plugin). Choose a name and a short identifier such as `fa-tools`. Reorder steps with the up/down buttons and read the preview. Each edit creates a new version and it does not run until enabled again. To move a definition to another account, use **خروجی** (Export) and **نصب از فایل** (Install from file). Inspect the steps and identifier before installing a definition you received.
+To build a plugin without programming, use **ساخت افزونه** (Create plugin). Choose a name and a short identifier such as `fa-tools`. Reorder steps with the up/down buttons and read the preview. Each edit creates a new version and it does not run until enabled again. To move a definition to another account, use **خروجی** (Export) and **نصب از پرونده** (Install from file). Inspect the steps and identifier before installing a definition you received.
 
 ### Command line
 
@@ -144,7 +146,7 @@ kelid plugin --account Baram export local.persian-cleanup --output share.kelidpl
 
 The sample output is `کی ۱۲۳`. A shared `.kelidplugin` definition file contains the plugin definition in plain text. To remove it from an account, run `kelid plugin --account Baram remove local.persian-cleanup`.
 
-Built-in tools can be installed with `install persian-encoder`, `install file-inspector`, or `install text-stats`, then enabled. Persian Base42 encoding does **not** provide confidentiality on its own. `kelid plugin --account Baram capabilities` returns the allowed operations and limits enforced by the [local API](API.md#local-plugins), and `disable-all` disables all plugins for the account.
+**Upgrading:** Use **Text and hashes** for encoding, statistics and SHA-256. The three built-in plugins and `plugin install` are retired. Local definitions containing `sha256` remain disabled and can be exported or removed. See [migration and permissions](docs/en/plugin-permissions.md) and the [local API](API.md).
 
 ## Usage examples
 
@@ -163,7 +165,7 @@ kelid decrypt-large-file ./encrypted-parts/manifest.kelid --output ./movie-resto
 
 For text files, pass the same `--encoding` option to both commands. The default is UTF-8, and the text bytes, including line endings, are preserved.
 
-`encode-persian` and `decode-persian` produce a reversible Base42 display using Persian letters and digits. This is **not encryption** and increases data size; do not use it for files or encrypted packets.
+`encode-persian` separates symbols with spaces; `decode-persian` accepts both old and new spacing. For other encodings, use `encode-text` and `decode-text` with `--mode base58` or `--mode base64`. Encoding alone is **not encryption**. `text-stats`, `hash-file`, and `inspect-file` are also standalone commands.
 
 `split-file` splits an existing `.kelid` file into parts of at most 70 MiB. The JSON index records the size and SHA-256 of every part and the whole file; `join-file` verifies all of them before writing the output. These parts are intended for transport.
 
@@ -171,9 +173,9 @@ For true encryption of a large file under limited memory, use `encrypt-large-fil
 
 ### Large files in the browser
 
-1. In desktop Chromium, sign in and open **فایل و پوشه** (File and folder). Select a single file without a note, choose the protection method, and click **بخش‌بندی و رمزنگاری یک فایل بزرگ** (Split and encrypt a large file).
+1. In desktop Chromium, sign in and open **پرونده و پوشه** (File and folder). Select a single file without a note, choose the protection method, and click **بخش‌بندی و رمزنگاری یک پروندهٔ بزرگ** (Split and encrypt a large file).
 2. Choose the destination folder. After confirming the read-back, send the whole new subfolder to the recipient.
-3. In **رمزگشایی** (Decrypt), enter the packet password if it has one. Click **باز کردن پوشهٔ فایل بزرگ** (Open large-file folder). Verify the name, size, and, when signed, the fingerprint. Choose a destination outside the parts folder.
+3. In **رمزگشایی** (Decrypt), enter the packet password if it has one. Click **باز کردن پوشهٔ پروندهٔ بزرگ** (Open large-file folder). Verify the name, size, and, when signed, the fingerprint. Choose a destination outside the parts folder.
 4. After the success message, open the file. If the operation stops, start again; an incomplete folder or empty file may remain. In browsers without folder access, use the two commands above.
 
 To run the heavy HTTP test with a 138 MiB + 1 byte random input, run from the project root:
@@ -192,6 +194,7 @@ For encrypting a message on the command line, provide the text on standard input
 
 ```bash
 kelid encrypt-message --password-mode --output message.kelid < message.txt
+kelid encrypt-message --password-mode --encoding base58 --output message.md < message.txt
 kelid encrypt-file document.pdf --password-mode --note-file private-note.txt
 ```
 

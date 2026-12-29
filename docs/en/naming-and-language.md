@@ -50,7 +50,7 @@ faradade = {"گونه": "کلید_همگانی", "نگارش": 2}
 
 ## Package description
 
-`pyproject.toml` description is Persian, while `name`, `scripts`, and import paths stay unchanged until a migration plan exists. Note: the `license` metadata discrepancy (`Apache-2.0` in `pyproject.toml` vs GPLv3 in `LICENSE`/README) awaits a separate maintainer decision.
+The `pyproject.toml` description is Persian. Stable `name`, `scripts`, import paths and the SPDX identifier `GPL-3.0-only` use their published spellings.
 
 ---
 

@@ -16,7 +16,7 @@ _ALLOWED_ACTIONS = {
     "ui.key_advanced_open", "ui.file_destination_select", "ui.contact_open",
     "ui.button_click", "ui.form_change",
 }
-_ALLOWED_SECTIONS = {"home", "message", "files", "decrypt", "keys", "contacts", "groups", "backup", "audit", "plugins"}
+_ALLOWED_SECTIONS = {"home", "message", "files", "decrypt", "keys", "contacts", "groups", "backup", "audit", "plugins", "tools"}
 _ALLOWED_CONTROLS = {
     'account-description',
     'account-description-edit',
@@ -206,6 +206,7 @@ _ALLOWED_API_ACTIONS = {
     "api.plugins.list", "api.plugins.preview", "api.plugins.install", "api.plugins.install-local",
     "api.plugins.update", "api.plugins.enable", "api.plugins.disable", "api.plugins.remove", "api.plugins.run",
     "api.plugins.export", "api.plugins.capabilities", "api.plugins.disable-all",
+    "api.tools.encode", "api.tools.decode", "api.tools.hash", "api.tools.stats", "api.tools.inspect-file", "api.tools.export",
 }
 
 

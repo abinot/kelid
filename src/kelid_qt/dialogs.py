@@ -434,12 +434,12 @@ class RestoreBackupDialog(FramelessDialog):
         self.body.addWidget(label(tr("برای حساب بازیابی‌شده یک نام و گذرواژهٔ تازه انتخاب کنید. حساب‌های فعلی حفظ می‌شوند."), "muted", wrap=True))
         self.file_path = QLineEdit()
         self.file_path.setReadOnly(True)
-        choose = button(tr("انتخاب فایل"), "outline", small=True)
+        choose = button(tr("گزینش پرونده"), "outline", small=True)
         choose.clicked.connect(self._choose)
         file_row = QHBoxLayout()
         file_row.addWidget(self.file_path, 1)
         file_row.addWidget(choose)
-        self.body.addWidget(label(tr("فایل .kelid یا نسخهٔ پشتیبان قدیمی"), "label"))
+        self.body.addWidget(label(tr("پرونده .kelid یا نسخهٔ پشتیبان قدیمی"), "label"))
         self.body.addLayout(file_row)
         self.backup_password = PasswordInput(tr=tr)
         self.body.addLayout(field(tr("گذرواژهٔ پشتیبان"), self.backup_password))
@@ -458,14 +458,14 @@ class RestoreBackupDialog(FramelessDialog):
         self.body.addLayout(action_row(self.cancel_button, self.submit_button))
 
     def _choose(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, self.tr_fn("انتخاب فایل"), "", "Kelid (*.kelid *.kbackup);;All files (*)")
+        path, _ = QFileDialog.getOpenFileName(self, self.tr_fn("گزینش پرونده"), "", "Kelid (*.kelid *.kbackup);;All files (*)")
         if path:
             self.file_path.setText(path)
 
     def _submit(self) -> None:
         self.error.hide()
         if not self.file_path.text():
-            self.error.setText(self.tr_fn("فایل پشتیبان را انتخاب کنید.")); self.error.show(); return
+            self.error.setText(self.tr_fn("پروندهٔ پشتیبان را انتخاب کنید.")); self.error.show(); return
         if not self.backup_password.text():
             self.error.setText(self.tr_fn("گذرواژهٔ پشتیبان را وارد کنید.")); self.error.show(); return
         if not self.new_reminder.text().strip():
@@ -497,8 +497,8 @@ class ExportConfirmDialog(FramelessDialog):
         self.account_password = PasswordInput(tr=tr)
         self.body.addLayout(field(tr("گذرواژهٔ فعلی حساب"), self.account_password))
         self.file_password = PasswordInput(tr("حداقل ۱۲ نویسه"), tr=tr)
-        self.body.addLayout(field(tr("گذرواژهٔ فایل خروجی"), self.file_password))
-        self.body.addWidget(label(tr("برای فایل گذرواژه‌ای جدا انتخاب کنید. هنگام بازیابی به آن نیاز دارید."), "micro", wrap=True))
+        self.body.addLayout(field(tr("گذرواژهٔ پروندهٔ خروجی"), self.file_password))
+        self.body.addWidget(label(tr("برای پرونده گذرواژه‌ای جدا انتخاب کنید. هنگام بازیابی به آن نیاز دارید."), "micro", wrap=True))
         self.error = label("", "error", wrap=True)
         self.error.hide()
         self.body.addWidget(self.error)
@@ -782,32 +782,13 @@ class PluginRunnerDialog(FramelessDialog):
         self.plugin = plugin
         self.capabilities = capabilities
         self.run_callback = run_callback
-        self.last_result: dict[str, Any] | None = None
-        self.description = label(plugin.get("description", ""), "micro", wrap=True)
-        self.body.addWidget(self.description)
-        self.operation = QComboBox()
-        self.operation_labels = {"encode": "کدگذاری", "decode": "بازگردانی", "inspect": "بررسی", "apply": "تبدیل", "count": "شمارش"}
-        permitted = [op for op in plugin.get("operations", []) if self._granted(plugin, op)]
-        for op in permitted:
-            self.operation.addItem(tr(self.operation_labels.get(op, op)), op)
-        self.operation.setVisible(len(permitted) > 1)
-        self.operation.currentIndexChanged.connect(self._update_inputs)
-        self.body.addWidget(self.operation)
-        self.input_label = label("", "label")
-        self.file_path = QLineEdit()
-        self.file_path.setReadOnly(True)
-        self.choose_file = button(tr("انتخاب فایل"), "outline", small=True)
-        self.choose_file.clicked.connect(self._choose_file)
-        self.file_row_widget = QWidget()
-        file_row = QHBoxLayout(self.file_row_widget)
-        file_row.setContentsMargins(0, 0, 0, 0)
-        file_row.addWidget(self.file_path, 1)
-        file_row.addWidget(self.choose_file)
+        self.body.addWidget(label(plugin.get("description", ""), "micro", wrap=True))
+        limit = tr.number(capabilities["limits"]["text"])
+        self.input_label = label(tr("حداکثر {v} بایت", v=limit), "label")
         self.text_input = QPlainTextEdit()
         self.text_input.setFixedHeight(130)
         self.text_input.textChanged.connect(self._clear_result)
         self.body.addWidget(self.input_label)
-        self.body.addWidget(self.file_row_widget)
         self.body.addWidget(self.text_input)
         self.error = label("", "error", wrap=True)
         self.error.hide()
@@ -826,10 +807,7 @@ class PluginRunnerDialog(FramelessDialog):
         result_header.addStretch(1)
         self.copy_result = button(tr("کپی"), "outline", small=True)
         self.copy_result.clicked.connect(self._copy)
-        self.reuse_result = button(tr("آماده‌سازی برای بازگردانی"), "outline", small=True)
-        self.reuse_result.clicked.connect(self._reuse)
         result_header.addWidget(self.copy_result)
-        result_header.addWidget(self.reuse_result)
         result_layout.addLayout(result_header)
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
@@ -839,32 +817,8 @@ class PluginRunnerDialog(FramelessDialog):
         result_layout.addWidget(self.copy_status)
         self.body.addWidget(self.result_box)
         self.result_box.hide()
-        self._update_inputs()
-
-    @staticmethod
-    def _granted(plugin: dict[str, Any], operation: str) -> bool:
-        permission = {"encode": "text.encode", "decode": "text.decode", "apply": "text.apply", "inspect": "file.inspect", "count": "text.count"}.get(operation, operation)
-        return permission in plugin.get("grants", [])
-
-    def _update_inputs(self) -> None:
-        operation = self.operation.currentData() or "apply"
-        inspect = operation == "inspect"
-        limits = self.capabilities.get("limits", {})
-        limit = int(limits.get("binary", 0) if inspect else limits.get("encoded", 0) if operation == "decode" else limits.get("text", 0))
-        noun = self.tr_fn("فایل") if inspect else self.tr_fn("متن")
-        self.input_label.setText(f"{noun} · {self.tr_fn('حداکثر {v} بایت', v=self.tr_fn.number(limit))}")
-        self.file_row_widget.setVisible(inspect)
-        self.text_input.setVisible(not inspect)
-        self._clear_result()
-
-    def _choose_file(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, self.tr_fn("انتخاب فایل"))
-        if path:
-            self.file_path.setText(path)
-            self._clear_result()
 
     def _clear_result(self) -> None:
-        self.last_result = None
         self.result_box.hide()
         self.output.clear()
         self.copy_status.clear()
@@ -872,57 +826,22 @@ class PluginRunnerDialog(FramelessDialog):
 
     def _run(self) -> None:
         self.error.hide()
-        operation = self.operation.currentData() or "apply"
-        body: dict[str, Any] = {"id": self.plugin["id"], "operation": operation}
-        limits = self.capabilities.get("limits", {})
+        body = {"id": self.plugin["id"], "operation": "apply", "text": self.text_input.toPlainText()}
         try:
-            if operation == "inspect":
-                if not self.file_path.text():
-                    raise ValueError(self.tr_fn("یک فایل انتخاب کنید."))
-                raw = Path(self.file_path.text()).read_bytes()
-                if len(raw) > int(limits.get("binary", 0)):
-                    raise ValueError(self.tr_fn("حجم فایل از سقف افزونه بیشتر است."))
-                import base64
-                body["data"] = base64.b64encode(raw).decode("ascii")
-            else:
-                body["text"] = self.text_input.toPlainText()
-                limit_key = "encoded" if operation == "decode" else "text"
-                if len(body["text"].encode("utf-8")) > int(limits.get(limit_key, 0)):
-                    raise ValueError(self.tr_fn("متن از سقف این عملیات بلندتر است."))
+            if len(body["text"].encode("utf-8")) > self.capabilities["limits"]["text"]:
+                raise ValueError(self.tr_fn("متن از سقف این عملیات بلندتر است."))
             result = self.run_callback("run", body)
         except Exception as exc:
             self.error.setText(self.tr_fn(str(exc)))
             self.error.show()
             return
-        self.last_result = result
-        self.output.setPlainText(self._format_result(result))
-        self.reuse_result.setVisible(
-            self.plugin.get("id") == "persian-encoder" and len([op for op in self.plugin.get("operations", []) if self._granted(self.plugin, op)]) == 2
-        )
-        self.reuse_result.setText(self.tr_fn("آماده‌سازی برای بازگردانی") if operation == "encode" else self.tr_fn("آماده‌سازی برای کدگذاری"))
+        self.output.setPlainText(result["text"])
         self.result_box.show()
-
-    def _format_result(self, result: dict[str, Any]) -> str:
-        if "text" in result:
-            return str(result["text"])
-        if "sha256" in result:
-            return f"{self.tr_fn.number(result.get('size', 0))} {self.tr_fn('بایت')}\n{result['sha256']}"
-        units = {"characters": "نویسه", "words": "واژه", "lines": "سطر", "bytes": "بایت"}
-        return "\n".join(f"{self.tr_fn.number(result.get(field, 0))} {self.tr_fn(caption)}" for field, caption in units.items())
 
     def _copy(self) -> None:
         from PySide6.QtWidgets import QApplication
         QApplication.clipboard().setText(self.output.toPlainText())
         self.copy_status.setText(self.tr_fn("نتیجه کپی شد."))
-
-    def _reuse(self) -> None:
-        if not self.output.toPlainText():
-            return
-        self.text_input.setPlainText(self.output.toPlainText())
-        index = self.operation.findData("decode" if self.operation.currentData() == "encode" else "encode")
-        if index >= 0:
-            self.operation.setCurrentIndex(index)
-        self.result_box.hide()
 
 
 class CommandPaletteDialog(FramelessDialog):
@@ -944,7 +863,7 @@ class CommandPaletteDialog(FramelessDialog):
         header.addWidget(close)
         self.body.addLayout(header)
         self.search = QLineEdit()
-        self.search.setPlaceholderText(tr("مثلاً: فایل، پیام یا پشتیبان"))
+        self.search.setPlaceholderText(tr("مثلاً: پرونده، پیام یا پشتیبان"))
         self.search.textChanged.connect(self._render)
         self.search.returnPressed.connect(self._activate_current)
         self.body.addWidget(label(tr("نام بخش یا کار را بنویس"), "label"))

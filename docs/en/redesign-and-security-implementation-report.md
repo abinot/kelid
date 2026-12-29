@@ -59,7 +59,7 @@ This package extends the base client while preserving prior data compatibility; 
 ## Compatibility and security
 
 - Algorithms, key wrapping, password derivation, and inner packet format semantics are unchanged; the envelope wraps current payloads, and old files remain readable.
-- Package/API/crypto identifiers remain compatible; the `pyproject.toml` license field discrepancy remains unresolved.
+- Package/API/crypto identifiers remain compatible. The package license field has since been aligned with `LICENSE` (`GPL-3.0-only`).
 - These changes do not replace independent review, penetration testing, or cross-version evaluation.
 
 ## Verification

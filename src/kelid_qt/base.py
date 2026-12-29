@@ -91,9 +91,9 @@ OPERATION_LABELS = {
     "api.contacts.import": "افزودن مخاطب", "api.contacts.delete": "برداشتن مخاطب",
     "api.groups.create": "ساخت گروه", "api.groups.delete": "برداشتن گروه",
     "api.encrypt.message": "رمزنگاری پیام", "api.encrypt.files": "رمزنگاری پرونده",
-    "api.large.start": "آغاز انتقال فایل بزرگ", "api.large.manifest": "بررسی فهرست فایل بزرگ",
-    "api.large.part": "پردازش بخش فایل بزرگ", "api.large.finish": "پایان پردازش فایل بزرگ",
-    "api.large.cancel": "لغو انتقال فایل بزرگ",
+    "api.large.start": "آغاز انتقال پروندهٔ بزرگ", "api.large.manifest": "بررسی فهرست پروندهٔ بزرگ",
+    "api.large.part": "پردازش بخش پروندهٔ بزرگ", "api.large.finish": "پایان پردازش پروندهٔ بزرگ",
+    "api.large.cancel": "لغو انتقال پروندهٔ بزرگ",
     "api.decrypt": "گشودن رمز و وارسی امضا", "api.inspect": "بررسی بسته",
     "api.backup.export": "ساخت پشتیبان", "api.backup.import": "بازیابی پشتیبان",
     "api.password.change": "تغییر گذرواژه",
@@ -103,6 +103,9 @@ OPERATION_LABELS = {
     "api.plugins.disable-all": "غیرفعال‌سازی همهٔ افزونه‌ها", "api.plugins.update": "به‌روزرسانی افزونه",
     "api.plugins.preview": "پیش‌نمایش افزونه", "api.plugins.run": "اجرای افزونه",
     "api.plugins.remove": "حذف افزونه", "api.plugins.export": "خروجی افزونه",
+    "api.tools.encode": "نویسه‌گردانی", "api.tools.decode": "بازگردانی نوشته",
+    "api.tools.stats": "شمارش نوشته", "api.tools.hash": "اثرانگشت (SHA-256)",
+    "api.tools.inspect-file": "وارسی پرونده", "api.tools.export": "نگهداری پیام با پسوند دلخواه",
 }
 
 
@@ -145,7 +148,7 @@ def info_row(name: str, value: str, *, mono: bool = False, selectable: bool = Fa
 
 def file_picker_row(
     *,
-    caption: str = "انتخاب فایل",
+    caption: str = "گزینش پرونده",
     filters: str = "All files (*)",
     directory: bool = False,
     on_selected: Callable[[Path | None], None] | None = None,
@@ -158,10 +161,10 @@ def file_picker_row(
     layout.setSpacing(8)
     path_edit = QLineEdit()
     path_edit.setReadOnly(True)
-    path_edit.setPlaceholderText(tr("فایلی انتخاب نشده است") if tr else "No file selected")
+    path_edit.setPlaceholderText(tr("پرونده‌ای برگزیده نشده است") if tr else "No file selected")
     path_edit.setProperty("mono", True)
     path_edit.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-    choose = button(tr("انتخاب فایل") if tr else "Choose file", "outline", small=True)
+    choose = button(tr("گزینش پرونده") if tr else "Choose file", "outline", small=True)
     clear = button(tr("حذف انتخاب") if tr else "Clear", "quiet", small=True)
     layout.addWidget(choose)
     layout.addWidget(path_edit, 1)

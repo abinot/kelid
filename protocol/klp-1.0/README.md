@@ -63,6 +63,8 @@ Names are unique, at most 4096 bytes, and written with `/` separators. Do not wr
 
 **Inline message display** — The inner body from the first byte of `KELIDC01` through the end of the signature is converted to Base64. Write at most 72 characters per line with LF. The first line is `-----BEGIN KELID MESSAGE-----` and the last line is `-----END KELID MESSAGE-----`. The reference output has no LF after the last line. The reader removes spaces from the body. The outer file wrapper does not go inside this text.
 
+The `signed.asc` vector and SDK `to_armor` retain this representation. The app also reads it. For new messages the app surrounds the same inner packet with Persian markers and uses spaced Persian symbols by default, or Base58 or Base64. Send a binary `.kelid` to older app versions.
+
 ## KLP-004 · Binary framing
 
 ### Outer file wrapper
@@ -218,6 +220,8 @@ A `.kelidplugin` file is a plaintext UTF-8 JSON definition of up to 8192 bytes. 
 | `steps` | 1 to 8 steps in array order |
 
 The steps in this version are `trim`, `newlines`, `persian-digits`, `persian-letters`, and `sha256`. This definition contains no executable code and grants no key-operation authority. Plugins are not required to read messages. Installation or restore does not grant automatic activation. Software-store and package-signing policy are outside this document.
+
+The current app accepts `sha256` only when reading previously stored definitions. They remain disabled and can be exported or removed. Use the built-in hash tool for new work.
 
 ## KLP-010 · Optional Persian Base42 display
 

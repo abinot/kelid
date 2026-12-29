@@ -1,5 +1,6 @@
 import { idleGuard, tabSessions } from './sessions.js';
 import { createPluginPanel } from './plugins.js';
+import { installGuide } from './guide.js';
 import { installLargeTransfers } from './large.js';
 import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
 
@@ -157,13 +158,13 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       if (lower.includes('پیام') || lower.includes('خالی')) return showFieldError('message-text', text);
     } else if (page === 'page-files') {
       if (passwordError && has('file-password')) return showFieldError(lower.includes('یکسان') ? 'file-password-confirm' : 'file-password', text);
-      if (lower.includes('نام') || lower.includes('پرونده')) return showFieldError(has('file-output-name') ? 'file-output-name' : 'file-input', text);
+      if (lower.includes('نام') || lower.includes('فایل') || lower.includes('پرونده')) return showFieldError(has('file-output-name') ? 'file-output-name' : 'file-input', text);
     } else if (page === 'page-decrypt') {
       if (passwordError) return showFieldError('decrypt-password', text);
-      if (lower.includes('فایل') || lower.includes('بسته') || lower.includes('متن')) return showFieldError(selectedContainer ? 'decrypt-file' : 'decrypt-text', text);
+      if (lower.includes('فایل') || lower.includes('پرونده') || lower.includes('بسته') || lower.includes('متن') || lower.includes('نوشته')) return showFieldError(selectedContainer ? 'decrypt-file' : 'decrypt-text', text);
     } else if (page === 'page-contacts') {
       if (lower.includes('نام') || lower.includes('یادآور')) return showFieldError('contact-reminder', text);
-      if (lower.includes('کلید') || lower.includes('فایل')) return showFieldError('contact-key-file', text);
+      if (lower.includes('کلید') || lower.includes('فایل') || lower.includes('پرونده')) return showFieldError('contact-key-file', text);
     } else if (page === 'page-groups') {
       if (lower.includes('نام') || lower.includes('گروه')) return showFieldError('group-name', text);
     } else if (page === 'page-keys') {
@@ -218,7 +219,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error('خواندن فایل شکست خورد.'));
+      reader.onerror = () => reject(new Error('خواندن پرونده شکست خورد.'));
       reader.onload = () => {
         const bytes = new Uint8Array(reader.result);
         let binary = '';
@@ -463,7 +464,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     if (!unlocked || $('page-home').classList.contains('active')) $('page-title').textContent = 'نمای کلی';
     const returning = Boolean(state.accounts?.length);
     $('entry-title').textContent = returning ? 'ورود به کلید' : 'به کلید خوش آمدید';
-    $('entry-hint').textContent = returning ? 'برای ورود، حساب خود را انتخاب کنید.' : 'پیام‌ها و فایل‌ها را روی همین دستگاه رمزنگاری کنید.';
+    $('entry-hint').textContent = returning ? 'برای ورود، حساب خود را انتخاب کنید.' : 'پیام‌ها و پرونده‌ها را روی همین دستگاه رمزنگاری کنید.';
     document.querySelector('.local-status').title = `کلید ${state.version} · ${location.host}`;
     $('start-create').classList.toggle('button-primary', !returning);
     $('start-create').classList.toggle('button-outline', returning);
@@ -485,8 +486,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     if (returning) {
       for (const account of state.accounts) {
         const button = element('button', 'account-choice');
-        const name = element('b', '', account.reminder);
-        name.dir = 'auto';
+        const name = userText('b', account.reminder);
         const isOpen = sessions.some(item => item.account_uuid === account.uuid);
         const label = element('small', '', isOpen ? 'ادامهٔ نشست ←' : 'ورود ←');
         const avatar = element('span', 'account-initial', Array.from(account.reminder)[0]);
@@ -601,6 +601,14 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     return el;
   }
 
+  // Names and notes can be identical to UI labels. Keep them verbatim in either language.
+  function userText(tag, text, className = '') {
+    const node = element(tag, className, text);
+    node.dataset.i18nSkip = '';
+    node.dir = 'auto';
+    return node;
+  }
+
   function keyStatusLabel(value) {
     return ({active:'فعال', new:'تازه', historical:'قدیمی', deprecated:'منسوخ', revoked:'باطل‌شده'})[value] || 'وضعیت ناشناخته';
   }
@@ -623,9 +631,9 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       'api.contacts.import':'افزودن مخاطب', 'api.contacts.delete':'برداشتن مخاطب',
       'api.groups.create':'ساخت گروه', 'api.groups.delete':'برداشتن گروه',
       'api.encrypt.message':'رمزنگاری پیام', 'api.encrypt.files':'رمزنگاری پرونده',
-      'api.large.start':'آغاز انتقال فایل بزرگ', 'api.large.manifest':'بررسی فهرست فایل بزرگ',
-      'api.large.part':'پردازش بخش فایل بزرگ', 'api.large.finish':'پایان پردازش فایل بزرگ',
-      'api.large.cancel':'لغو انتقال فایل بزرگ',
+      'api.large.start':'آغاز انتقال پروندهٔ بزرگ', 'api.large.manifest':'بررسی فهرست پروندهٔ بزرگ',
+      'api.large.part':'پردازش بخش پروندهٔ بزرگ', 'api.large.finish':'پایان پردازش پروندهٔ بزرگ',
+      'api.large.cancel':'لغو انتقال پروندهٔ بزرگ',
       'api.decrypt':'گشودن رمز و وارسی امضا', 'api.inspect':'بررسی بسته',
       'api.backup.export':'ساخت پشتیبان', 'api.backup.import':'بازیابی پشتیبان',
       'api.password.change':'تغییر گذرواژه',
@@ -635,6 +643,9 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       'api.plugins.disable-all':'غیرفعال‌سازی همهٔ افزونه‌ها', 'api.plugins.update':'به‌روزرسانی افزونه',
       'api.plugins.preview':'پیش‌نمایش افزونه', 'api.plugins.run':'اجرای افزونه',
       'api.plugins.remove':'حذف افزونه', 'api.plugins.export':'خروجی افزونه',
+      'api.tools.encode':'نویسه‌گردانی', 'api.tools.decode':'بازگردانی نوشته',
+      'api.tools.stats':'شمارش نوشته', 'api.tools.hash':'اثرانگشت (SHA-256)',
+      'api.tools.inspect-file':'وارسی پرونده', 'api.tools.export':'نگهداری پیام با پسوند دلخواه',
     };
     return labels[value] || 'کنش فنی';
   }
@@ -650,7 +661,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     for (const key of state.keysets) {
       const row = element('div', `key-row ${key.selected ? 'selected' : ''}`);
       const main = element('div', 'key-main');
-      main.append(element('b', '', key.reminder));
+      main.append(userText('b', key.reminder));
       main.append(element('small', '', key.fingerprint));
       const created = key.created_at ? new Date(key.created_at).toLocaleString(numLocale()) : '—';
       const used = key.last_used ? new Date(key.last_used).toLocaleString(numLocale()) : '—';
@@ -701,20 +712,20 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
 
       const homeRow = element('div', `key-row ${key.selected ? 'selected' : ''}`);
       const homeMain = element('div', 'key-main');
-      homeMain.append(element('b', '', key.reminder));
+      homeMain.append(userText('b', key.reminder));
       homeMain.append(element('small', '', `RSA-3072 · Ed25519 · نسل ${faNumber(key.generation)} · ${keyStatusLabel(key.status)}`));
       homeRow.appendChild(homeMain);
       home.appendChild(homeRow);
 
-      const option = element('option', '', key.reminder);
+      const option = userText('option', key.reminder);
       option.value = key.uuid;
       $('share-keyset-select').appendChild(option);
-      const oldOption = element('option', '', key.reminder); oldOption.value = key.uuid;
-      const newOption = element('option', '', key.reminder); newOption.value = key.uuid;
+      const oldOption = userText('option', key.reminder); oldOption.value = key.uuid;
+      const newOption = userText('option', key.reminder); newOption.value = key.uuid;
       if (key.status === 'historical') $('transition-old').appendChild(oldOption);
       if (key.status === 'active') $('transition-new').appendChild(newOption);
       if (key.status === 'active') {
-        const rotateOption = element('option', '', key.reminder); rotateOption.value = key.uuid;
+        const rotateOption = userText('option', key.reminder); rotateOption.value = key.uuid;
         $('rotate-old-select').appendChild(rotateOption);
       }
     }
@@ -733,12 +744,12 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     const list = $('contact-list'); list.replaceChildren();
     const self = element('div', 'contact-row local-self');
     self.append(element('div', 'key-main'));
-    self.firstChild.append(element('b', '', state.active_account_reminder || 'حساب فعال'), element('small', 'tag tag-green', 'خودم'));
+    self.firstChild.append(state.active_account_reminder ? userText('b', state.active_account_reminder) : element('b', '', 'حساب فعال'), element('small', 'tag tag-green', 'خودم'));
     list.append(self);
     for (const account of (state.local_accounts || [])) {
       const row = element('div', 'contact-row local-account');
       const main = element('div', 'key-main');
-      main.append(element('b', '', account.reminder));
+      main.append(userText('b', account.reminder));
       main.append(element('small', 'tag', 'حساب هم‌دستگاه'));
       if (account.fingerprint) main.append(element('small', 'fingerprint', account.fingerprint));
       const pick = element('button', 'button button-outline button-small', 'گزینش برای پیام');
@@ -748,7 +759,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     for (const contact of state.contacts) {
       const row = element('div', 'contact-row');
       const main = element('div', 'key-main');
-      main.append(element('b', '', contact.reminder));
+      main.append(userText('b', contact.reminder));
       main.append(element('small', 'fingerprint', contact.fingerprint));
       main.append(element('small', 'muted', `وضعیت کلید کنونی: ${keyStatusLabel(contact.status || 'active')}`));
       const versions = contact.key_versions?.length ? contact.key_versions : [{fingerprint:contact.fingerprint, status:contact.status || 'active', generation:contact.generation || 1}];
@@ -776,7 +787,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
         }
         main.append(line);
       }
-      if (contact.description) main.append(element('small', '', contact.description));
+      if (contact.description) main.append(userText('small', contact.description));
       const del = element('button', 'button button-quiet button-small', 'حذف مخاطب');
       del.addEventListener('click', async () => {
         if (!await askConfirm('حذف مخاطب', `کلید عمومی ${contact.reminder} از این خزانه برداشته شود؟ این کار فقط با تأیید دستی انجام می‌شود.`)) return;
@@ -791,7 +802,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     for (const group of state.groups) {
       const row = element('div', 'contact-row');
       const main = element('div', 'key-main');
-      main.append(element('b', '', group.name));
+      main.append(userText('b', group.name));
       main.append(element('small', '', `${faNumber(group.members)} عضو · اطلاعات گروه فقط در خزانهٔ همین دستگاه نگهداری می‌شود.`));
       const del = element('button', 'button button-quiet button-small', 'حذف');
       del.addEventListener('click', async () => {
@@ -844,19 +855,21 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
         const label = element('label', 'select-row');
         const input = document.createElement('input'); input.type = 'checkbox'; input.value = account.uuid;
         input.disabled = (account.key_status || 'active') !== 'active';
-        label.append(input, element('span', '', account.reminder), element('small', '', 'حساب هم‌دستگاه')); container.append(label);
+        label.append(input, userText('span', account.reminder), element('small', '', 'حساب هم‌دستگاه')); container.append(label);
       }
       for (const contact of state.contacts) {
         const label = element('label', 'select-row');
         const input = document.createElement('input'); input.type = 'checkbox'; input.value = contact.uuid;
         const unavailable = (contact.status || 'active') !== 'active'; input.disabled = unavailable;
         const detail = unavailable ? `کلید ${keyStatusLabel(contact.status)}` : contact.fingerprint.slice(0, 19) + '…';
-        label.append(input, element('span', '', contact.reminder), element('small', '', detail)); container.append(label);
+        label.append(input, userText('span', contact.reminder), element('small', '', detail)); container.append(label);
       }
       for (const group of state.groups) {
         const label = element('label', 'select-row');
         const input = document.createElement('input'); input.type = 'checkbox'; input.value = group.uuid; input.dataset.group = '1';
-        label.append(input, element('span', '', `گروه: ${group.name}`), element('small', '', `${faNumber(group.members)} عضو`)); container.append(label);
+        const groupLabel = element('span', '', 'گروه: ');
+        groupLabel.append(userText('bdi', group.name));
+        label.append(input, groupLabel, element('small', '', `${faNumber(group.members)} عضو`)); container.append(label);
       }
       for (const box of container.querySelectorAll('input')) {
         if (!box.disabled && previous.delete(box.value)) box.checked = true;
@@ -913,6 +926,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     if (prefix === 'message') {
       lastMessageArmor = ''; lastMessageBytes = ''; lastMessageMode = null;
       $('message-output-text').value = '';
+      $('message-save-status').textContent = '';
     } else {
       lastFileContainer = null;
     }
@@ -927,7 +941,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     for (const contact of state.contacts) {
       const label = element('label', 'select-row');
       const input = document.createElement('input'); input.type = 'checkbox'; input.value = contact.uuid;
-      label.append(input, element('span', '', contact.reminder)); container.append(label);
+      label.append(input, userText('span', contact.reminder)); container.append(label);
     }
   }
 
@@ -936,7 +950,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     $('toast-region').replaceChildren();
     document.querySelectorAll('.page-section').forEach(section => section.classList.toggle('active', section.id === `page-${name}`));
     document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.page === name));
-    const titles = {home:'نمای کلی',message:'پیام امن',files:'فایل و پوشه',decrypt:'رمزگشایی و بررسی',keys:'دسته‌کلیدها',contacts:'مخاطبان',groups:'گروه‌ها',backup:'پشتیبان‌گیری و انتقال',plugins:'افزونه‌ها',audit:'گزارش و نشست‌ها'};
+    const titles = {home:'نمای کلی',message:'پیام امن',files:'پرونده و پوشه',decrypt:'رمزگشایی و بررسی',keys:'دسته‌کلیدها',contacts:'مخاطبان',groups:'گروه‌ها',backup:'پشتیبان‌گیری و انتقال',tools:'نوشته و اثرانگشت',plugins:'افزونه‌ها',audit:'گزارش و نشست‌ها'};
     $('page-title').textContent = L(titles[name] || 'کلید');
     if (!operationStarted) $('operation-monitor').classList.add('hidden');
     const mobileMenuOpen = $('menu-toggle').getAttribute('aria-expanded') === 'true';
@@ -961,10 +975,11 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     let opener = null;
     const pages = [
       ['home','i-home','نمای کلی','خانه dashboard'],['message','i-message','ساخت پیام امن','متن رمزنگاری message encrypt'],
-      ['files','i-files','رمزنگاری فایل و پوشه','پرونده پیوست file folder'],['decrypt','i-decrypt','بازکردن بسته','رمزگشایی بررسی امضا decrypt open'],
+      ['files','i-files','رمزنگاری پرونده و پوشه','پرونده پیوست file folder'],['decrypt','i-decrypt','بازکردن بسته','رمزگشایی بررسی امضا decrypt open'],
       ['keys','i-keys','دسته‌کلیدها','هویت کلید key identity'],['contacts','i-contacts','مخاطبان','گیرنده contacts'],
       ['groups','i-groups','گروه‌ها','گیرندگان groups'],['backup','i-backup','پشتیبان‌گیری و انتقال','بازیابی backup restore'],
-      ['plugins','i-plugins','افزونه‌ها','ابزار کدگذاری plugin افزونه'],['audit','i-audit','گزارش و نشست‌ها','رویداد activity sessions log'],
+      ['tools','i-inspect','نوشته و اثرانگشت','ابزار کدگذاری نویسه‌گردانی شمارش هش hash sha256 tools base58 base64'],
+      ['plugins','i-plugins','افزونه‌ها','plugin افزونه'],['audit','i-audit','گزارش و نشست‌ها','رویداد activity sessions log'],
     ];
 
     function render() {
@@ -1014,7 +1029,9 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     if (!sessions.length) { root.append(element('div', 'empty-state', 'نشست بازی وجود ندارد.')); return; }
     for (const item of sessions) {
       const row = element('div', 'contact-row');
-      const info = element('div', 'key-main'); info.append(element('b', '', item.account || 'حساب بدون نام')); info.append(element('small', 'muted', item.session_id === sessionId ? 'نشست فعلی' : 'نشست باز'));
+      const info = element('div', 'key-main');
+      info.append(item.account ? userText('b', item.account) : element('b', '', 'حساب بدون نام'));
+      info.append(element('small', 'muted', item.session_id === sessionId ? 'نشست فعلی' : 'نشست باز'));
       const button = element('button', 'button button-quiet button-small', 'خاتمهٔ نشست');
       button.addEventListener('click', async () => { if (!await askConfirm('خاتمهٔ نشست', `نشست حساب «${item.account}» قفل شود؟`)) return; await api('/api/sessions/lock', {session_id:item.session_id}); await loadSessions(); renderSessions(); await refreshState(); toast('نشست انتخاب‌شده قفل شد.'); });
       row.append(info, button); root.append(row);
@@ -1101,12 +1118,12 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       return new Uint8Array(await selectedContainer.arrayBuffer());
     }
     const text = $('decrypt-text').value.trim();
-    if (!text) throw new Error('فایل یا متن رمزنگاری‌شده را انتخاب کنید.');
+    if (!text) throw new Error('پرونده یا نوشتهٔ رمزشده را انتخاب کنید.');
     if (text.startsWith('-----') || text.endsWith('-----')) return text;
     const body = text.replace(/\s/g, '');
     let binary;
     try { binary = atob(body); }
-    catch { throw new Error('متن پیام رمزنگاری‌شده معتبر نیست. پیام کامل را دوباره بچسبانید.'); }
+    catch { throw new Error('نوشتهٔ رمزشده معتبر نیست. پیام کامل را دوباره بچسبانید.'); }
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return bytes;
@@ -1134,7 +1151,9 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       box.append(row);
     }
     if (result.public_note) {
-      const note = element('div', 'public-note-output', `یادداشت عمومی: ${result.public_note}`); box.append(note);
+      const note = element('div', 'public-note-output', 'یادداشت همگانی: ');
+      note.append(userText('bdi', result.public_note));
+      box.append(note);
     }
   }
 
@@ -1148,25 +1167,25 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     box.classList.toggle('hidden', !fileEntries.length);
     $('clear-files').classList.toggle('hidden', !fileEntries.length);
     $('file-selection-status').textContent = fileEntries.length ?
-      faNumber(fileEntries.length) + ' فایل · ' + faNumber(fileEntries.reduce((sum, file) => sum + file.size, 0) / 1048576, 2) + ' مِبی‌بایت' : 'هنوز فایلی انتخاب نشده است.';
+      faNumber(fileEntries.length) + ' پرونده · ' + faNumber(fileEntries.reduce((sum, file) => sum + file.size, 0) / 1048576, 2) + ' مِبی‌بایت' : 'هنوز پرونده‌ای برگزیده نشده است.';
     for (const [index, file] of fileEntries.slice(0, 60).entries()) {
       const row = element('div', 'file-line');
       const path = file.webkitRelativePath || file.name;
       const name = element('span', 'file-name');
       name.append(element('bdi', '', path));
-      if (index === 0) name.append(' ', element('span','tag tag-green','فایل اصلی'));
+      if (index === 0) name.append(' ', element('span','tag tag-green','پروندهٔ اصلی'));
       row.append(name, element('span', '', `${faNumber((file.size / 1024), 1)} کیبی‌بایت`));
       box.append(row);
     }
-    if (fileEntries.length > 60) box.append(element('small', '', `و ${faNumber(fileEntries.length - 60)} فایل دیگر…`));
+    if (fileEntries.length > 60) box.append(element('small', '', `و ${faNumber(fileEntries.length - 60)} پرونده دیگر…`));
   }
 
   function errorText(error) {
     if (error?.name === 'AbortError') return 'عملیات لغو شد.';
     if (error?.name === 'NotAllowedError') return 'اجازهٔ دسترسی داده نشد. مجوز مرورگر را بررسی کنید.';
-    if (error?.name === 'NotFoundError') return 'فایل یا پوشه پیدا نشد. دوباره انتخاب کنید.';
+    if (error?.name === 'NotFoundError') return 'پرونده یا پوشه پیدا نشد. دوباره انتخاب کنید.';
     if (error?.name === 'QuotaExceededError') return 'فضای ذخیره‌سازی کافی نیست. فضای خالی دستگاه را بررسی کنید.';
-    if (error?.name === 'NotReadableError') return 'خواندن فایل ممکن نیست. دوباره آن را انتخاب کنید.';
+    if (error?.name === 'NotReadableError') return 'خواندن پرونده ممکن نیست. دوباره آن را انتخاب کنید.';
     if (error?.message && /\p{Script=Arabic}/u.test(error.message)) return error.message;
     return 'عملیات انجام نشد. ورودی‌ها را بررسی کنید و دوباره تلاش کنید.';
   }
@@ -1181,21 +1200,20 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     const singleFiles = document.querySelectorAll('input[type=file]:not([multiple]):not([hidden])');
     for (const input of singleFiles) {
       const row = element('div', 'file-picker');
-      const picker = element('span', 'file-picker-action', 'انتخاب فایل');
-      const name = element('bdi', 'file-picker-name');
+      const picker = element('span', 'file-picker-action', 'گزینش پرونده');
+      const name = element('span', 'file-picker-name');
       const clear = element('button', 'file-picker-clear', 'حذف انتخاب');
       clear.type = 'button';
       name.id = input.id + '-name';
       name.setAttribute('role', 'status');
-      input.title = 'انتخاب فایل';
+      input.title = 'گزینش پرونده';
       input.setAttribute('aria-describedby', name.id);
       input.before(row);
       picker.append(input);
       row.append(picker, name, clear);
       const sync = () => {
         const file = input.files[0];
-        name.textContent = file ? file.name : 'فایلی انتخاب نشده است';
-        name.dir = file ? 'auto' : 'rtl';
+        name.replaceChildren(file ? userText('bdi', file.name) : 'پرونده‌ای برگزیده نشده است');
         clear.hidden = !file;
       };
       input.addEventListener('change', sync);
@@ -1246,8 +1264,65 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     });
   }
 
+  function installTools() {
+    const output = $('tool-output'), input = $('tool-input');
+    let revision = 0;
+    function clear() {
+      revision++;
+      output.value = '';
+      $('tool-copy').disabled = $('tool-reuse').disabled = true;
+    }
+    input.oninput = $('tool-encoding').onchange = $('tool-file').onchange = clear;
+    for (const button of document.querySelectorAll('[data-tool]')) {
+      button.onclick = async () => {
+        clear();
+        const current = revision, requested = sessionId, action = button.dataset.tool;
+        try {
+          let body;
+          if (action === 'inspect-file') {
+            const file = $('tool-file').files[0];
+            if (!file) throw new Error('یک پرونده انتخاب کنید.');
+            if (file.size > 2 * 1024 * 1024) throw new Error('پرونده بزرگ‌تر از ۲ مِبی‌بایت است.');
+            body = { data: await fileToBase64(file) };
+          } else {
+            body = { text: input.value };
+            if (action === 'encode' || action === 'decode') body.encoding = $('tool-encoding').value;
+          }
+          if (requested !== sessionId || current !== revision) return;
+          const result = await api('/api/tools/' + action, body, requested);
+          if (requested !== sessionId || current !== revision) return;
+          if (action === 'stats') {
+            const units = {characters:'نویسه', words:'واژه', lines:'سطر', bytes:'بایت'};
+            output.value = Object.entries(units).map(([key, unit]) => `${faNumber(result[key])} ${L(unit)}`).join('\n');
+          } else if (result.sha256) {
+            output.value = `${result.sha256}\n${faNumber(result.size)} ${L('بایت')}`;
+            if (result.kelid) output.value += `\n${L(result.kelid.label)} · ${L('نسخه')} ${faNumber(result.kelid.version)}`;
+          } else output.value = result.text;
+          $('tool-copy').disabled = $('tool-reuse').disabled = !output.value;
+          output.focus();
+        } catch (error) {
+          if (requested === sessionId && current === revision) toast(errorText(error), 'error');
+        }
+      };
+    }
+    $('tool-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(output.value); toast('نتیجه کپی شد.'); }
+      catch { output.select(); toast('متن را با گزینهٔ کپی مرورگر بردارید.'); }
+    };
+    $('tool-reuse').onclick = () => { input.value = output.value; clear(); input.focus(); };
+  }
+
   async function init() {
+    for (const option of $('message-encoding').options) $('tool-encoding').append(option.cloneNode(true));
     initI18n();
+    let pendingLanguage = Promise.resolve();
+    function saveLanguage() {
+      const language = getLanguage();
+      pendingLanguage = pendingLanguage.then(() => api('/api/preferences/language', { language }))
+        .catch(() => toast('زبان برگزیده برای بار بعد نگهداری نشد.', 'error'));
+    }
+    installGuide(L, faNumber, saveLanguage);
+    installTools();
     installPasswordToggles();
     installPersianControls();
     installLargeTransfers({
@@ -1272,7 +1347,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       $('clear-message').classList.toggle('hidden', !count);
     });
     $('clear-message').addEventListener('click', async () => {
-      if (!await askConfirm('پاک کردن متن پیام', 'متن و خروجی پیام پاک شوند؟ تنظیمات و یادداشت‌ها باقی می‌مانند.')) return;
+      if (!await askConfirm('پاک کردن نوشتهٔ پیام', 'متن و خروجی پیام پاک شوند؟ تنظیمات و یادداشت‌ها باقی می‌مانند.')) return;
       $('message-text').value = '';
       $('message-text').dispatchEvent(new Event('input', {bubbles:true}));
       $('message-text').focus();
@@ -1289,11 +1364,11 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     });
     $('copy-decrypted').addEventListener('click', async () => {
       const field = $('decrypted-message');
-      if (!await askConfirm('کپی متن رمزگشایی‌شده', 'برنامه‌های دیگر ممکن است به محتوای حافظهٔ کپی دسترسی داشته باشند. متن کپی شود؟')) return;
+      if (!await askConfirm('رونوشت نوشتهٔ رمزگشایی‌شده', 'برنامه‌های دیگر ممکن است به محتوای حافظهٔ کپی دسترسی داشته باشند. متن کپی شود؟')) return;
       if (!field.value || $('decrypt-output').classList.contains('hidden')) return;
       try {
         await navigator.clipboard.writeText(field.value);
-        toast('متن پیام کپی شد.');
+        toast('نوشتهٔ پیام کپی شد.');
       } catch {
         field.focus();
         field.select();
@@ -1304,14 +1379,14 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       event.preventDefault();
       if (wizardStep < 3) $('wizard-next').click();
     });
-    pluginPanel = createPluginPanel({ api, searchKey, clearFile, errorText, askConfirm, element, faNumber, fileToBase64, saveBlob, toast });
+    pluginPanel = createPluginPanel({ api, searchKey, errorText, askConfirm, element, userText, faNumber, saveBlob, toast });
     initPalette();
     $('menu-toggle').addEventListener('click', () => {
       const open = $('menu-toggle').getAttribute('aria-expanded') === 'true';
       $('menu-toggle').setAttribute('aria-expanded', String(!open));
       document.body.classList.toggle('menu-open', !open);
     });
-    $('lang-toggle').addEventListener('click', () => toggleLanguage());
+    $('lang-toggle').addEventListener('click', () => { toggleLanguage(); saveLanguage(); });
     document.addEventListener('kelid-language', () => {
       updateServiceStatus(serviceStatus);
       renderDashboard();
@@ -1342,7 +1417,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       publicNote.addEventListener('input', () => {
         const summary = publicNote.closest('details').querySelector('summary');
         summary.classList.toggle('has-public-note', Boolean(publicNote.value));
-        summary.textContent = publicNote.value ? 'یادداشت عمومی رمز نمی‌شود' : 'افزودن یادداشت (اختیاری)';
+        summary.textContent = publicNote.value ? 'یادداشت همگانی رمز نمی‌شود' : 'افزودن یادداشت (اختیاری)';
       });
       const search = $(prefix + '-recipient-search');
       form.addEventListener('input', event => {
@@ -1518,7 +1593,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
         const saved = await saveBlob(base64ToBlob(result.data), result.filename);
         if (request !== pendingExport || request.session !== sessionId) return;
         exportDialog.close();
-        toast(saved ? 'فایل رمزنگاری‌شده ذخیره و بازبینی شد.' : 'درخواست دریافت به مرورگر سپرده شد. پوشهٔ دریافت‌ها را بررسی کنید.');
+        toast(saved ? 'پروندهٔ رمزشده ذخیره و بازبینی شد.' : 'درخواست دریافت به مرورگر سپرده شد. پوشهٔ دریافت‌ها را بررسی کنید.');
       } catch (error) {
         if (request !== pendingExport || request.session !== sessionId) return;
         $('export-error').textContent = error.name === 'AbortError' ? 'ذخیره لغو شد.' : errorText(error);
@@ -1550,7 +1625,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
         const label = element('label', 'field-label', 'مخاطبی که این کلید پیشین به او تعلق دارد');
         const select = document.createElement('select');
         for (const contact of (state?.contacts || [])) {
-          const option = element('option', '', contact.reminder); option.value = contact.uuid;
+          const option = userText('option', contact.reminder); option.value = contact.uuid;
           select.append(option);
         }
         if (!select.options.length) select.append(element('option', '', 'ابتدا کلید عمومی مخاطب را وارد کنید.'));
@@ -1579,7 +1654,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
 
     $('import-contact').addEventListener('click', async () => {
       try {
-        const file = $('contact-key-file').files[0]; if (!file) throw new Error('فایل کلید عمومی را انتخاب کنید.');
+        const file = $('contact-key-file').files[0]; if (!file) throw new Error('پروندهٔ کلید عمومی را انتخاب کنید.');
         state = (await api('/api/contacts/import', { reminder: $('contact-reminder').value, description: $('contact-description').value, data: await fileToBase64(file) })).state;
         renderState(); toast('کلید عمومی مخاطب در خزانهٔ رمزنگاری‌شده ذخیره شد.');
         ['contact-reminder','contact-description'].forEach(id => $(id).value = ''); clearFile($('contact-key-file'));
@@ -1595,7 +1670,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     });
 
     $('encrypt-message').addEventListener('click', async () => {
-      if (!$('message-text').value.trim()) return showFieldError('message-text', 'متن پیام را بنویس.');
+      if (!$('message-text').value.trim()) return showFieldError('message-text', 'نوشتهٔ پیام را بنویس.');
       if (!validateEncryptionForm('message')) return;
       const button = $('encrypt-message'); setBusy(button, true, 'در حال رمزنگاری…');
       invalidateEncryptedOutput('message');
@@ -1604,7 +1679,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       try {
         const mode = getCurrentMode('message');
         const result = await api('/api/encrypt/message', {
-          message: $('message-text').value, mode,
+          message: $('message-text').value, mode, encoding: $('message-encoding').value,
           recipients: selectedRecipients('message-recipients'),
           password: $('message-password').value,
           sign: $('message-sign').checked,
@@ -1641,7 +1716,17 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       showPage('decrypt');
       $(lastMessageMode === 'password' ? 'decrypt-password' : 'decrypt-container').focus();
     });
-    $('download-message').addEventListener('click', async () => { try { if (!lastMessageBytes) throw new Error('ابتدا پیام را رمزنگاری کنید.'); await saveBlob(base64ToBlob(lastMessageBytes), 'message.kelid'); } catch (error) { toast(errorText(error), 'error'); } });
+    $('download-message').addEventListener('click', async () => {
+      const format = $('message-format').value, revision = inputVersion.message, requested = sessionId;
+      const mime = {txt:'text/plain', md:'text/markdown', html:'text/html', pdf:'application/pdf'};
+      try {
+        if (!lastMessageBytes) throw new Error('ابتدا پیام را رمزنگاری کنید.');
+        const binary = format === 'kelid';
+        const data = binary ? lastMessageBytes : (await api('/api/tools/export', {armor:lastMessageArmor, format})).data;
+        if (requested !== sessionId || revision !== inputVersion.message) return;
+        await saveBlob(base64ToBlob(data, mime[format]), 'message.' + format, 'message-save-status', binary);
+      } catch (error) { toast(errorText(error), 'error'); }
+    });
 
     $('file-input').addEventListener('change', (event) => { $('folder-input').value = ''; setFileList(event.target.files); });
     $('folder-input').addEventListener('change', (event) => { $('file-input').value = ''; setFileList(event.target.files); });
@@ -1653,15 +1738,15 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     drop.addEventListener('dragleave', () => drop.style.borderColor = '');
     drop.addEventListener('drop', (event) => { event.preventDefault(); drop.style.borderColor = ''; if (event.dataTransfer.files.length) { $('file-input').value = ''; $('folder-input').value = ''; setFileList(event.dataTransfer.files); } });
     $('encrypt-files').addEventListener('click', async () => {
-      if (!fileEntries.length) { showFieldError('file-input', 'دست‌کم یک فایل انتخاب کنید.'); return; }
+      if (!fileEntries.length) { showFieldError('file-input', 'دست‌کم یک پرونده انتخاب کنید.'); return; }
       if (!validateEncryptionForm('file')) return;
-      const button = $('encrypt-files'); setBusy(button, true, 'در حال خواندن و رمزنگاری فایل‌ها…');
+      const button = $('encrypt-files'); setBusy(button, true, 'در حال خواندن و رمزنگاری پرونده‌ها…');
       invalidateEncryptedOutput('file');
       const revision = inputVersion.file, requested = sessionId;
       startOperation('رمزنگاری پرونده‌ها و ساخت بسته', fileEntries.reduce((sum, file) => sum + file.size, 0));
       try {
         if (fileEntries.length > 256 || fileEntries.reduce((n, f) => n + 4 * Math.ceil(f.size / 3), 0) >= 600 * 1024 * 1024)
-          throw new Error('اندازه یا شمار فایل‌ها از سقف بستهٔ معمولی بیشتر است. برای یک فایل بزرگ، گزینهٔ بخش‌بندی را بزنید.');
+          throw new Error('اندازه یا شمار پرونده‌ها از سقف بستهٔ معمولی بیشتر است. برای یک پروندهٔ بزرگ، گزینهٔ بخش‌بندی را بزنید.');
         const items = [];
         for (const file of fileEntries) {
           items.push({ name: file.webkitRelativePath || file.name, mime: file.type || 'application/octet-stream', data: await fileToBase64(file), modified: Math.floor(file.lastModified / 1000), role: items.length === 0 ? 'primary' : 'attachment' });
@@ -1675,7 +1760,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
         });
         if (revision !== inputVersion.file || requested !== sessionId) { stopOperation(0); return; }
         lastFileContainer = result.bytes;
-        $('file-output-details').textContent = `${faNumber(fileEntries.length)} فایل در یک بستهٔ رمزنگاری‌شده؛ اندازهٔ خروجی ${faNumber((result.size / (1024 * 1024)), 2)} مِبی‌بایت.`;
+        $('file-output-details').textContent = `${faNumber(fileEntries.length)} پرونده در یک بستهٔ رمزنگاری‌شده؛ اندازهٔ خروجی ${faNumber((result.size / (1024 * 1024)), 2)} مِبی‌بایت.`;
         $('file-output').classList.remove('hidden'); $('file-password').value = ''; $('file-password-confirm').value = ''; stopOperation(result.size || 0);
         focusResult('file');
       } catch (error) { stopOperation(0); toast(errorText(error), 'error'); }
@@ -1754,7 +1839,7 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       if (button.disabled) return;
       clearInlineErrors();
       const file = $('backup-import-file').files[0];
-      if (!file) return showFieldError('backup-import-file', 'فایل پشتیبان را انتخاب کنید.');
+      if (!file) return showFieldError('backup-import-file', 'پروندهٔ پشتیبان را انتخاب کنید.');
       if (!$('backup-import-password').value) return showFieldError('backup-import-password', 'گذرواژهٔ پشتیبان را وارد کنید.');
       if (!$('backup-new-reminder').value.trim()) return showFieldError('backup-new-reminder', 'نام تازه‌ای برای حساب وارد کنید.');
       if (!$('backup-new-password').value) return showFieldError('backup-new-password', 'گذرواژهٔ تازه را وارد کنید.');
@@ -1820,7 +1905,9 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
       identity.classList.add('invalid'); identity.append(element('h3', 'bad', 'امضای دیجیتال نامعتبر است'), element('p', '', 'این پیام نباید به‌عنوان پیام دارای امضای معتبر پذیرفته شود.'));
     } else if (result.signature.signed && result.signature.valid && result.signature.sender) {
       const sender = result.signature.sender;
-      identity.append(element('h3', 'ok', `فرستندهٔ ثبت‌شده: ${sender.name}`));
+      const heading = element('h3', 'ok', 'فرستندهٔ ثبت‌شده: ');
+      heading.append(userText('bdi', sender.name));
+      identity.append(heading);
       identity.append(element('p', '', `هویت: ${sender.kind === 'local-account' ? 'حساب هم‌دستگاه' : sender.kind === 'self-key' ? 'کلید همین حساب' : 'مخاطب دفترچه'} · وضعیت کلید: ${keyStatusLabel(sender.key_status)} · نسل: ${faNumber(sender.generation)}`));
       identity.append(element('small', '', `اثر انگشت هویت ثبت‌شده: ${sender.identity_fingerprint || '—'}`));
       identity.append(element('small', '', `اثر انگشت کلید امضا (Ed25519): ${result.signature.fingerprint || '—'}`));
@@ -1838,14 +1925,15 @@ import { initI18n, getLanguage, toggleLanguage, t, numLocale } from './i18n.js';
     }
     const publicNote = $('decrypt-public-note');
     publicNote.classList.toggle('hidden', !result.public_note);
-    publicNote.textContent = result.public_note ? `یادداشت عمومی (پیش از رمزگشایی قابل‌خواندن بود): ${result.public_note}` : '';
+    publicNote.replaceChildren();
+    if (result.public_note) publicNote.append('یادداشت همگانی (پیش از رمزگشایی قابل‌خواندن بود): ', userText('bdi', result.public_note));
     const message = $('decrypt-message-result');
     message.classList.toggle('hidden', result.kind !== 'message');
     $('decrypted-message').value = result.message || '';
     const notes = $('decrypt-private-notes'); notes.replaceChildren(); notes.classList.toggle('hidden', !result.private_notes?.length);
     if (result.private_notes?.length) {
       notes.append(element('h3', '', 'پانوشت‌های خصوصی'));
-      for (const note of result.private_notes) notes.append(element('div', 'public-note-output', note));
+      for (const note of result.private_notes) notes.append(userText('div', note, 'public-note-output'));
     }
     const files = $('decrypted-files'); files.replaceChildren();
     $('download-restored-archive').classList.toggle('hidden', !result.restored_archive);

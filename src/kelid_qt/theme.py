@@ -237,7 +237,16 @@ QLabel[role="brand"] {{
 }}
 QLabel[role="navGroup"] {{
     color: {t['ink_muted']};
-    font-size: 10px;
+    padding: 2px 12px;
+    font-size: 11px;
+}}
+QPushButton[nav="true"] QLabel[role="navCaption"] {{
+    color: {t['ink_muted']};
+    font-size: 13px;
+}}
+QPushButton[nav="true"] QLabel[role="navCaption"][active="true"] {{
+    color: {t['accent']};
+    font-weight: 600;
 }}
 QLabel[role="version"] {{
     color: {t['ink_muted']};
@@ -385,14 +394,14 @@ QPushButton[lang="true"] {{
     min-width: 38px;
 }}
 QPushButton[nav="true"] {{
+    min-height: 38px;
     background-color: transparent;
     border: none;
     border-radius: 9px;
     color: {t['ink_muted']};
     font-weight: 400;
     font-size: 13px;
-    padding: 9px 12px;
-    text-align: {nav_align};
+    padding: 0;
 }}
 QPushButton[nav="true"]:hover {{
     background-color: {t['surface_2']};
@@ -478,6 +487,7 @@ QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QSpinBox {{
 QTextEdit, QPlainTextEdit {{
     line-height: 180%;
 }}
+QTextBrowser {{ min-height: 360px; padding: 12px; }}
 QLineEdit:hover, QTextEdit:hover, QPlainTextEdit:hover, QComboBox:hover {{
     border-color: {t['border_strong']};
 }}
@@ -494,7 +504,8 @@ QLineEdit:disabled, QTextEdit:disabled, QComboBox:disabled {{
 QLineEdit[readOnly="true"], QTextEdit[readOnly="true"] {{
     color: {t['ink']};
 }}
-QLineEdit[mono="true"], QTextEdit[mono="true"] {{
+QLineEdit[mono="true"], QTextEdit[mono="true"], QPlainTextEdit[mono="true"],
+QComboBox[mono="true"], QComboBox[mono="true"] QAbstractItemView {{
     font-family: {t['font_latin']};
     font-size: 12px;
 }}

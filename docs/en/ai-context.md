@@ -29,9 +29,9 @@ This file gives coding assistants stable project context so they do not mix the 
 12. `CHANGELOG.md` / `CHANGELOG.fa.md`: confirmed changes only.
 13. `.opencode/skills/`: specialized agent workflows.
 
-## Current implementation (web `0.5.0`, Qt `0.6.0`, on `main`)
+## Current implementation (web `1.1.0`, Qt `1.1.0`, on `main`)
 
-- The localhost web/CLI version is `0.5.0` (`src/kelid/__init__.py`) and the Qt desktop version is `0.6.0` (`src/kelid_qt/__init__.py`); `pyproject.toml` and the latest release are `0.6.0`. Both editions are developed on `main`.
+- The localhost web/CLI version is `1.1.0` (`src/kelid/__init__.py`) and the Qt desktop version is `1.1.0` (`src/kelid_qt/__init__.py`); `pyproject.toml` and the latest release are `1.1.0`. Both editions are developed on `main`.
 - Multiple accounts live in `registry.json` with separate vaults. Each `KelidService` has one open account; concurrent sessions are managed in `sessions.py` and the web layer.
 - Algorithms: `RSA-3072-OAEP-SHA256`, `AES-256-GCM`, `Ed25519`, `Argon2id`, and `SHA-256`.
 - Message/file packets use `KELIDC01` with inner v1/v2 and `.kelid` envelope v2; old formats remain readable.
@@ -39,7 +39,9 @@ This file gives coding assistants stable project context so they do not mix the 
 - Signatures/verification, signer identification by fingerprint, key statuses (active/historical/deprecated/revoked), backups, private export with account-password confirmation, groups up to 7 recipients, local plugins with per-operation grants, safe audit log, idle auto-lock, and measured process-load chart are implemented.
 - **Qt desktop edition** (`src/kelid_qt/`, PySide6) calls `KelidService` directly; it does not open `127.0.0.1` or `api.token`, shares `~/.kelid`, mirrors web appearance/strings, and is optional (`[qt]`).
 - Installation uses `.venv` and helper scripts `scripts/install-linux.sh` / `scripts/install-windows.ps1`; `python3` on Linux and no `sudo pip`/`--break-system-packages`.
-- Baseline tests: 194 passing (`pytest`, including headless `tests/test_qt.py` with `QT_QPA_PLATFORM=offscreen`) and `KLP draft.1 | 7/7 | OK`.
+- Bilingual welcome, seven-step tour, shared Persian/English in-app Markdown guides and direction-aware sidebar labels.
+- Three short-message encodings, copy and five save formats, core text and hash tools, and reading legacy armor.
+- Baseline tests: 207 passing (`pytest`, including headless `tests/test_qt.py` with `QT_QPA_PLATFORM=offscreen`) and `KLP draft.1 | 7/7 | OK`.
 - New/updated docs cover installation, Qt, human security, philosophy/versioning, knowledge/skills, and English counterparts under `docs/en/`; four project skills live in `.opencode/skills/`.
 
 ## Future work (not done)

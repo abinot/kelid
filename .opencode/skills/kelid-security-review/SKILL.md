@@ -26,6 +26,8 @@ Use this skill before changing cryptography, vault storage, sessions, `.kelid` c
 - Write exports atomically: temporary file, `fsync`, read-back verification, then atomic replacement. Report success only after verification.
 - Do not show a percentage without a real measurement.
 - Preserve backward compatibility; read old formats via internal markers, not only extension.
+- Keep message encodings in `text_codec.py` and document wrappers in `message_export.py`. Check the same signed packet through all three encodings and every export. Files stay binary `.kelid`; preserve the reference KLP armor and vectors.
+- Keep core text and hash tools separate from `text.apply` plugins. Previously stored `sha256` steps must remain disabled without changing their definitions.
 
 ## Workflow
 

@@ -152,14 +152,14 @@ async function decrypt(job) {
     throw error;
   }
   const saved = await handle.getFile();
-  if (saved.size !== info.size) throw new Error('اندازهٔ فایل بازیابی‌شده نادرست است.');
+  if (saved.size !== info.size) throw new Error('اندازهٔ پرونده بازیابی‌شده نادرست است.');
   let offset = 0;
   for (const [i, check] of checks.entries()) {
     job.progress(i, info.count, 'بازخوانی از دیسک');
     await verify(saved.slice(offset, offset + check.size), check.size, check.hash);
     offset += check.size;
   }
-  return 'فایل ⁨' + saved.name + '⁩ بازیابی و بازخوانی شد. ' + number(offset) + ' بایت';
+  return 'پرونده ⁨' + saved.name + '⁩ بازیابی و بازخوانی شد. ' + number(offset) + ' بایت';
 }
 
 export function installLargeTransfers(context) {
@@ -186,7 +186,7 @@ export function installLargeTransfers(context) {
     const files = context.files();
     let options;
     if (encoding) {
-      if (files.length !== 1 || files[0].webkitRelativePath) return status('فقط یک فایل انتخاب کنید.');
+      if (files.length !== 1 || files[0].webkitRelativePath) return status('فقط یک پرونده انتخاب کنید.');
       if ($('file-public-note').value || $('file-private-note').value) return status('برای بخش‌بندی، یادداشت‌ها را پاک کنید.');
       options = context.prepare();
       if (!options) return box.classList.add('hidden');
@@ -219,7 +219,7 @@ export function installLargeTransfers(context) {
     } catch (error) {
       let message = error.name === 'AbortError' ? 'انتقال لغو شد.' :
         error.name === 'NotFoundError' ? 'فهرست یا یکی از بخش‌ها پیدا نشد.' :
-        error.name === 'NotAllowedError' ? 'اجازهٔ دسترسی به فایل یا پوشه داده نشد.' :
+        error.name === 'NotAllowedError' ? 'اجازهٔ دسترسی به پرونده یا پوشه داده نشد.' :
         context.errorText(error);
       if (job.partial) message += ' پوشهٔ ناقص را استفاده نکنید. ' + job.partial;
       if (job.current()) status(message);

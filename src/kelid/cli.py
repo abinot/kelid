@@ -15,25 +15,21 @@ import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
-from kelid import __version__, plugins
-from kelid.container import CHUNK_SIZE, MODE_PASSWORD, decode_container, unarmor_message, verify_parsed_container
+from kelid import __version__, klp, plugins
+from kelid.container import CHUNK_SIZE, MODE_PASSWORD, decode_container, verify_parsed_container
 from kelid.crypto import parse_public_bundle
 from kelid.fileformat import unpack_file
 from kelid.large_file import decrypt_large_file, encrypt_large_file
-from kelid.persian_encoder import bytes_to_persian, persian_to_bytes
+from kelid.message_export import TEXT_FORMATS, render_message
 from kelid.server import run_server
+from kelid.text_codec import ENCODINGS, decode_bytes, encode_bytes
 from kelid.service import KelidService
 from kelid.transfer import TransferError, join_file, read_bounded, split_file, verify_saved
 from kelid.vault import VaultError
 
 
 def _read_container(path: Path) -> bytes:
-    raw = path.read_bytes()
-    if raw.startswith(b"KELID-FILE\x00"):
-        raw, _metadata = unpack_file(raw, expected_type="ENCRYPTED_CONTAINER")
-    if raw.lstrip().startswith(b"-----BEGIN KELID MESSAGE-----"):
-        return unarmor_message(raw.decode("utf-8"))
-    return raw
+    return klp.read_envelope(path.read_bytes())[0]
 
 
 def _kelid_output_path(path: Path) -> Path:
@@ -107,7 +103,7 @@ def _atomic_write(path: Path, data: bytes, *, overwrite: bool = False) -> Path:
 
 
 def _validate_kelid_bundle(data: bytes, file_type: str) -> None:
-    payload, _metadata = unpack_file(data, expected_type=file_type)
+    payload, _faradadeh = unpack_file(data, expected_type=file_type)
     if file_type == "ENCRYPTED_CONTAINER":
         parsed = decode_container(payload, views=True)
         signature = verify_parsed_container(parsed)
@@ -199,7 +195,7 @@ def _plugin_consent(service: KelidService, pid: str, grant: str | None) -> dict[
         permissions = [config["permissions"][op] for op in plugin["operations"]]
         print(f'{plugin["name"]} ({pid}) · نسخهٔ {plugin["version"]}', file=sys.stderr)
         if "steps" in plugin:
-            print(" ← ".join(config["steps"][step] for step in plugin["steps"]), file=sys.stderr)
+            print(" ← ".join(config["steps"].get(step, step) for step in plugin["steps"]), file=sys.stderr)
         for permission in permissions:
             print(f'• {permission["label"]} ({permission["id"]})', file=sys.stderr)
         print("همهٔ مجوزهای بالا تا زمان غیرفعال‌سازی یا تغییر نسخه داده شوند؟ [y/N]", file=sys.stderr)
@@ -221,12 +217,7 @@ def _plugin_command(service: KelidService, args: argparse.Namespace) -> None:
             body["id"] = args.id
             if action == "run":
                 body["operation"] = args.operation
-                if args.operation == "inspect":
-                    raw = sys.stdin.buffer.read(plugins.MAX_BINARY + 1)
-                    body["data"] = base64.b64encode(raw).decode("ascii")
-                else:
-                    limit = plugins.MAX_ENCODED if args.operation == "decode" else plugins.MAX_TEXT
-                    body["text"] = sys.stdin.buffer.read(limit + 1).decode("utf-8")
+                body["text"] = sys.stdin.buffer.read(plugins.MAX_TEXT + 1).decode("utf-8")
     except UnicodeError:
         raise ValueError("ورودی متنی افزونه باید UTF-8 معتبر باشد.") from None
     service.unlock_account(args.account, getpass.getpass("گذرواژهٔ حساب: "))
@@ -280,6 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     message = sub.add_parser("encrypt-message", help="رمزنگاری پیام خوانده‌شده از ورودی استاندارد")
     message.add_argument("-o", "--output", type=Path, default=Path("message.kelid"))
+    message.add_argument("--encoding", choices=ENCODINGS, default="persian", help="شیوهٔ نمایش در txt، md، html یا pdf")
     message.add_argument("--account", help="نام یادآور حساب؛ برای گیرندگان یا امضا لازم است")
     message.add_argument("--to", action="append", default=[], help="نام یادآور مخاطب/گروه؛ قابل تکرار")
     message.add_argument("--include-self", action="store_true", help="افزودن دسته‌کلید انتخاب‌شدهٔ خودتان به گیرندگان")
@@ -310,6 +302,18 @@ def build_parser() -> argparse.ArgumentParser:
         "decode-persian", help="بازگردانی متن Base42 فارسی از ورودی استاندارد"
     )
     decode_persian.add_argument("--encoding", default="utf-8", help="کدگذاری متن بازیابی‌شده؛ پیش‌فرض: utf-8")
+
+    text_encode = sub.add_parser("encode-text", help="کدگذاری نوشتهٔ کوتاه با شیوهٔ فارسی، Base58 یا Base64")
+    text_encode.add_argument("--mode", default="persian", choices=ENCODINGS)
+    text_encode.add_argument("--encoding", default="utf-8", help="کدگذاری نویسهٔ متن ورودی؛ پیش‌فرض: utf-8")
+    text_decode = sub.add_parser("decode-text", help="بازگردانی نوشتهٔ کوتاه کدگذاری‌شده")
+    text_decode.add_argument("--mode", default="persian", choices=ENCODINGS)
+    text_decode.add_argument("--encoding", default="utf-8", help="کدگذاری نویسهٔ خروجی؛ پیش‌فرض: utf-8")
+    sub.add_parser("text-stats", help="شمارش نویسه‌ها، واژه‌ها، سطرها و حجم UTF-8 ورودی استاندارد")
+    hash_file = sub.add_parser("hash-file", help="محاسبهٔ اثرانگشت SHA-256 پرونده")
+    hash_file.add_argument("input", type=Path)
+    inspect_file = sub.add_parser("inspect-file", help="بررسی اندازه، اثرانگشت و فرادادهٔ بیرونی پرونده")
+    inspect_file.add_argument("input", type=Path)
 
     split = sub.add_parser("split-file", help="تقسیم فایل .kelid به بخش‌های ۷۰ MiB با فهرست SHA-256")
     split.add_argument("input", type=Path)
@@ -345,15 +349,15 @@ def build_parser() -> argparse.ArgumentParser:
         actions.add_parser(action).add_argument("manifest", type=Path, help="پروندهٔ تعریف افزونه")
     enable = actions.add_parser("enable", help="فعال‌سازی با اجازهٔ صریح برای عملیات انتخابی")
     enable.add_argument("id", help="شناسهٔ افزونه")
-    enable.add_argument("--grant", help="مجوزهای انتخابی با ویرگول انگلیسی، مانند text.encode,text.decode")
-    for action in ("install", "disable", "remove"):
+    enable.add_argument("--grant", help="اجازهٔ اجرای گام‌ها: text.apply")
+    for action in ("disable", "remove"):
         actions.add_parser(action).add_argument("id", help="شناسهٔ افزونه")
     export = actions.add_parser("export", help="ذخیرهٔ تعریف افزونهٔ شخصی برای اشتراک‌گذاری")
     export.add_argument("id", help="شناسهٔ افزونه")
     export.add_argument("--output", required=True, type=Path, help="پروندهٔ خروجی")
     run = actions.add_parser("run", help="پردازش داده از ورودی استاندارد")
     run.add_argument("id", help="شناسهٔ افزونه")
-    run.add_argument("operation", choices=("encode", "decode", "inspect", "apply", "count"))
+    run.add_argument("operation", choices=("apply",))
     sub.add_parser("version", help="نمایش نسخه")
     return parser
 
@@ -374,23 +378,42 @@ def main() -> None:
         print(__version__)
         return
 
-    if args.command in {"encode-persian", "decode-persian"}:
+    if args.command in {"encode-persian", "decode-persian", "encode-text", "decode-text", "text-stats"}:
         try:
             redirected = hasattr(sys.stdin, "buffer") and not sys.stdin.isatty()
-            if args.command == "encode-persian":
+            if args.command == "text-stats":
+                from kelid.tools import text_stats
+                text = sys.stdin.buffer.read().decode("utf-8") if redirected else sys.stdin.read()
+                print(json.dumps(text_stats(text), ensure_ascii=False))
+                return
+            mode = getattr(args, "mode", "persian")
+            if args.command in {"encode-persian", "encode-text"}:
                 raw = sys.stdin.buffer.read() if redirected else sys.stdin.read().encode(args.encoding)
                 raw.decode(args.encoding)  # Validate the selected codec without changing line endings or BOM.
-                result = bytes_to_persian(raw)
+                result = encode_bytes(raw, mode)
                 output = result.encode("utf-8")
             else:
                 text = sys.stdin.buffer.read().decode("utf-8") if redirected else sys.stdin.read()
-                output = persian_to_bytes("".join(text.split()))
+                output = decode_bytes(text, mode)
                 result = output.decode(args.encoding)
             if hasattr(sys.stdout, "buffer") and not sys.stdout.isatty():
                 sys.stdout.buffer.write(output)
             else:
                 sys.stdout.write(result)
         except (TypeError, ValueError, LookupError) as exc:
+            parser.error(str(exc))
+        return
+
+    if args.command in {"hash-file", "inspect-file"}:
+        try:
+            from kelid.tools import MAX_BINARY, inspect_file
+            if args.command == "hash-file":
+                with args.input.open("rb") as stream:
+                    result = {"size": os.fstat(stream.fileno()).st_size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+            else:
+                result = inspect_file(read_bounded(args.input, MAX_BINARY))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        except (OSError, ValueError) as exc:
             parser.error(str(exc))
         return
 
@@ -410,7 +433,8 @@ def main() -> None:
         if getattr(args, "signer", None) and not args.sign:
             raise VaultError("برای تعیین امضاکننده باید --sign را هم وارد کنید.")
         if args.command in {"encrypt-file", "encrypt-message"}:
-            target = _kelid_output_path(args.output)
+            document = args.command == "encrypt-message" and args.output.suffix.lower()[1:] in TEXT_FORMATS
+            target = args.output.expanduser() if document else _kelid_output_path(args.output)
             inputs = [*getattr(args, "inputs", []), *args.note_file]
             if target.exists() and any(target.samefile(p.expanduser()) for p in inputs):
                 raise VaultError("پروندهٔ خروجی نباید همان ورودی یا پانوشت باشد.")
@@ -588,6 +612,7 @@ def main() -> None:
             message_text = sys.stdin.read()
             result = service.encrypt_message(
                 message=message_text,
+                encoding=args.encoding,
                 mode="password" if args.password_mode else "recipients",
                 recipients=recipient_ids,
                 password=package_password,
@@ -597,7 +622,12 @@ def main() -> None:
                 public_note=args.public_note,
                 private_notes=_read_private_notes(args.note_file),
             )
-            saved = _write_checked_kelid(_kelid_output_path(args.output), base64.b64decode(result["bytes"], validate=True), "ENCRYPTED_CONTAINER", overwrite=args.force)
+            extension = args.output.suffix.lower().lstrip(".")
+            if extension in TEXT_FORMATS:
+                document = render_message(result["armor"], extension)
+                saved = _atomic_write(args.output, document, overwrite=args.force)
+            else:
+                saved = _write_checked_kelid(_kelid_output_path(args.output), base64.b64decode(result["bytes"], validate=True), "ENCRYPTED_CONTAINER", overwrite=args.force)
             if args.public_note:
                 print("هشدار: یادداشت عمومی در فایل رمزنگاری‌نشده و قابل‌مشاهده است.")
             print(f"پیام رمزنگاری‌شده ذخیره و تأیید شد: {saved}")

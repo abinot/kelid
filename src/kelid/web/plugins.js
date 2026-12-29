@@ -1,28 +1,24 @@
 // The browser handles presentation only. The local API validates every operation.
-import { getLanguage } from './i18n.js';
 const $ = id => document.getElementById(id);
-const operations = {
-  encode: 'کدگذاری', decode: 'بازگردانی', inspect: 'بررسی', apply: 'تبدیل', count: 'شمارش',
-};
 const labels = {
-  install: 'نصب', enable: 'فعال‌سازی', disable: 'غیرفعال‌سازی', remove: 'حذف',
+  enable: 'فعال‌سازی', disable: 'غیرفعال‌سازی', remove: 'حذف',
   run: 'اجرا', edit: 'ویرایش', export: 'خروجی',
 };
 const messages = {
-  install: 'نصب شد. برای اجرا، افزونه را فعال کنید.', enable: 'افزونه فعال شد.',
+  enable: 'افزونه فعال شد.',
   disable: 'افزونه غیرفعال شد.', remove: 'افزونه از این حساب حذف شد.',
   'disable-all': 'همهٔ افزونه‌های حساب غیرفعال شدند.',
   'install-local': 'افزونهٔ شخصی نصب شد.', update: 'نسخهٔ جدید نصب شد. برای اجرا دوباره فعال کنید.',
 };
 
-export function createPluginPanel({api, searchKey, clearFile, errorText, askConfirm, element, faNumber, fileToBase64, saveBlob, toast}) {
+export function createPluginPanel({api, searchKey, errorText, askConfirm, element, userText, faNumber, saveBlob, toast}) {
   const list = $('plugin-list');
   const editor = $('plugin-editor'), review = $('plugin-review'), runner = $('plugin-runner');
   const warning = review.querySelector('.warning-box');
-  let view = null, catalog = [], config, draft, selected, lastResult = null;
+  let view = null, catalog = [], config, draft, selected;
   let inputVersion = 0;
   const request = (action, data = {}) => api('/api/plugins/' + action, data, view.session);
-  const describeSteps = steps => steps.map(step => config.steps[step]).join(' ← ');
+  const describeSteps = steps => steps.map(step => config.steps[step] ?? step).join(' ← ');
   const permitted = plugin => plugin.operations.filter(op => plugin.grants.includes(config.permissions[op].id));
 
   async function perform(control, errorId, task) {
@@ -43,7 +39,7 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
     const query = searchKey($('plugin-search').value);
     const filter = $('plugin-filter').value;
     const visible = catalog.filter(p => {
-      const match = filter === 'all' || (filter === 'local' ? p.source === 'local' : p[filter]);
+      const match = filter === 'all' || p.enabled === (filter === 'enabled');
       return match && (p.id.includes(query) || searchKey(p.name).includes(query));
     });
     const enabled = catalog.filter(p => p.enabled).length;
@@ -52,7 +48,6 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
     list.replaceChildren();
     if (!visible.length) list.append(element('p', 'empty-state', 'افزونه‌ای با این مشخصات پیدا نشد.'));
     for (const p of visible) {
-      const local = p.source === 'local';
       const card = element('article', 'surface-card plugin-card');
       card.dataset.plugin = p.id;
       const header = element('div', 'plugin-meta');
@@ -62,24 +57,24 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
       svg.setAttribute('viewBox', '0 0 24 24');
       svg.setAttribute('aria-hidden', 'true');
       const use = document.createElementNS(svg.namespaceURI, 'use');
-      use.setAttribute('href', '#i-' + (local ? 'plugins' : p.operations[0]));
+      use.setAttribute('href', '#i-plugins');
       svg.append(use);
       badge.append(svg);
-      const status = !p.installed ? 'آمادهٔ نصب' : p.enabled ? 'فعال' : 'غیرفعال';
+      const status = p.enabled ? 'فعال' : 'غیرفعال';
       header.append(badge, element('span', p.enabled ? 'ok' : 'muted', status));
-      const name = element('h3', '', p.name);
-      name.dir = 'auto';
-      const source = element('small', 'muted', (local ? 'شخصی' : 'داخلی') + ' · نسخهٔ ' + faNumber(p.version) + ' · ');
+      const name = userText('h3', p.name);
+      const source = element('small', 'muted', 'شخصی · نسخهٔ ' + faNumber(p.version) + ' · ');
       source.append(element('bdi', '', p.id));
-      card.append(header, name, source, element('p', 'micro-note', local ? describeSteps(p.steps) : p.description));
-      if (p.installed) {
-        const scopes = permitted(p).map(op => config.permissions[op].label);
-        card.append(element('small', 'muted', scopes.length ? 'مجوز فعال · ' + scopes.join('، ') : 'بدون مجوز فعال'));
-      }
+      card.append(header, name, source, element('p', 'micro-note', describeSteps(p.steps)));
+      const scopes = permitted(p).map(op => config.permissions[op].label);
+      card.append(element('small', 'muted', scopes.length ? 'مجوز فعال · ' + scopes.join('، ') : 'بدون مجوز فعال'));
       const bar = element('div', 'plugin-actions');
-      const actions = p.installed ? (p.enabled ? ['run', 'disable'] : ['enable']) : ['install'];
-      if (local) actions.push('edit', 'export');
-      if (p.installed) actions.push('remove');
+      const actions = [];
+      if (p.retired) {
+        card.append(element('p', 'micro-note', 'این گام کنار گذاشته شده است. از ابزار اثرانگشت بهره بگیرید.'));
+      } else if (p.enabled) actions.push('run', 'disable', 'edit');
+      else actions.push('enable', 'edit');
+      actions.push('export', 'remove');
       for (const action of actions) {
         const button = element('button', 'button button-small ' + (bar.childElementCount ? 'button-quiet' : 'button-primary'), labels[action]);
         button.type = 'button';
@@ -200,12 +195,12 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
     event.target.value = '';
     if (!file) return;
     perform($('plugin-import'), 'plugin-error', async current => {
-      if (file.size > config.limits.manifest) throw new Error('فایل تعریف افزونه بیش از حد بزرگ است.');
+      if (file.size > config.limits.manifest) throw new Error('پروندهٔ شناسه و گام‌های افزونه بیش از حد بزرگ است.');
       const bytes = await file.arrayBuffer();
       if (view !== current) return;
       let raw;
       try { raw = new TextDecoder('utf-8', {fatal:true}).decode(bytes); }
-      catch { throw new Error('فایل باید متن UTF-8 معتبر باشد.'); }
+      catch { throw new Error('پرونده باید متن UTF-8 معتبر باشد.'); }
       await preview(raw, current);
     });
   };
@@ -213,7 +208,7 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
   function consent(plugin, current) {
     $('plugin-review-title').textContent = 'انتخاب مجوزهای افزونه';
     const details = $('plugin-review-details');
-    details.replaceChildren(element('strong', '', plugin.name), element('bdi', '', plugin.id),
+    details.replaceChildren(userText('strong', plugin.name), element('bdi', '', plugin.id),
       element('span', 'muted', 'نسخهٔ ' + faNumber(plugin.version)),
       element('p', 'micro-note', plugin.description || describeSteps(plugin.steps)));
     warning.textContent = 'فقط ورودی انتخابی شما پردازش می‌شود. با غیرفعال‌سازی یا تغییر نسخه، مجوزها لغو می‌شوند.';
@@ -252,7 +247,7 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
     warning.textContent = 'فقط ورودی انتخابی شما پردازش می‌شود. با غیرفعال‌سازی یا تغییر نسخه، مجوزها لغو می‌شوند.';
     const details = $('plugin-review-details');
     const version = installed === null ? '' : faNumber(installed) + ' ← ';
-    details.replaceChildren(element('strong', '', manifest.name), element('bdi', '', manifest.id),
+    details.replaceChildren(userText('strong', manifest.name), element('bdi', '', manifest.id),
       element('span', 'muted', 'نسخهٔ ' + version + faNumber(manifest.version)));
     const steps = element('ol');
     for (const key of manifest.steps) steps.append(element('li', '', config.steps[key]));
@@ -269,88 +264,40 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
 
   function clearResult() {
     inputVersion++;
-    lastResult = null;
     $('plugin-output').value = '';
     $('plugin-result').hidden = true;
-    $('plugin-reuse').hidden = true;
     $('plugin-copy-status').textContent = '';
     $('plugin-run-error').textContent = '';
   }
   function renderInputLabel() {
-    const label = $('plugin-input-label');
-    const op = $('plugin-operation').value;
-    label.htmlFor = op === 'inspect' ? 'plugin-file' : 'plugin-text';
-    const limit = op === 'inspect' ? config.limits.binary : op === 'decode' ? config.limits.encoded : config.limits.text;
-    label.textContent = (op === 'inspect' ? 'فایل' : 'متن') + ' · حداکثر ' + faNumber(limit) + ' بایت';
-  }
-  function updateOperation() {
-    clearResult();
-    renderInputLabel();
+    $('plugin-input-label').textContent = 'متن · حداکثر ' + faNumber(config.limits.text) + ' بایت';
   }
   function openRunner(plugin) {
-    clearFile($('plugin-file'));
     $('plugin-text').value = '';
     selected = plugin;
     $('plugin-run-title').textContent = plugin.name;
     $('plugin-description').textContent = plugin.description || describeSteps(plugin.steps);
-    const select = $('plugin-operation');
-    select.replaceChildren(...permitted(plugin).map(op => new Option(operations[op], op)));
-    select.hidden = plugin.operations.length === 1;
-    $('plugin-file').hidden = select.value !== 'inspect';
-    $('plugin-text').hidden = select.value === 'inspect';
-    updateOperation();
+    renderInputLabel();
+    clearResult();
     runner.showModal();
   }
-  function formatResult(result) {
-    if ('text' in result) return result.text;
-    const en = getLanguage() === 'en';
-    if ('sha256' in result) return faNumber(result.size) + (en ? ' bytes\n' : ' بایت\n') + result.sha256;
-    const units = en
-      ? {characters:'characters', words:'words', lines:'lines', bytes:'bytes'}
-      : {characters:'نویسه', words:'واژه', lines:'سطر', bytes:'بایت'};
-    return Object.entries(units).map(([field, label]) => faNumber(result[field]) + ' ' + label).join('\n');
-  }
   $('plugin-text').oninput = clearResult;
-  $('plugin-file').onchange = clearResult;
-  $('plugin-operation').onchange = updateOperation;
   $('plugin-run').onclick = event => perform(event.target, 'plugin-run-error', async current => {
     clearResult();
     const version = inputVersion;
-    const body = {id: selected.id, operation: $('plugin-operation').value};
+    const body = {id: selected.id, operation: 'apply', text: $('plugin-text').value};
     try {
-      if (body.operation === 'inspect') {
-        const file = $('plugin-file').files[0];
-        if (!file) throw new Error('یک فایل انتخاب کنید.');
-        if (file.size > config.limits.binary) throw new Error('حجم فایل از سقف افزونه بیشتر است.');
-        body.data = await fileToBase64(file);
-      } else {
-        body.text = $('plugin-text').value;
-        const max = body.operation === 'decode' ? config.limits.encoded : config.limits.text;
-        if (new TextEncoder().encode(body.text).length > max) throw new Error('متن از سقف این عملیات بلندتر است.');
-      }
+      if (new TextEncoder().encode(body.text).length > config.limits.text) throw new Error('متن از سقف این عملیات بلندتر است.');
       if (current !== view || inputVersion !== version) return;
       const result = await request('run', body);
       if (current !== view || inputVersion !== version || !runner.open) return;
-      lastResult = result;
-      $('plugin-output').value = formatResult(result);
-      if (selected.id === 'persian-encoder' && permitted(selected).length === 2) {
-        $('plugin-reuse').hidden = false;
-        $('plugin-reuse').textContent = body.operation === 'encode' ? 'آماده‌سازی برای بازگردانی' : 'آماده‌سازی برای کدگذاری';
-      }
+      $('plugin-output').value = result.text;
       $('plugin-result').hidden = false;
       $('plugin-output').focus();
     } catch (error) {
       if (version === inputVersion) throw error;
     }
   });
-  $('plugin-reuse').onclick = () => {
-    if ($('plugin-result').hidden || $('plugin-reuse').hidden || selected?.id !== 'persian-encoder') return;
-    $('plugin-text').value = $('plugin-output').value;
-    const operation = $('plugin-operation');
-    operation.value = operation.value === 'encode' ? 'decode' : 'encode';
-    updateOperation();
-    $('plugin-run').focus();
-  };
   $('plugin-copy').onclick = async () => {
     const version = inputVersion;
     try {
@@ -381,7 +328,6 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
     if (runner.open) return;
     selected = null;
     clearResult();
-    clearFile($('plugin-file'));
     $('plugin-text').value = '';
   };
 
@@ -414,10 +360,7 @@ export function createPluginPanel({api, searchKey, clearFile, errorText, askConf
   function refreshLanguage() {
     if (!view) return;
     render();
-    if (runner.open && config) {
-      renderInputLabel();
-      if (lastResult && !('text' in lastResult)) $('plugin-output').value = formatResult(lastResult);
-    }
+    if (runner.open && config) renderInputLabel();
   }
 
   return {setPage, refreshLanguage};

@@ -34,6 +34,7 @@ class KelidHTTPServer(ThreadingHTTPServer):
         self.service = service  # registry-backed, locked fallback for old local clients
         self.token = token
         self.web_root = Path(__file__).parent / "web"
+        self.language_path = service.store.root / "web-language"
         self.manager = SessionManager(service, idle_seconds)
         self.transfer_lock = threading.Lock()
         self.audit = self.manager.audit
@@ -203,6 +204,10 @@ class KelidHandler(BaseHTTPRequestHandler):
         limit = 64 * 1024 if path == "/api/large/start" else MAX_REQUEST
         if plugin_request:
             limit = plugins.MAX_REQUEST if path == "/api/plugins/run" else 64 * 1024
+        if path.startswith("/api/tools/"):
+            limit = 16 * 1024 * 1024 if path == "/api/tools/export" else 4 * 1024 * 1024
+        if path == "/api/preferences/language":
+            limit = 64
         raw_len = self.headers.get("Content-Length", "0")
         try:
             length = int(raw_len)
@@ -286,11 +291,20 @@ class KelidHandler(BaseHTTPRequestHandler):
         if path == "/":
             index = (self.server.web_root / "index.html").read_text("utf-8")
             index = index.replace("__KELID_TOKEN__", self.server.token)
+            # The loopback port can change on every launch. Remember the choice
+            # per data directory, even before there is an account to unlock.
+            try:
+                with self.server.language_path.open("rb") as stream:
+                    saved = stream.read(3)
+            except OSError:
+                saved = b""
+            language = saved.decode("ascii") if saved in (b"fa", b"en") else ""
+            index = index.replace("__KELID_LANGUAGE__", language)
             self._send(200, index.encode("utf-8"), "text/html; charset=utf-8")
             return
         if path.startswith("/static/"):
             name = path.removeprefix("/static/")
-            if name not in {"app.js", "appearance.js", "i18n.js", "plugins.js", "sessions.js", "large.js", "style.css"}:
+            if name not in {"app.js", "appearance.js", "guide.js", "i18n.js", "plugins.js", "sessions.js", "large.js", "style.css"}:
                 self._json(404, {"error": "فایل پیدا نشد."})
                 return
             file_path = self.server.web_root / name
@@ -299,14 +313,14 @@ class KelidHandler(BaseHTTPRequestHandler):
             return
         if path.startswith("/help/"):
             name = path.removeprefix("/help/")
-            if not name.endswith(".html") or "/" in name or ".." in name:
+            if not name.endswith(".md") or not name.removeprefix("en/")[:-3].isalpha():
                 self._json(404, {"error": "راهنما پیدا نشد."})
                 return
             file_path = self.server.web_root / "help" / name
             if not file_path.is_file():
                 self._json(404, {"error": "راهنما پیدا نشد."})
                 return
-            self._send(200, file_path.read_bytes(), "text/html; charset=utf-8")
+            self._send(200, file_path.read_bytes(), "text/markdown; charset=utf-8")
             return
         if not self._authorize():
             return
@@ -394,6 +408,12 @@ class KelidHandler(BaseHTTPRequestHandler):
                 self._large(path, session_id)
                 return
             body = self._body(path)
+            if path == "/api/preferences/language":
+                if body not in ({"language": "fa"}, {"language": "en"}):
+                    raise ValueError("زبان برگزیده شناخته نشد.")
+                _atomic_write(self.server.language_path, body["language"].encode("ascii"))
+                self._json(200, body)
+                return
             operation_labels = {
                 "/api/encrypt/message": "رمزنگاری پیام",
                 "/api/encrypt/files": "رمزنگاری پرونده‌ها",
@@ -469,6 +489,8 @@ class KelidHandler(BaseHTTPRequestHandler):
             return "plugins"
         if value == "large":
             return "files"
+        if value == "tools":
+            return "tools"
         return {"accounts": "home", "sessions": "home", "keysets": "keys", "contacts": "contacts", "groups": "groups", "encrypt": "files", "decrypt": "decrypt", "backup": "backup", "password": "backup", "audit": "audit"}.get(value, "system")
 
     @staticmethod
@@ -488,6 +510,8 @@ class KelidHandler(BaseHTTPRequestHandler):
     def _dispatch(self, path: str, body: dict[str, Any], service: KelidService) -> dict[str, Any]:
         if path.startswith("/api/plugins/"):
             return service.plugin_request(path.removeprefix("/api/plugins/"), body)
+        if path.startswith("/api/tools/"):
+            return service.tools_request(path.removeprefix("/api/tools/"), body)
         if path == "/api/sessions/list":
             return {"sessions": self.server.manager.active_sessions(self.headers.get("X-Kelid-Session", ""))}
         if path == "/api/sessions/lock":
@@ -565,6 +589,7 @@ class KelidHandler(BaseHTTPRequestHandler):
                 sign_message=bool(body.get("sign")), signer_keyset_uuid=body.get("signer_uuid"),
                 include_self=bool(body.get("include_self")), public_note=body.get("public_note", ""),
                 private_notes=body.get("private_notes", []),
+                encoding=body.get("encoding", "persian"),
             )
         if path == "/api/encrypt/files":
             if len(body.get("items", [])) > 256:

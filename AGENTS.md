@@ -1,6 +1,6 @@
 # Coding Assistant Rules for Abinot Kelid
 
-**Creators:** اَبینوت و fenrosys · **Current versions:** localhost web/CLI `0.5.0`, Qt desktop `0.6.0`
+**Creators:** اَبینوت و fenrosys · **Current versions:** localhost web/CLI `1.1.0`, Qt desktop `1.1.0`
 
 🇺🇸 American English (current) · [🇮🇷 فارسی](AGENTS.fa.md)
 
@@ -25,13 +25,15 @@ Before making any change, read `README.md`, `SECURITY.md`, and the documents in 
 
 ## Current state
 
-- Current versions: localhost web/CLI `0.5.0` (`src/kelid/__init__.py`) and Qt desktop `0.6.0` (`src/kelid_qt/__init__.py`); `pyproject.toml` / latest release is `0.6.0`. Both editions live on `main`. Versioning contract: `اسناد/فلسفه-و-نسخه‌بندی.md` / `docs/en/philosophy-and-versioning.md`.
+- Current versions: localhost web/CLI `1.1.0` (`src/kelid/__init__.py`) and Qt desktop `1.1.0` (`src/kelid_qt/__init__.py`); `pyproject.toml` / latest release is `1.1.0`. Both editions live on `main`. Versioning contract: `اسناد/فلسفه-و-نسخه‌بندی.md` / `docs/en/philosophy-and-versioning.md`.
 - Web gateway (`kelid serve`) runs on `127.0.0.1`; CLI `kelid`; optional native Qt desktop edition `kelid-qt` (PySide6) talks directly to `KelidService` and does not open the local HTTP server.
 - Each service instance/session has one open account; concurrent sessions live in `sessions.py`. Vault edits, exports, and account changes use atomic writes and crash-recovery notes.
 - Key rotation keeps the previous generation with the `historical` marker. The base transition statement uses version 1; readers accept v1/v2.
 - Message and file packets use `.kelid`; other kinds still have separate extensions/legacy compatibility.
 - Searchable per-account event report, session lock/expiry, measured process-load chart, plugin runtime with per-operation grants, and large-file chunking are implemented as documented in `اسناد/نمای-فنی.md`.
-- Tests currently include 194 automated tests (`tests/`, including headless `tests/test_qt.py`) and KLP draft.1 vectors 7/7 OK; see `اسناد/آزمون-پذیرش.md`.
+- Bilingual welcome, seven-step tour, shared Persian/English in-app Markdown guides and direction-aware sidebar labels.
+- Three short-message encodings, copy and five save formats, core text and hash tools, and reading legacy armor.
+- Tests currently include 207 automated tests (`tests/`, including headless `tests/test_qt.py`) and KLP draft.1 vectors 7/7 OK; see `اسناد/آزمون-پذیرش.md`.
 - Remaining future work: independent security audit, platform installers/packaging, richer cross-device identity/transition workflow, and roadmap items marked planned.
 
 ## Qt desktop rules
@@ -39,7 +41,7 @@ Before making any change, read `README.md`, `SECURITY.md`, and the documents in 
 - Qt code lives under `src/kelid_qt/`; it must use `KelidService` directly and must not start or depend on the localhost HTTP gateway or `api.token`.
 - Parity source of truth is `src/kelid/web/` (`style.css`, `index.html`, `app.js`, `large.js`, `i18n.js`). Reuse the CSS tokens, SVG icons, and Persian/English phrases.
 - Qt tests must remain headless-safe (`QT_QPA_PLATFORM=offscreen`) and skippable when PySide6 is absent.
-- Qt reports its own version from `kelid_qt.__version__` (`0.6.0`) and shares `~/.kelid` or `--data-dir`; web/CLI report `kelid.__version__` (`0.5.0`).
+- Qt reports its own version from `kelid_qt.__version__` (`1.1.0`) and shares `~/.kelid` or `--data-dir`; web/CLI report `kelid.__version__` (`1.1.0`).
 - If PySide6 is not installed, web and CLI functionality must remain unaffected.
 
 ## Language and identifiers

@@ -119,7 +119,7 @@ Skill maintenance rules:
 - Every six months or before a major release, check broken `docs/en/` links and complete missing translations.
 - After any security review or major change, review AI context and this document.
 - Update test counts and commands in docs when tests move.
-- If the license discrepancy (`pyproject.toml` vs `LICENSE`) is resolved, update ownership/license docs and READMEs at the same time.
+- Check `GPL-3.0-only` in the built package against `LICENSE`, ownership notes and both READMEs.
 
 ---
 

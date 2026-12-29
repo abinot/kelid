@@ -75,13 +75,13 @@ class DecryptPage(PageBase):
     def _build(self) -> None:
         tr = self.tr
         self.body.addLayout(section_intro(
-            "", "", tr("یک فایل انتخاب کنید یا متن پیام را بچسبانید. پیش از رمزگشایی می‌توانید امضا را بررسی کنید."),
+            "", "", tr("یک پرونده انتخاب کنید یا نوشتهٔ پیام را بچسبانید. پیش از رمزگشایی می‌توانید امضا را بررسی کنید."),
         ))
         card = Card()
-        card.body.addWidget(label(tr("فایل رمزنگاری‌شده"), "label"))
+        card.body.addWidget(label(tr("پروندهٔ رمزشده"), "label"))
         picker, self.file_path_edit, _ = file_picker_row(
-            caption=tr("انتخاب فایل"),
-            filters="Kelid (*.kelid *.kbackup *.kkey *.kpub *.kstatement);;All files (*)",
+            caption=tr("گزینش پرونده"),
+            filters="Kelid (*.kelid *.txt *.md *.html *.pdf *.asc *.kbackup *.kkey *.kpub *.kstatement);;All files (*)",
             on_selected=self._file_selected,
             tr=tr,
         )
@@ -91,10 +91,10 @@ class DecryptPage(PageBase):
         divider_row.addWidget(label(tr("یا"), "muted"))
         divider_row.addWidget(Divider(), 1)
         card.body.addLayout(divider_row)
-        card.body.addWidget(label(tr("متن پیام رمزنگاری‌شده"), "label"))
+        card.body.addWidget(label(tr("نوشتهٔ رمزشده"), "label"))
         self.armor_text = QPlainTextEdit()
         self.armor_text.setPlaceholderText(tr("پیام رمزنگاری‌شده را اینجا بچسبانید…"))
-        self.armor_text.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self.armor_text.setProperty("mono", True)
         self.armor_text.setFixedHeight(108)
         self.armor_text.textChanged.connect(self._text_changed)
         card.body.addWidget(self.armor_text)
@@ -124,7 +124,7 @@ class DecryptPage(PageBase):
 
         # Large folder restore
         large_card = Card()
-        self.large_button = button(tr("باز کردن پوشهٔ فایل بزرگ"), "outline")
+        self.large_button = button(tr("باز کردن پوشهٔ پروندهٔ بزرگ"), "outline")
         self.large_button.clicked.connect(self._decrypt_large)
         large_card.body.addWidget(self.large_button)
         large_card.body.addWidget(label(
@@ -176,9 +176,9 @@ class DecryptPage(PageBase):
         message_layout.setContentsMargins(0, 0, 0, 0)
         message_layout.setSpacing(5)
         message_header = QHBoxLayout()
-        message_header.addWidget(label(tr("متن پیام"), "label"))
+        message_header.addWidget(label(tr("نوشتهٔ پیام"), "label"))
         message_header.addStretch(1)
-        self.copy_message_button = button(tr("کپی متن"), "outline", small=True, icon_name="i-copy")
+        self.copy_message_button = button(tr("رونوشت نوشته"), "outline", small=True, icon_name="i-copy")
         self.copy_message_button.clicked.connect(self._copy_decrypted)
         message_header.addWidget(self.copy_message_button)
         message_layout.addLayout(message_header)
@@ -199,7 +199,7 @@ class DecryptPage(PageBase):
         self.files_layout.setContentsMargins(0, 0, 0, 0)
         self.files_layout.setSpacing(8)
         self.output_card.body.addWidget(self.files_host)
-        self.save_zip_button = button(tr("بازیابی همهٔ فایل‌ها و پوشه‌ها در یک فایل زیپ"), "outline")
+        self.save_zip_button = button(tr("بازیابی همهٔ پرونده‌ها و پوشه‌ها در یک پرونده زیپ"), "outline")
         self.save_zip_button.clicked.connect(self._save_zip)
         self.save_zip_button.hide()
         self.output_card.body.addWidget(self.save_zip_button, 0, Qt.AlignmentFlag.AlignLeft if not tr.is_rtl else Qt.AlignmentFlag.AlignRight)
@@ -259,14 +259,14 @@ class DecryptPage(PageBase):
             return self.selected_file.read_bytes()
         text = self.armor_text.toPlainText().strip()
         if not text:
-            raise ValueError(self.tr("فایل یا متن رمزنگاری‌شده را انتخاب کنید."))
+            raise ValueError(self.tr("پرونده یا نوشتهٔ رمزشده را انتخاب کنید."))
         if text.startswith("-----") or text.endswith("-----"):
             return text.encode("utf-8")
         compact = re.sub(r"\s+", "", text)
         try:
             return base64.b64decode(compact, validate=True)
         except Exception:
-            raise ValueError(self.tr("متن پیام رمزنگاری‌شده معتبر نیست. پیام کامل را دوباره بچسبانید.")) from None
+            raise ValueError(self.tr("نوشتهٔ رمزشده معتبر نیست. پیام کامل را دوباره بچسبانید.")) from None
 
     def _inspect(self) -> None:
         self.error.hide()
@@ -293,7 +293,7 @@ class DecryptPage(PageBase):
                 # Recolor the value side; simple and readable.
             self.inspect_layout.addWidget(info_row(name, value, mono=(name == self.tr("اثر انگشت کلید امضا") or name == self.tr("قالب"))))
         if result.get("public_note"):
-            self.inspect_layout.addWidget(PanelBox(f"{self.tr('یادداشت عمومی')}: {result['public_note']}", kind="info"))
+            self.inspect_layout.addWidget(PanelBox(f"{self.tr('یادداشت همگانی')}: {result['public_note']}", kind="info"))
 
     def _decrypt(self) -> None:
         self.error.hide()
@@ -330,7 +330,7 @@ class DecryptPage(PageBase):
         repolish(self.sig_tag)
         # Public note
         if result.get("public_note"):
-            self.public_note_frame.label.setText(f"{tr('یادداشت عمومی (پیش از رمزگشایی قابل‌خواندن بود)')}: {result['public_note']}")
+            self.public_note_frame.label.setText(f"{tr('یادداشت همگانی (پیش از رمزگشایی قابل‌خواندن بود)')}: {result['public_note']}")
             self.public_note_frame.show()
         else:
             self.public_note_frame.hide()
@@ -409,7 +409,7 @@ class DecryptPage(PageBase):
         text = self.message_view.toPlainText()
         if text:
             QApplication.clipboard().setText(text)
-            self.ctx.toast(self.tr("متن پیام کپی شد."), "success")
+            self.ctx.toast(self.tr("نوشتهٔ پیام کپی شد."), "success")
 
     def _save_file(self, item: dict[str, Any]) -> None:
         data = item.get("data")
@@ -449,7 +449,7 @@ class DecryptPage(PageBase):
         self.large_progress.show()
         self.large_cancel_button.show()
         self.large_cancel = False
-        folder = QFileDialog.getExistingDirectory(self, self.tr("باز کردن پوشهٔ فایل بزرگ"))
+        folder = QFileDialog.getExistingDirectory(self, self.tr("باز کردن پوشهٔ پروندهٔ بزرگ"))
         if not folder:
             self.large_box.hide()
             return
@@ -480,7 +480,7 @@ class DecryptPage(PageBase):
             if output.parent == folder_path.absolute() or folder_path.absolute() in output.parents:
                 raise TransferError(self.tr("مقصد را بیرون از پوشهٔ بخش‌ها انتخاب کنید."))
             if output.exists() or output.is_symlink():
-                raise TransferError(self.tr("فایل خروجی از پیش وجود دارد."))
+                raise TransferError(self.tr("پروندهٔ خروجی از پیش وجود دارد."))
             output.parent.mkdir(parents=True, exist_ok=True)
             fd, temporary = tempfile.mkstemp(prefix=".kelid-large-", dir=output.parent)
             temp_path = Path(temporary)
@@ -503,19 +503,19 @@ class DecryptPage(PageBase):
             try:
                 os.link(temp_path, output)
             except FileExistsError as exc:
-                raise TransferError(self.tr("فایل خروجی از پیش وجود دارد.")) from exc
+                raise TransferError(self.tr("پروندهٔ خروجی از پیش وجود دارد.")) from exc
             temp_path.unlink(missing_ok=True)
             temp_path = None
             self.ctx.record_success("api.large.finish", "decrypt")
             self.large_progress.setValue(100)
             elapsed = timer.elapsed() / 1000
             self.large_status.setText(
-                self.tr("فایل ⁨{name}⁩ بازیابی و بازخوانی شد. {bytes} بایت",
+                self.tr("پرونده ⁨{name}⁩ بازیابی و بازخوانی شد. {bytes} بایت",
                         name=output.name, bytes=self.tr.number(reader.size))
                 + f" ({self.tr.number(elapsed, 2)} {self.tr('ثانیه')})"
             )
             self.password.clear()
-            self.ctx.toast(self.tr("فایل بزرگ بازیابی و بازخوانی شد."), "success")
+            self.ctx.toast(self.tr("پروندهٔ بزرگ بازیابی و بازخوانی شد."), "success")
         except Exception as exc:
             if temp_path is not None:
                 temp_path.unlink(missing_ok=True)
@@ -634,13 +634,13 @@ class KeysPage(PageBase):
         transfer_card.body.addWidget(self.export_private_button)
         transfer_card.body.addWidget(Divider())
         transfer_card.body.addWidget(label(tr("کلید عمومی"), "label"))
-        transfer_card.body.addWidget(label(tr("فقط هنگام اشتراک‌گذاری، کلید عمومی به‌صورت فایل خوانا صادر می‌شود. در خزانهٔ محلی نیز کلید عمومی رمزنگاری‌شده باقی می‌ماند."), "micro", wrap=True))
+        transfer_card.body.addWidget(label(tr("فقط هنگام اشتراک‌گذاری، کلید عمومی به‌صورت پرونده خوانا صادر می‌شود. در خزانهٔ محلی نیز کلید عمومی رمزنگاری‌شده باقی می‌ماند."), "micro", wrap=True))
         self.export_public_button = button(tr("خروجی کلید عمومی"), "outline")
         self.export_public_button.clicked.connect(self._export_public_selected)
         transfer_card.body.addWidget(self.export_public_button)
         transfer_card.body.addWidget(Divider())
         transfer_card.body.addWidget(label(tr("بیانیهٔ انتقال هویت به کلید تازه"), "label"))
-        transfer_card.body.addWidget(PanelBox(tr("این فایل عمداً دو کلید عمومی را به یک هویت پیوند می‌دهد. فقط وقتی صادرش کنید که واقعاً می‌خواهید دیگران بدانند کلید جدید ادامهٔ همان هویت قبلی است."), kind="warning"))
+        transfer_card.body.addWidget(PanelBox(tr("این پرونده عمداً دو کلید عمومی را به یک هویت پیوند می‌دهد. فقط وقتی صادرش کنید که واقعاً می‌خواهید دیگران بدانند کلید جدید ادامهٔ همان هویت قبلی است."), kind="warning"))
         transfer_card.body.addWidget(label(tr("کلید قدیمی"), "label"))
         self.transition_old = QComboBox()
         transfer_card.body.addWidget(self.transition_old)
@@ -658,7 +658,7 @@ class KeysPage(PageBase):
         transfer_card.body.addWidget(Divider())
         transfer_card.body.addWidget(label(tr("بررسی بیانیهٔ انتقال دریافتی"), "label"))
         verify_picker, self.transition_file_edit, _ = file_picker_row(
-            caption=tr("انتخاب فایل"),
+            caption=tr("گزینش پرونده"),
             filters="Kelid (*.kelid *.kstatement);;JSON (*.json);;All files (*)",
             tr=tr,
         )
@@ -675,14 +675,14 @@ class KeysPage(PageBase):
         transfer_card.body.addWidget(self.transition_result)
         transfer_card.body.addWidget(Divider())
         transfer_card.body.addWidget(label(tr("واردکردن دسته‌کلید رمزنگاری‌شده"), "label"))
-        transfer_card.body.addWidget(PanelBox(tr("واردکردن فایل دسته‌کلید خصوصی کلیدهای قبلی را حفظ می‌کند و هویت رمزنگاری‌شدهٔ تازه نمی‌سازد؛ شناسهٔ یکتا جدید فقط شناسهٔ محلی است. برای هویت کاملاً مستقل، دسته‌کلید تازه تولید کنید."), kind="warning"))
+        transfer_card.body.addWidget(PanelBox(tr("واردکردن پرونده دسته‌کلید خصوصی کلیدهای قبلی را حفظ می‌کند و هویت رمزنگاری‌شدهٔ تازه نمی‌سازد؛ شناسهٔ یکتا جدید فقط شناسهٔ محلی است. برای هویت کاملاً مستقل، دسته‌کلید تازه تولید کنید."), kind="warning"))
         import_picker, self.import_file_edit, _ = file_picker_row(
-            caption=tr("انتخاب فایل"),
+            caption=tr("گزینش پرونده"),
             filters="Kelid (*.kelid *.kkey);;All files (*)",
             tr=tr,
         )
         transfer_card.body.addWidget(import_picker)
-        transfer_card.body.addWidget(label(tr("گذرواژهٔ فایل کلید"), "label"))
+        transfer_card.body.addWidget(label(tr("گذرواژهٔ پروندهٔ کلید"), "label"))
         self.import_password = PasswordInput(tr=self.tr)
         transfer_card.body.addWidget(self.import_password)
         transfer_card.body.addWidget(label(tr("نام یادآور تازه"), "label"))
@@ -896,7 +896,7 @@ class KeysPage(PageBase):
         if dialog.exec() != dialog.DialogCode.Accepted or "bytes" not in result_data:
             return
         default_name = f"{key['reminder']}-private.kelid" if private_key else f"{state.get('active_account_reminder', 'account')}-backup.kelid"
-        picked, _ = QFileDialog.getSaveFileName(self, self.tr("ذخیرهٔ فایل"), default_name, "Kelid (*.kelid);;All files (*)")
+        picked, _ = QFileDialog.getSaveFileName(self, self.tr("ذخیرهٔ پرونده"), default_name, "Kelid (*.kelid);;All files (*)")
         if not picked:
             return
         try:
@@ -922,7 +922,7 @@ class KeysPage(PageBase):
             data = self.ctx.service.export_key_transition(old_id, new_id, self.transition_reason.text())
         except Exception as exc:
             self.ctx.toast(self.tr(str(exc)), "error"); return
-        picked, _ = QFileDialog.getSaveFileName(self, self.tr("ذخیرهٔ فایل"), "key-transition.kelid", "Kelid (*.kelid);;All files (*)")
+        picked, _ = QFileDialog.getSaveFileName(self, self.tr("ذخیرهٔ پرونده"), "key-transition.kelid", "Kelid (*.kelid);;All files (*)")
         if not picked:
             return
         try:
@@ -1007,7 +1007,7 @@ class ContactsPage(PageBase):
         tr = self.tr
         self.body.addLayout(section_intro(
             tr("کلیدهای همگانی مخاطبان"), tr("کلید عمومی مخاطب را وارد کنید."),
-            tr("برای ارتباط یک‌به‌یک یا گروهی، هر فرد فایل .kelid خود را از راهی امن به دیگران می‌دهد. فایل عمومی شامل نام، شناسهٔ یکتا یا یادآور نیست."),
+            tr("برای ارتباط یک‌به‌یک یا گروهی، هر فرد پرونده .kelid خود را از راهی امن به دیگران می‌دهد. پرونده عمومی شامل نام، شناسهٔ یکتا یا یادآور نیست."),
         ))
         grid = QHBoxLayout()
         grid.setSpacing(16)
@@ -1021,9 +1021,9 @@ class ContactsPage(PageBase):
         self.contact_description.setPlaceholderText(tr("اختیاری؛ چیزی درباره هویت واقعی ننویسید"))
         add_card.body.addWidget(label(tr("توضیحات محلی"), "label"))
         add_card.body.addWidget(self.contact_description)
-        add_card.body.addWidget(label(tr("فایل کلید عمومی"), "label"))
+        add_card.body.addWidget(label(tr("پروندهٔ کلید عمومی"), "label"))
         picker, self.contact_file_edit, _ = file_picker_row(
-            caption=tr("انتخاب فایل"), filters="Kelid (*.kelid *.kpub);;JSON (*.json);;All files (*)", tr=tr,
+            caption=tr("گزینش پرونده"), filters="Kelid (*.kelid *.kpub);;JSON (*.json);;All files (*)", tr=tr,
         )
         add_card.body.addWidget(picker)
         add_card.body.addWidget(PanelBox(tr("نام محلی فقط در این حساب نمایش داده می‌شود. در پیام رمزنگاری‌شده به مخاطب یا سرور منتقل نمی‌شود."), kind="warning"))
@@ -1033,7 +1033,7 @@ class ContactsPage(PageBase):
         grid.addWidget(add_card, 1)
         share_card = Card()
         share_card.body.addLayout(card_heading(tr("اشتراک کلید عمومی شما"), tr("هم‌رسانی کلید همگانی")))
-        share_card.body.addWidget(label(tr("یک دسته‌کلید را انتخاب کنید و فایل .kelid را برای مخاطب بفرستید. این فایل عمداً عمومی است و شامل کلید خصوصی یا نام یادآور نیست."), "muted", wrap=True))
+        share_card.body.addWidget(label(tr("یک دسته‌کلید را انتخاب کنید و پرونده .kelid را برای مخاطب بفرستید. این پرونده عمداً عمومی است و شامل کلید خصوصی یا نام یادآور نیست."), "muted", wrap=True))
         share_card.body.addWidget(label(tr("دسته‌کلید"), "label"))
         self.share_select = QComboBox()
         share_card.body.addWidget(self.share_select)
@@ -1151,7 +1151,7 @@ class ContactsPage(PageBase):
     def _import_contact(self) -> None:
         path_text = self.contact_file_edit.text().strip()
         if not path_text:
-            self.ctx.toast(self.tr("فایل کلید عمومی را انتخاب کنید."), "error"); return
+            self.ctx.toast(self.tr("پروندهٔ کلید عمومی را انتخاب کنید."), "error"); return
         try:
             raw = Path(path_text).read_bytes()
             state = self.ctx.service.add_contact(self.contact_reminder.text(), raw, self.contact_description.text())
@@ -1228,7 +1228,7 @@ class GroupsPage(PageBase):
         self.body.addLayout(section_intro(
             tr("رمزنگاری چندگیرنده‌ای (MULTI-RECIPIENT ENCRYPTION)"), tr("یک بسته برای چند گیرنده."),
             tr("هر عضو گروه با کلید خصوصی خودش همان بسته را باز می‌کند. نام، شناسه و تعداد گیرندگان از هدر بیرونی قابل‌استخراج نیست."),
-            tr("تعداد جایگاه‌های رمزنگاری‌شده ثابت است، اما اندازهٔ فایل و الگوی ارسال ممکن است همچنان اطلاعات جانبی افشا کند."),
+            tr("تعداد جایگاه‌های رمزنگاری‌شده ثابت است، اما اندازهٔ پرونده و الگوی ارسال ممکن است همچنان اطلاعات جانبی افشا کند."),
         ))
         grid = QHBoxLayout()
         grid.setSpacing(16)
@@ -1250,7 +1250,7 @@ class GroupsPage(PageBase):
         grid.addWidget(create_card, 1)
         info_card = Card()
         info_card.body.addLayout(card_heading(tr("محرمانگی گیرندگان"), tr("روش کار")))
-        info_card.body.addWidget(label(tr("در قالب فعلی، هفت جایگاه هم‌اندازه برای کلیدهای RSA وجود دارد. جایگاه‌های خالی با دادهٔ تصادفی پر می‌شوند؛ گیرنده‌ها شناسه یا نام یکدیگر را در فایل نمی‌بینند."), "muted", wrap=True))
+        info_card.body.addWidget(label(tr("در قالب فعلی، هفت جایگاه هم‌اندازه برای کلیدهای RSA وجود دارد. جایگاه‌های خالی با دادهٔ تصادفی پر می‌شوند؛ گیرنده‌ها شناسه یا نام یکدیگر را در پرونده نمی‌بینند."), "muted", wrap=True))
         info_card.body.addWidget(label(tr("برای رمزگشایی گروهی، بسته را هر عضو دریافت می‌کند و با خزانهٔ خودش باز می‌کند. این نسخه هماهنگ‌سازی، مدیریت عضویت یا پیام‌رسان داخلی ندارد."), "muted", wrap=True))
         grid.addWidget(info_card, 1)
         self.body.addLayout(grid)

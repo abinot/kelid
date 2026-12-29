@@ -12,7 +12,7 @@ def test_cli_encode_and_decode_persian_base42(monkeypatch, capsys):
     main()
     encoded = capsys.readouterr().out
     assert encoded
-    assert all("ا" <= char <= "ی" or "۰" <= char <= "۹" for char in encoded)
+    assert all(len(char) == 1 and ("ا" <= char <= "ی" or "۰" <= char <= "۹") for char in encoded.split(" "))
 
     monkeypatch.setattr(sys, "argv", ["kelid", "decode-persian"])
     monkeypatch.setattr(sys, "stdin", __import__("io").StringIO(encoded))

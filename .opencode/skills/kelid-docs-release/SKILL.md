@@ -22,10 +22,10 @@ Use this skill for documentation changes, release notes, version bumps, roadmap 
 
 Follow `اسناد/فلسفه-و-نسخه‌بندی.md` and `docs/en/philosophy-and-versioning.md`:
 
-- `MAJOR.MINOR.PATCH`; localhost web/CLI version `0.5.0` lives in `src/kelid/__init__.py`, Qt version `0.6.0` lives in `src/kelid_qt/__init__.py`, and `pyproject.toml` / latest release is `0.6.0`. Both editions are developed on `main`.
+- `MAJOR.MINOR.PATCH`; localhost web/CLI version `1.1.0` lives in `src/kelid/__init__.py`, Qt version `1.1.0` lives in `src/kelid_qt/__init__.py`, and `pyproject.toml` / latest release is `1.1.0`. Both editions are developed on `main`.
 - Pre-1.0 breaking changes require explicit changelog, migration guidance, compatibility tests, and README warning.
 - Formats/protocols have independent versions; do not conflate them with the app version.
-- `kelid` reports `kelid.__version__` (`0.5.0`); `kelid-qt` reports `kelid_qt.__version__` (`0.6.0`).
+- `kelid` reports `kelid.__version__` (`1.1.0`); `kelid-qt` reports `kelid_qt.__version__` (`1.1.0`).
 
 ## Installation documentation checklist
 
@@ -38,6 +38,8 @@ Follow `اسناد/فلسفه-و-نسخه‌بندی.md` and `docs/en/philosophy
 
 1. Read `README.md`, `AGENTS.md`/`AGENTS.fa.md`, and the docs being changed.
 2. Check all links and counterparts; fill missing English counterparts where practical.
+   - Keep both sets of bundled Markdown guides in sync. Each level-two heading in `start.md` starts a tour step in both editions.
+   - Check the built wheel for `GPL-3.0-only`, both licenses, the bundled font, and both languages of the guide before updating checksums.
 3. Update tables and indexes in READMEs (`docs/en/` links must exist).
 4. Run Markdown/link sanity checks (file existence, script syntax with `bash -n`).
 5. For releases: run all tests and KLP vectors, record actual results, update changelogs/roadmap, check version consistency.

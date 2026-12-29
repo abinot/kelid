@@ -21,8 +21,8 @@ SUPPORTED_VERSIONS = {1, 2}
 FORMAT_VERSION = 2
 MAX_HEADER = 16 * 1024
 
-# فراداده (faradade) همان metadata است: دادهٔ ساختاریِ پیش از بار اصلی پرونده.
-# Faradade is the Persian transliteration of metadata: structural fields before the payload.
+# فراداده (faradadeh) ساختار پرونده را می‌شناساند. کلید «faradade» از نگارش یک پایدار است.
+# Faradadeh means metadata; keep the published wire key “faradade” for v1 and v2.
 _FILE_TYPE_LABELS = {
     "PUBLIC_KEY": "کلید_عمومی",
     "PRIVATE_KEY": "کلید_خصوصی",
@@ -76,7 +76,7 @@ def pack_file(file_type: str, payload: bytes, *, application_version: str = __ve
     if not isinstance(payload, bytes) or not payload:
         raise KelidFileError("محتوای پروندهٔ اَبینوت خالی یا نادرست است.")
     # The outer JSON is intentionally a Persian-keyed structural block.
-    faradade = {
+    faradadeh = {
         "شناسه": "KELID-FILE",
         "نسخه": FORMAT_VERSION,
         "گونه": _FILE_TYPE_LABELS[file_type],
@@ -84,7 +84,7 @@ def pack_file(file_type: str, payload: bytes, *, application_version: str = __ve
         "نسخه_اَبینوت": application_version,
         "زمان_ساخت": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
-    header = json.dumps({"faradade": faradade}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    header = json.dumps({"faradade": faradadeh}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     if len(header) > MAX_HEADER:
         raise KelidFileError("سرآیند پرونده بیش از اندازه است.")
     return MAGIC + struct.pack(">I", len(header)) + header + payload
@@ -112,13 +112,13 @@ def unpack_file(blob: bytes, *, expected_type: str | None = None) -> tuple[bytes
         outer = json.loads(blob[offset:offset + header_size].decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
         raise KelidFileError("فرادادهٔ پرونده خوانا نیست.") from exc
-    faradade = outer.get("faradade") if isinstance(outer, dict) else None
-    if not isinstance(faradade, dict) or faradade.get("شناسه") != "KELID-FILE":
+    faradadeh = outer.get("faradade") if isinstance(outer, dict) else None
+    if not isinstance(faradadeh, dict) or faradadeh.get("شناسه") != "KELID-FILE":
         raise KelidFileError("شناسهٔ درونی پرونده نادرست است.")
-    version = faradade.get("نسخه")
+    version = faradadeh.get("نسخه")
     if type(version) is not int or version != magic_version or version not in SUPPORTED_VERSIONS:
         raise KelidFileError("نسخهٔ سرآیند با شناسهٔ درونی پرونده سازگار نیست.")
-    label = faradade.get("گونه")
+    label = faradadeh.get("گونه")
     file_type = _LABEL_TO_FILE_TYPE.get(label) if isinstance(label, str) else None
     if file_type not in FILE_TYPES:
         raise KelidFileError("گونهٔ درونی پرونده شناخته‌شده نیست.")
@@ -129,7 +129,7 @@ def unpack_file(blob: bytes, *, expected_type: str | None = None) -> tuple[bytes
         "format": "KELID-FILE",
         "version": version,
         "file_type": file_type,
-        "application_version": faradade.get("نسخه_اَبینوت"),
-        "created_at": faradade.get("زمان_ساخت"),
+        "application_version": faradadeh.get("نسخه_اَبینوت"),
+        "created_at": faradadeh.get("زمان_ساخت"),
     }
     return blob[offset + header_size:], normalized

@@ -29,6 +29,27 @@ def test_local_api_requires_token_and_password_is_post_only(tmp_path):
         with urlopen(request, timeout=3) as response:
             assert json.loads(response.read())["state"]["unlocked"] is False
 
+        # The welcome runs before unlock. Only a gateway-authorized language
+        # choice may persist, even when the next launch uses another port.
+        language_url = root + "/api/preferences/language"
+        for headers, body, code in [({}, {"language": "en"}, 403),
+                                    ({"X-Kelid-Token": token}, {"language": "unknown"}, 400)]:
+            with pytest.raises(HTTPError) as exc:
+                urlopen(Request(language_url, data=json.dumps(body).encode(), headers=headers), timeout=3)
+            assert exc.value.code == code
+        assert not server.language_path.exists()
+        with urlopen(Request(language_url, data=b'{"language":"en"}', headers={"X-Kelid-Token": token}), timeout=3):
+            assert server.language_path.read_bytes() == b"en"
+        with KelidHTTPServer(("127.0.0.1", 0), KelidService(tmp_path), "second-token") as second:
+            other = threading.Thread(target=second.serve_forever, daemon=True)
+            other.start()
+            try:
+                with urlopen(f"http://127.0.0.1:{second.server_port}/", timeout=3) as response:
+                    assert b'name="kelid-language" content="en"' in response.read()
+            finally:
+                second.shutdown()
+                other.join(timeout=3)
+
         request = Request(root + "/", headers={"Host": "attacker.example"})
         with pytest.raises(HTTPError) as exc:
             urlopen(request, timeout=3)

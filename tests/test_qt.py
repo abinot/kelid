@@ -10,8 +10,12 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
 
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtCore import QSettings, Qt  # noqa: E402
+from PySide6.QtWidgets import QApplication, QFileDialog  # noqa: E402
 
+from kelid.fileformat import MAGIC  # noqa: E402
+from kelid.text_codec import BEGIN_MARKER  # noqa: E402
+from kelid_qt.guide import GuideDialog  # noqa: E402
 from kelid_qt.main_window import MainWindow  # noqa: E402
 
 PASSWORD = "Correct-Horse-Battery-9876!"
@@ -23,17 +27,64 @@ def qt_app():
     yield app
 
 
+@pytest.fixture(autouse=True)
+def isolated_settings(tmp_path, monkeypatch):
+    monkeypatch.setattr("kelid_qt.main_window.QSettings", lambda *args: QSettings(
+        str(tmp_path / "test.ini"), QSettings.Format.IniFormat))
+
+
 def _process(app) -> None:
     for _ in range(3):
         app.processEvents()
 
 
-def test_qt_desktop_roundtrip_and_navigation(tmp_path: Path, qt_app) -> None:
+def test_first_run_and_native_guide(tmp_path, qt_app):
+    window = MainWindow(data_dir=tmp_path / "data")
+    window.show()
+    _process(qt_app)
+    try:
+        assert window.first_run.isVisible() and window.tr.language == "fa"
+        assert window.layoutDirection() == Qt.LayoutDirection.RightToLeft
+        window.first_run.select("en")
+        _process(qt_app)
+        assert window.layoutDirection() == Qt.LayoutDirection.LeftToRight
+        window.first_run.tour.click()
+        _process(qt_app)
+        guide = window.findChild(GuideDialog)
+        assert guide.isVisible() and guide.index == 0
+        assert guide.reader.verticalScrollBar().value() == 0
+        assert "Create an account" in guide.reader.toPlainText()
+        guide.next.click()
+        assert "Base58" in guide.reader.toPlainText()
+        guide.previous.click()
+        assert guide.index == 0
+        guide.show_topic("backup.md")
+        assert "backup" in guide.reader.toPlainText().lower()
+        guide.contents.click()
+        assert "User Guide" in guide.reader.toPlainText()
+        guide.reject()
+        window.settings.sync()
+    finally:
+        window.close()
+        window.deleteLater()
+        _process(qt_app)
+    reopened = MainWindow(data_dir=tmp_path / "data")
+    try:
+        assert reopened.tr.language == "en"
+        assert reopened.stack.currentWidget() is reopened.welcome_view
+    finally:
+        reopened.close()
+        reopened.deleteLater()
+        _process(qt_app)
+
+
+def test_qt_desktop_roundtrip_and_navigation(tmp_path: Path, qt_app, monkeypatch) -> None:
     window = MainWindow(data_dir=tmp_path / "data", language="fa")
     window.show()
     _process(qt_app)
     try:
         assert window._current_screen == "welcome"
+        window.first_run.skip.click()
         state = window.service.create_account("باران", "", PASSWORD, PASSWORD, True, True)
         window.apply_state(state)
         window.record_success("api.accounts.create", "home")
@@ -57,8 +108,18 @@ def test_qt_desktop_roundtrip_and_navigation(tmp_path: Path, qt_app) -> None:
         message_page.sign_check.setChecked(True)
         message_page._encrypt()
         _process(qt_app)
-        assert message_page.last_armor
+        assert message_page.last_armor.startswith(BEGIN_MARKER)
         assert message_page.output_card.isVisibleTo(message_page)
+        message_page._copy()
+        assert qt_app.clipboard().text() == message_page.last_armor
+        for ext in ("kelid", "txt", "md", "html", "pdf"):
+            message_page.export_format.setCurrentIndex(message_page.export_format.findData(ext))
+            target = tmp_path / f"copy.{ext}"
+            monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(target), ""))
+            message_page._save()
+            data = target.read_bytes()
+            assert data.startswith(MAGIC) == (ext == "kelid")
+            assert window.service.decrypt(data)["message"] == "سلام دنیا"
 
         window.go("decrypt")
         decrypt_page = window.pages["decrypt"]
@@ -77,7 +138,7 @@ def test_qt_desktop_roundtrip_and_navigation(tmp_path: Path, qt_app) -> None:
         files_page.self_check.setChecked(True)
         files_page._encrypt_files()
         _process(qt_app)
-        assert files_page.last_container
+        assert files_page.last_container.startswith(MAGIC)
         assert files_page.output_card.isVisibleTo(files_page)
 
         # A second keyset can be created without touching the first one.
@@ -93,6 +154,18 @@ def test_qt_desktop_roundtrip_and_navigation(tmp_path: Path, qt_app) -> None:
         window.toggle_language()
         _process(qt_app)
         assert window.tr.language == "en"
+        assert window.pages["message"].encoding.currentData() == "persian"
+        window.go("tools")
+        tools = window.pages["tools"]
+        tools.input.setPlainText("سلام")
+        tools.run("encode")
+        encoded = tools.output.toPlainText()
+        assert " " in encoded
+        tools.reuse.click()
+        assert tools.input.toPlainText() == encoded
+        assert not tools.output.toPlainText() and not tools.copy.isEnabled()
+        tools.run("decode")
+        assert tools.output.toPlainText() == "سلام"
         window.go("home")
         _process(qt_app)
         assert window.page_title.text() == "Overview"
@@ -124,8 +197,6 @@ def test_qt_desktop_roundtrip_and_navigation(tmp_path: Path, qt_app) -> None:
 
 
 def test_qt_large_file_roundtrip(tmp_path: Path, qt_app, monkeypatch) -> None:
-    from PySide6.QtWidgets import QFileDialog
-
     window = MainWindow(data_dir=tmp_path / "data", language="fa")
     window.show()
     _process(qt_app)

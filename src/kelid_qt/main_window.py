@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSettings, QSize, QTimer, Qt, QUrl
+from PySide6.QtCore import QEvent, QPointF, QRectF, QSettings, QTimer, Qt, QUrl
 from PySide6.QtGui import (
     QColor,
     QDesktopServices,
@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
@@ -43,22 +44,24 @@ from kelid.vault import VaultError
 from .base import PageBase, format_timestamp
 from .dialogs import CommandPaletteDialog, CreateAccountDialog, RestoreBackupDialog, UnlockDialog
 from .i18n import Translator
+from .guide import FirstRun, GuideDialog
 from .icons import accent_icon, icon, logo_icon
 from .pages_crypto import ContactsPage, DecryptPage, GroupsPage, KeysPage
 from .pages_main import DashboardPage, FilesPage, MessagePage, WelcomeView
-from .pages_tools import AuditPage, BackupPage, PluginsPage
+from .pages_tools import AuditPage, BackupPage, PluginsPage, ToolsPage
 from .theme import TOKENS, apply_theme, build_qss
-from .widgets import ToastManager, button, label, repolish
+from .widgets import ToastManager, button, label, repolish, set_prop
 
 PAGE_DEFINITIONS = [
     ("home", "i-home", "نمای کلی", "خانه dashboard"),
     ("message", "i-message", "پیام امن", "ساخت پیام امن متن رمزنگاری message encrypt"),
-    ("files", "i-files", "فایل و پوشه", "رمزنگاری فایل و پوشه پرونده پیوست file folder"),
+    ("files", "i-files", "پرونده و پوشه", "رمزنگاری پرونده و پوشه پرونده پیوست file folder"),
     ("decrypt", "i-decrypt", "رمزگشایی و بررسی", "بازکردن بسته رمزگشایی بررسی امضا decrypt open"),
     ("keys", "i-keys", "دسته‌کلیدها", "هویت کلید key identity"),
     ("contacts", "i-contacts", "مخاطبان", "گیرنده contacts"),
     ("groups", "i-groups", "گروه‌ها", "گیرندگان groups"),
-    ("plugins", "i-plugins", "افزونه‌ها", "ابزار کدگذاری plugin افزونه"),
+    ("tools", "i-inspect", "نوشته و اثرانگشت", "نویسه‌گردانی شمارش هش hash sha256 tools base58 base64"),
+    ("plugins", "i-plugins", "افزونه‌ها", "plugin افزونه"),
     ("backup", "i-backup", "پشتیبان‌گیری و انتقال", "بازیابی backup restore"),
     ("audit", "i-audit", "گزارش و نشست‌ها", "رویداد activity sessions log"),
 ]
@@ -67,7 +70,7 @@ PAGE_TITLES = {page_id: title for page_id, _icon_id, title, _aliases in PAGE_DEF
 NAV_GROUPS = [
     ("عملیات", ["home", "message", "files", "decrypt"]),
     ("هویت", ["keys", "contacts", "groups"]),
-    ("ابزارها", ["plugins", "backup", "audit"]),
+    ("ابزارها", ["tools", "plugins", "backup", "audit"]),
 ]
 
 
@@ -248,13 +251,21 @@ class MainWindow(QMainWindow):
         body = QHBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
-        body.addWidget(self._build_sidebar())
+        self.sidebar = QScrollArea()
+        self.sidebar.setWidgetResizable(True)
+        self.sidebar.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.sidebar.setFixedWidth(244)
+        self.sidebar.setWidget(self._build_sidebar())
+        body.addWidget(self.sidebar)
         main_area = QWidget()
         main_layout = QVBoxLayout(main_area)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
-        main_layout.addWidget(self._build_page_header())
+        self.page_header = self._build_page_header()
+        main_layout.addWidget(self.page_header)
         self.stack = QStackedWidget()
+        self.first_run = FirstRun(self)
+        self.stack.addWidget(self.first_run)
         self.welcome_view = WelcomeView(self)
         self.stack.addWidget(self.welcome_view)
         self.workspace = QWidget()
@@ -311,7 +322,7 @@ class MainWindow(QMainWindow):
             f"{tr('نسخه')} {tr.digits(__version__)}", "version"
         )
         layout.addWidget(version_label)
-        self.help_button = button(tr("پشتیبانی"), header=True, icon_name="i-help")
+        self.help_button = button(tr("راهنما"), header=True, icon_name="i-help")
         self.help_button.clicked.connect(self._open_help)
         layout.addWidget(self.help_button)
         github_button = button("GitHub", header=True, icon_name="i-github")
@@ -328,7 +339,10 @@ class MainWindow(QMainWindow):
         tr = self.tr
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(244)
+        self.nav_icons = {}
+        self.nav_captions = {}
+        align = Qt.AlignmentFlag.AlignRight if tr.is_rtl else Qt.AlignmentFlag.AlignLeft
+        align |= Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter
         layout = QVBoxLayout(sidebar)
         layout.setContentsMargins(12, 14, 12, 14)
         layout.setSpacing(3)
@@ -336,14 +350,30 @@ class MainWindow(QMainWindow):
         first = True
         for group_caption, page_ids in NAV_GROUPS:
             group_label = label(tr(group_caption), "navGroup")
+            group_label.setAlignment(align)
             if not first:
                 layout.addSpacing(12)
             layout.addWidget(group_label)
             first = False
             for page_id in page_ids:
-                btn = button(tr(PAGE_TITLES[page_id]), nav=True, icon_name=PAGE_ICONS[page_id])
+                title = tr(PAGE_TITLES[page_id])
+                btn = button(nav=True)
+                btn.setAccessibleName(title)
+                row = QHBoxLayout(btn)
+                row.setContentsMargins(12, 0, 12, 0)
+                row.setSpacing(10)
+                glyph = QLabel()
+                glyph.setFixedSize(18, 18)
+                self.nav_icons[page_id] = glyph
+                caption = label(title, "navCaption")
+                self.nav_captions[page_id] = caption
+                caption.setAlignment(align)
+                for child in (glyph, caption):
+                    child.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+                row.addWidget(glyph)
+                row.addWidget(caption, 1)
                 btn.setCheckable(True)
-                btn.setMinimumHeight(36)
+                btn.setFixedHeight(38)
                 btn.clicked.connect(lambda _checked=False, page_id=page_id: self.go(page_id))
                 group.add(btn, page_id)
                 layout.addWidget(btn)
@@ -403,6 +433,7 @@ class MainWindow(QMainWindow):
             "keys": KeysPage,
             "contacts": ContactsPage,
             "groups": GroupsPage,
+            "tools": ToolsPage,
             "plugins": PluginsPage,
             "backup": BackupPage,
             "audit": AuditPage,
@@ -426,10 +457,10 @@ class MainWindow(QMainWindow):
         app.setFont(QFont(family, 10))
 
     def _update_nav_icons(self) -> None:
-        for page_id, btn in self.nav_buttons.items():
+        for page_id, glyph in self.nav_icons.items():
+            set_prop(self.nav_captions[page_id], "active", page_id == self.current_page)
             color = TOKENS["accent"] if page_id == self.current_page else TOKENS["ink_muted"]
-            btn.setIcon(icon(PAGE_ICONS[page_id], color, 18))
-            btn.setIconSize(QSize(18, 18))
+            glyph.setPixmap(icon(PAGE_ICONS[page_id], color, 18).pixmap(18, 18))
 
     def _select_page_ui(self, page_id: str) -> None:
         if page_id not in self.pages:
@@ -484,6 +515,9 @@ class MainWindow(QMainWindow):
         previous_uuid = previous.get("account_uuid")
         self.state = new_state
         unlocked = bool(new_state.get("unlocked"))
+        first_run = not unlocked and not self.settings.value("welcomeSeen", False, type=bool)
+        self.sidebar.setVisible(unlocked)
+        self.page_header.setVisible(not first_run)
         account_changed = previous_unlocked and (not unlocked or new_state.get("account_uuid") != previous_uuid)
         if account_changed:
             for page in self.pages.values():
@@ -518,7 +552,7 @@ class MainWindow(QMainWindow):
                 except Exception as exc:
                     print(f"Page refresh failed: {exc}", file=sys.stderr)
         else:
-            self.stack.setCurrentWidget(self.welcome_view)
+            self.stack.setCurrentWidget(self.first_run if first_run else self.welcome_view)
             self._current_screen = "welcome"
             self.welcome_view.update_state(new_state)
             self.page_title.setText(self.tr(PAGE_TITLES["home"]))
@@ -680,10 +714,10 @@ class MainWindow(QMainWindow):
         dialog = CommandPaletteDialog(self, pages, self.tr, self.go)
         dialog.exec()
 
-    def _open_help(self) -> None:
-        help_path = Path(__file__).resolve().parents[1] / "kelid" / "web" / "help" / "start.html"
-        if help_path.is_file():
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(help_path)))
+    def _open_help(self, *, tour: bool = False) -> None:
+        dialog = GuideDialog(self, tour=tour)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.open()
 
     def toggle_language(self) -> None:
         previous_page = self.current_page

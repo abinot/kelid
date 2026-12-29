@@ -2,7 +2,7 @@
 
 This document describes future direction. A future item is not "done" until code, tests, and documentation exist. See the [philosophy and versioning](philosophy-and-versioning.md) contract.
 
-## Current state (web `0.5.0`, Qt `0.6.0`, on `main`)
+## Current state (web `1.1.0`, Qt `1.1.0`, on `main`)
 
 ### Done and tested
 
@@ -14,9 +14,11 @@ This document describes future direction. A future item is not "done" until code
 - `.kelid` envelope v2, reading v1 and un-enveloped files, and chunked large-file path (70 MiB chunks) in CLI, web, and Qt.
 - Local plugins with per-operation grants, step editor, preview, export/import, and disable-all.
 - Key-transition statement v2 with old-key signature and new-key proof of possession, manual acceptance, retained historical generation, and signer identification by fingerprint.
-- **Native Qt desktop edition (PySide6), version `0.6.0`, on `main`:** same pages, dialogs, appearance, plugins, large files, backup, report, and `Ctrl+K`, calling `KelidService` directly with no `127.0.0.1` gateway.
+- **Native Qt desktop edition (PySide6), version `1.1.0`, on `main`:** same pages, dialogs, appearance, plugins, large files, backup, report, and `Ctrl+K`, calling `KelidService` directly with no `127.0.0.1` gateway.
 - Linux/Windows/macOS installation docs, helper scripts, human security guide, philosophy/versioning, knowledge system, and AI skills under `.opencode/skills/`.
-- Tests: 194 passing (`pytest`, including headless `tests/test_qt.py`) and KLP draft.1 vectors 7/7 OK.
+- Bilingual welcome, seven-step tour, shared Persian/English in-app Markdown guides and direction-aware sidebar labels.
+- Three short-message encodings, copy and five save formats, core text and hash tools, and reading legacy armor.
+- Tests: 207 passing (`pytest`, including headless `tests/test_qt.py`) and KLP draft.1 vectors 7/7 OK.
 
 ### Not done or partial
 

@@ -3,7 +3,7 @@
 > Note: the Qt desktop edition (`kelid-qt`) calls `KelidService` directly and does not use this HTTP gateway or `api.token`.
 
 
-**Creators:** اَبینوت و fenrosys · **Version:** 0.5.0
+**Creators:** اَبینوت و fenrosys · **Version:** 1.1.0
 
 🇺🇸 American English (current) · [🇮🇷 فارسی](API.fa.md)
 
@@ -46,6 +46,7 @@ Reading state or logs, reporting UI events, and checking passwords do not extend
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/state` | Read state and the account list |
+| `POST` | `/api/preferences/language` | Save `{"language":"fa"}` or `{"language":"en"}` (64-byte request limit). Requires the gateway token, even before unlock. The data directory's `web-language` file holds only this choice, shared by the local web UI across ports. |
 | `POST` | `/api/accounts/create` | Create an account |
 | `POST` | `/api/accounts/unlock` | Unlock an account vault |
 | `POST` | `/api/accounts/lock` | Lock the open vault |
@@ -111,6 +112,22 @@ Password-mode message example:
 
 In recipient mode, `mode` is `recipients` and the `recipients` array contains contact or group identifiers. Binary data is carried in JSON as Base64.
 
+`POST /api/encrypt/message` accepts `encoding`: `persian` (default), `base58`, or `base64`. The response contains `armor` (text with Persian markers), `encoding` and `bytes` (transport Base64 of the binary `.kelid` file). Send new or legacy English armor to `/api/inspect` or `/api/decrypt` as `{"encoding":"text","data":"…"}`. For exported documents send the file bytes as `data` with `encoding:"base64"`. The transport encoding is never part of the saved binary file.
+
+## Core tools
+
+`POST /api/tools/…` requires a gateway token and an open session. The request limit is 4 MiB, or 16 MiB for `export`.
+
+| Path | Body | Response |
+|---|---|---|
+| `encode`, `decode` | `{"text":"…","encoding":"persian"}` | `text` and `encoding`; same three choices as above |
+| `stats` | `{"text":"…"}` | `characters` (code points), `words` (whitespace separated), `lines` (splitlines), UTF-8 `bytes` |
+| `hash` | `{"text":"…"}` or `{"data":"YWJj"}` | Byte `size` and hexadecimal `sha256` |
+| `inspect-file` | `{"data":"YWJj"}` | Size, hash and outer envelope metadata in `kelid` or `null` |
+| `export` | `{"armor":"…","format":"md"}` | Base64 `data` for `txt`, `md`, `html`, or `pdf` |
+
+Tool text is limited to 256 KiB UTF-8; `decode` accepts up to 1,179,666 encoded bytes. Input `data` represents up to 2 MiB of raw bytes in Base64. Base58 accepts up to 32 KiB before encoding, PDF up to 131,072 characters of armor.
+
 ## Local plugins
 
 Every endpoint in this section requires `POST`, a valid token, and an open session for that account. Paths share the `/api/plugins/` prefix. The `run` request body limit is 3 MiB; other plugin requests are limited to 64 KiB. All input fields are strings. Extra or duplicate fields are rejected.
@@ -120,39 +137,20 @@ Every endpoint in this section requires `POST`, a valid token, and an open sessi
 | `list` | `{}` or `{"query":"Persian text"}` | A `plugins` array with name, identifier, version, origin, operations, install state, and enabled state |
 | `capabilities` | `{}` | Manifest `schema` version, step identifiers and Persian names in `steps`, and input limits in `limits` |
 | `disable-all` | `{}` | Disable all plugins for this account in one save and return the number of changes in `disabled` |
-| `install` | `{"id":"persian-encoder"}` | Install a built-in tool in the disabled state |
 | `preview` | `{"manifest":"…"}` | Show the validated definition and `installed_version` without installing |
 | `install-local` | `{"manifest":"…"}` | Install a local custom plugin in the disabled state |
 | `update` | `{"manifest":"…"}` | Replace the same identifier with a higher version and disable it |
-| `enable` | `{"id":"persian-encoder","grant":"text.encode,text.decode","version":"1"}` | Replace permissions for the selected version |
-| `disable` | `{"id":"persian-encoder"}` | Revoke permissions and return the new state in `plugin` |
+| `enable` | `{"id":"local.persian-cleanup","grant":"text.apply","version":"1"}` | Replace permissions for the selected version |
+| `disable` | `{"id":"local.persian-cleanup"}` | Revoke permissions and return the new state in `plugin` |
 | `export` | `{"id":"local.persian-cleanup"}` | Return a `manifest` string for sharing a local plugin definition |
-| `remove` | `{"id":"persian-encoder"}` | Remove it from the account and return the identifier in `removed` |
-| `run` | One of the examples below | Explicitly run an enabled plugin |
-
-```json
-{"id":"persian-encoder","operation":"encode","text":"Hello"}
-```
-
-To restore text, send the `text` output with the `decode` operation. The input limit for encoding and custom transforms is 256 KiB in UTF-8. The decode limit is 786444 bytes so that even the largest permitted encoded output can be restored. Base42 is a reversible display encoding and provides no confidentiality.
-
-```json
-{"id":"file-inspector","operation":"inspect","data":"YWJj"}
-```
-
-The `data` input is Base64 text representing at most 2 MiB of binary data. The output contains `size` in bytes and `sha256` in hexadecimal. On the command line, `run file-inspector inspect` reads raw bytes from standard input. This limit applies only to the file inspector plugin.
+| `remove` | `{"id":"local.persian-cleanup"}` | Remove it from the account and return the identifier in `removed` |
+| `run` | Example below | Explicitly run an enabled plugin |
 
 ```json
 {"id":"local.persian-cleanup","operation":"apply","text":"  كي 123  "}
 ```
 
-```json
-{"id":"text-stats","operation":"count","text":"Hello world"}
-```
-
-Text statistics report Unicode code points in `characters`, whitespace-separated parts in `words`, lines according to `splitlines()` in `lines`, and UTF-8 size in `bytes`. A single trailing line break does not add an extra empty line. The text limit is 256 KiB.
-
-In the `list` response, the `grants` array identifies active permissions. Send the `grant` value as one or more allowed identifiers separated by commas with no spaces. See the [permission and compatibility table](docs/en/plugin-permissions.md).
+`grants` in `list` includes `text.apply` when the plugin may run on up to 256 KiB of UTF-8 text. See [permissions and compatibility](docs/en/plugin-permissions.md).
 
 ### Local plugin definition
 
@@ -160,7 +158,7 @@ For `manifest`, send the full text of the [example file](examples/persian-cleanu
 
 - Manifest `schema` is `1`. The identifier follows `local\.[a-z][a-z0-9-]{0,47}`. The version is an integer from 1 to 999999.
 - The name is at most 64 characters and may contain letters, digits, spaces, ZWNJ, dots, hyphens, and underscores, with at least one letter or digit.
-- Each account may have at most 32 local plugins; each definition is at most 8 KiB and has 1–8 steps. Steps run in order. `newlines` converts line endings to LF, `trim` removes leading/trailing whitespace, `persian-letters` converts Arabic Yeh and Kaf, and `persian-digits` converts Arabic and Latin digits to Persian. `sha256` hashes the UTF-8 text at that step.
+- Each account may have at most 32 local plugins; each definition is at most 8 KiB and has 1–8 steps. Steps run in order. `newlines` converts line endings to LF, `trim` removes leading/trailing whitespace, `persian-letters` converts Arabic Yeh and Kaf, and `persian-digits` converts Arabic and Latin digits to Persian.
 - The API accepts no executable plugin code, network address, or file path. Plugins have no automatic access to messages, files, or account keys. Installation and state are stored in the encrypted vault. Restoring a backup disables all plugins.
 - A vault change in another session locks the stale session on the next plugin request. That request returns a 400 error with `session_locked: true`, and the account must be unlocked again.
 

@@ -19,7 +19,7 @@ def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def validate_manifest(spec: Any) -> None:
+def validate_manifest(spec: Any, *, persisted: bool = False) -> None:
     if not isinstance(spec, dict) or set(spec) != {"schema", "id", "name", "version", "steps"}:
         raise ValueError("ساختار تعریف افزونه معتبر نیست.")
     if type(spec["schema"]) is not int or spec["schema"] != 1:
@@ -35,7 +35,7 @@ def validate_manifest(spec: Any) -> None:
         raise ValueError("شمارهٔ نگارش افزونه معتبر نیست.")
     steps = spec["steps"]
     if (not isinstance(steps, list) or not 1 <= len(steps) <= MAX_STEPS
-            or any(not isinstance(s, str) or s not in STEPS for s in steps)):
+            or any(not isinstance(s, str) or (s not in STEPS and not (persisted and s == "sha256")) for s in steps)):
         raise ValueError("گام‌های این افزونه پشتیبانی نمی‌شوند.")
 
 

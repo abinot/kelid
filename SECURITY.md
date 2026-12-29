@@ -1,6 +1,6 @@
 # Abinot Kelid Security Policy and Threat Model
 
-**Creators:** اَبینوت و fenrosys · **Versions covered:** localhost web/CLI 0.5.0, Qt desktop 0.6.0
+**Creators:** اَبینوت و fenrosys · **Versions covered:** localhost web/CLI 1.1.0, Qt desktop 1.1.0
 
 🇺🇸 American English (current) · [🇮🇷 فارسی](SECURITY.fa.md)
 
@@ -35,7 +35,13 @@ Argon2id parameters in the base code are 64 MiB of memory, three passes, one lan
 - Private export and backup on the web require re-confirmation of the account password and verification of the vault version. Python code inside the same process is still trusted. A program with a valid token and an open session can change plugin permissions. Permissions restrict operations that can be executed on data the user selects.
 - In the SDK, the key state reflects the time the output was produced. To authenticate the sender, verify their public key through an independent channel and pass it as `expected_signer`.
 
-## Qt edition boundaries (Qt 0.6.0, `main` branch)
+## Text and packet boundaries
+
+Encoding and hashing provide no confidentiality. All three message representations wrap the same encrypted packet. Import removes the wrapper before normal packet and signature checks. The PDF attachment contains the encoded packet, including any readable public note, never the plaintext message. Reading exported documents executes no HTML and follows no external links.
+
+Core tools act on explicit input. Local plugins require `text.apply` for their steps. Stored `sha256` steps cannot run, and their grants are never transferred to another tool.
+
+## Qt edition boundaries (Qt 1.1.0, `main` branch)
 
 - The Qt desktop edition calls `KelidService` directly in the same process and does not open the `127.0.0.1` gateway, `api.token`, or a browser. This removes the local gateway attack surface, but code inside the process and the device itself remain trusted.
 - Idle lock is measured from window input events. Closing the window ends the app; leaving it open keeps the unlocked account accessible, so users on shared devices must click **Lock account** manually.

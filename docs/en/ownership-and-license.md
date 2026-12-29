@@ -15,12 +15,9 @@ Public visibility on GitHub does not by itself transfer copyright ownership. The
 
 ## License state
 
-The repository `README.md`/`README.en.md`, `LICENSE`, and release documentation state **GNU General Public License v3.0**. However, `pyproject.toml` still has `license = { text = "Apache-2.0" }`, which is inconsistent and was recorded in the audit.
+Abinot Kelid is released under **GNU General Public License v3.0 only** (`GPL-3.0-only`). The package metadata in `pyproject.toml` matches [LICENSE](../../LICENSE). Keep the complete license and copyright notices with redistributions.
 
-- Do not change `LICENSE` in an unrelated change; license selection is a separate maintainer/legal decision.
-- The package metadata discrepancy must be resolved by the maintainer; until then, avoid claiming the two are consistent.
-- Keep copyright notices and the full license text; contributions must not contradict `LICENSE`.
-- If a different license or commercial restriction is intended, all files, notices, and contributor rights must be reviewed.
+The DejaVu Sans subset used for Persian PDF text retains its [font license](../../src/kelid/fonts/LICENSE-DejaVu.txt).
 
 ---
 

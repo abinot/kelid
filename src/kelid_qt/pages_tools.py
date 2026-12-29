@@ -9,6 +9,7 @@ from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QApplication,
     QComboBox,
     QFileDialog,
     QFrame,
@@ -17,10 +18,12 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPlainTextEdit,
-    QPushButton,
     QVBoxLayout,
     QWidget,
 )
+
+from kelid.tools import MAX_BINARY
+from kelid.transfer import read_bounded
 
 from .base import (
     PageBase,
@@ -48,8 +51,93 @@ from .widgets import (
     button,
     card_heading,
     clear_layout,
+    encoding_picker,
     label,
 )
+
+
+class ToolsPage(PageBase):
+    def __init__(self, ctx) -> None:
+        super().__init__(ctx)
+        tr = self.tr
+        card = Card()
+        card.body.addWidget(label(tr("نویسه‌گردانی جای رمزنگاری را نمی‌گیرد."), "muted", wrap=True))
+        self.input = QPlainTextEdit()
+        self.input.setProperty("mono", True)
+        self.input.setPlaceholderText(tr("نوشته را اینجا بگذارید…"))
+        card.body.addWidget(self.input)
+        row = QHBoxLayout()
+        self.encoding = encoding_picker(tr)
+        row.addWidget(self.encoding)
+        for action, name in (("encode", "نویسه‌گردانی"), ("decode", "بازگردانی نوشته"),
+                             ("stats", "شمارش نوشته"), ("hash", "اثرانگشت (SHA-256)")):
+            run = button(tr(name), "primary" if action == "encode" else "outline")
+            run.clicked.connect(lambda _, op=action: self.run(op))
+            row.addWidget(run)
+        row.addStretch(1)
+        card.body.addLayout(row)
+        inspect = button(tr("وارسی پرونده و اثرانگشت (تا ۲ مِبی‌بایت)"), "outline", icon_name="i-inspect")
+        inspect.clicked.connect(lambda: self.run("inspect-file"))
+        card.body.addWidget(inspect)
+        self.output = QPlainTextEdit()
+        self.output.setProperty("mono", True)
+        self.output.setReadOnly(True)
+        card.body.addWidget(self.output)
+        self.copy = button(tr("رونوشت"), "outline", icon_name="i-copy")
+        self.copy.clicked.connect(lambda: QApplication.clipboard().setText(self.output.toPlainText()))
+        actions = QHBoxLayout()
+        actions.addWidget(self.copy)
+        self.reuse = button(tr("انتقال به ورودی"), "outline")
+        self.reuse.clicked.connect(self._use_output)
+        actions.addWidget(self.reuse)
+        card.body.addLayout(actions)
+        self.input.textChanged.connect(self.output.clear)
+        self.encoding.currentIndexChanged.connect(lambda: self.output.clear())
+        self.output.textChanged.connect(self._update_actions)
+        self.reuse.setEnabled(False)
+        self.copy.setEnabled(False)
+        self.body.addWidget(card)
+        self.body.addStretch(1)
+
+    def _update_actions(self) -> None:
+        enabled = not self.output.document().isEmpty()
+        self.copy.setEnabled(enabled)
+        self.reuse.setEnabled(enabled)
+
+    def _use_output(self) -> None:
+        self.input.setPlainText(self.output.toPlainText())
+        self.input.setFocus()
+
+    def reset_account_state(self) -> None:
+        self.input.clear()
+        self.output.clear()
+
+    def run(self, action: str) -> None:
+        self.output.clear()
+        try:
+            body = {"text": self.input.toPlainText()}
+            if action in ("encode", "decode"):
+                body["encoding"] = self.encoding.currentData()
+            elif action == "inspect-file":
+                path, _ = QFileDialog.getOpenFileName(self, self.tr("گزینش پرونده"))
+                if not path:
+                    return
+                body = {"data": base64.b64encode(read_bounded(Path(path), MAX_BINARY)).decode("ascii")}
+            result = self.ctx.service.tools_request(action, body)
+        except Exception as exc:
+            self.ctx.toast(self.tr(str(exc)), "error")
+            return
+        if action == "stats":
+            fields = {"characters": "نویسه", "words": "واژه", "lines": "سطر", "bytes": "بایت"}
+            text = "\n".join(f"{self.tr.number(result[key])} {self.tr(unit)}" for key, unit in fields.items())
+        elif "sha256" in result:
+            text = f"{result['sha256']}\n{self.tr.number(result['size'])} {self.tr('بایت')}"
+            info = result.get("kelid")
+            if info:
+                text += f"\n{self.tr(info['label'])} · {self.tr('نسخه')} {self.tr.number(info['version'])}"
+        else:
+            text = result["text"]
+        self.output.setPlainText(text)
 
 
 class PluginsPage(PageBase):
@@ -69,12 +157,12 @@ class PluginsPage(PageBase):
         toolbar.addWidget(self.search, 1)
         self.filter = QComboBox()
         for value, caption in (
-            ("all", "همه"), ("installed", "نصب‌شده"), ("enabled", "فعال"), ("local", "شخصی"),
+            ("all", "همه"), ("enabled", "فعال"), ("disabled", "غیرفعال"),
         ):
             self.filter.addItem(tr(caption), value)
         self.filter.currentIndexChanged.connect(self._render)
         toolbar.addWidget(self.filter)
-        self.import_button = button(tr("نصب از فایل"), "outline")
+        self.import_button = button(tr("نصب از پرونده"), "outline")
         self.import_button.clicked.connect(self._import_file)
         toolbar.addWidget(self.import_button)
         self.build_button = button(tr("ساخت افزونه"), "primary", icon_name="i-plus")
@@ -150,9 +238,7 @@ class PluginsPage(PageBase):
         filter_value = self.filter.currentData() or "all"
         visible = []
         for plugin in self.catalog:
-            if filter_value == "local" and plugin.get("source") != "local":
-                continue
-            if filter_value in {"installed", "enabled"} and not plugin.get(filter_value):
+            if filter_value != "all" and plugin["enabled"] != (filter_value == "enabled"):
                 continue
             if needle and needle not in plugin.get("id", "").casefold() and needle not in plugin.get("name", "").casefold():
                 continue
@@ -167,75 +253,48 @@ class PluginsPage(PageBase):
             self.list_layout.addWidget(label(tr("افزونه‌ای با این مشخصات پیدا نشد."), "muted"), 0, 0, 1, 2)
             return
         for index, plugin in enumerate(visible):
-            local = plugin.get("source") == "local"
             card = Card(margins=(20, 16, 20, 16), spacing=6)
             header = QHBoxLayout()
             quick = QLabel()
             quick.setFixedSize(26, 26)
             quick.setAlignment(Qt.AlignmentFlag.AlignCenter)
             quick.setStyleSheet("background-color: #161a1a; border-radius: 6px;")
-            first_icon = plugin.get("operations", ["info"])[0] if plugin.get("operations") else "info"
-            icon_name = "i-" + (first_icon if first_icon in {"encode", "decode", "inspect", "count", "apply"} else "plugins")
-            quick.setPixmap(accent_icon(icon_name, 15).pixmap(15, 15))
+            quick.setPixmap(accent_icon("i-plugins", 15).pixmap(15, 15))
             header.addWidget(quick)
-            status_text = (
-                tr("آمادهٔ نصب") if not plugin.get("installed")
-                else tr("فعال") if plugin.get("enabled") else tr("غیرفعال")
-            )
+            status_text = tr("فعال") if plugin["enabled"] else tr("غیرفعال")
             header.addWidget(label(status_text, "ok" if plugin.get("enabled") else "muted"))
             header.addStretch(1)
-            header.addWidget(label(tr("شخصی") if local else tr("داخلی"), "tag"))
+            header.addWidget(label(tr("شخصی"), "tag"))
             card.body.addLayout(header)
             card.body.addWidget(label(plugin.get("name", plugin.get("id", "")), "h3", wrap=True))
             source = label(
-                f"{tr('شخصی') if local else tr('داخلی')} · {tr('نسخهٔ {v}', v=tr.number(plugin.get('version', 1)))} · {plugin.get('id', '')}",
+                f"{tr('نسخهٔ {v}', v=tr.number(plugin['version']))} · {plugin['id']}",
                 "micro",
             )
             source.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             card.body.addWidget(source)
-            description = self._describe_steps(plugin.get("steps", [])) if local else plugin.get("description", "")
+            description = self._describe_steps(plugin["steps"])
             card.body.addWidget(label(description, "micro", wrap=True))
-            if plugin.get("installed"):
-                permissions = self.capabilities.get("permissions", {})
-                permitted = [self.tr(permissions.get(op, {}).get("label", op)) for op in self._permitted(plugin)]
-                scope_text = (
-                    f"{tr('مجوز فعال')} · {'، '.join(permitted)}" if permitted else tr("بدون مجوز فعال")
-                )
-                card.body.addWidget(label(scope_text, "muted", wrap=True))
+            permissions = self.capabilities["permissions"]
+            permitted = [tr(permissions[op]["label"]) for op in self._permitted(plugin)]
+            scope_text = f"{tr('مجوز فعال')} · {'، '.join(permitted)}" if permitted else tr("بدون مجوز فعال")
+            card.body.addWidget(label(scope_text, "muted", wrap=True))
             actions = QHBoxLayout()
             actions.setSpacing(6)
-            buttons: list[tuple[str, QPushButton]] = []
-            if plugin.get("installed"):
-                if plugin.get("enabled"):
-                    run_button = button(tr("اجرا"), "primary", small=True)
-                    run_button.clicked.connect(lambda _c=False, p=plugin: self._run_plugin(p))
-                    buttons.append(("run", run_button))
-                    disable = button(tr("غیرفعال‌سازی"), "outline", small=True)
-                    disable.clicked.connect(lambda _c=False, p=plugin: self._simple_action("disable", p, "افزونه غیرفعال شد."))
-                    buttons.append(("disable", disable))
-                else:
-                    enable = button(tr("فعال‌سازی"), "primary", small=True)
-                    enable.clicked.connect(lambda _c=False, p=plugin: self._enable_plugin(p))
-                    buttons.append(("enable", enable))
+            buttons = []
+            if plugin["retired"]:
+                card.body.addWidget(label(tr("این گام کنار گذاشته شده است. از ابزار اثرانگشت بهره بگیرید."), "muted", wrap=True))
+            elif plugin["enabled"]:
+                buttons.append(("اجرا", self._run_plugin))
+                buttons.append(("غیرفعال‌سازی", lambda p: self._simple_action("disable", p, "افزونه غیرفعال شد.")))
             else:
-                install = button(tr("نصب"), "primary", small=True)
-                install.clicked.connect(lambda _c=False, p=plugin: self._simple_action("install", p, "نصب شد. برای اجرا، افزونه را فعال کنید."))
-                buttons.append(("install", install))
-                if local:
-                    pass
-            if local:
-                if plugin.get("installed"):
-                    edit = button(tr("ویرایش"), "quiet", small=True)
-                    edit.clicked.connect(lambda _c=False, p=plugin: self._edit_plugin(p))
-                    buttons.append(("edit", edit))
-                export = button(tr("خروجی"), "quiet", small=True)
-                export.clicked.connect(lambda _c=False, p=plugin: self._export_plugin(p))
-                buttons.append(("export", export))
-            if plugin.get("installed"):
-                remove = button(tr("حذف"), "quiet", small=True)
-                remove.clicked.connect(lambda _c=False, p=plugin: self._remove_plugin(p))
-                buttons.append(("remove", remove))
-            for _, btn in buttons:
+                buttons.append(("فعال‌سازی", self._enable_plugin))
+            if not plugin["retired"]:
+                buttons.append(("ویرایش", self._edit_plugin))
+            buttons.extend([("خروجی", self._export_plugin), ("حذف", self._remove_plugin)])
+            for i, (title, callback) in enumerate(buttons):
+                btn = button(tr(title), "quiet" if i else "primary", small=True)
+                btn.clicked.connect(lambda _c=False, p=plugin, action=callback: action(p))
                 actions.addWidget(btn)
             actions.addStretch(1)
             card.body.addLayout(actions)
@@ -287,7 +346,7 @@ class PluginsPage(PageBase):
         except Exception as exc:
             self.error.setText(self.tr(str(exc))); self.error.show(); return
         manifest = result.get("manifest", "")
-        picked, _ = QFileDialog.getSaveFileName(self, self.tr("ذخیرهٔ فایل"), plugin["id"] + ".kelidplugin", "Kelid Plugin (*.kelidplugin);;JSON (*.json);;All files (*)")
+        picked, _ = QFileDialog.getSaveFileName(self, self.tr("ذخیرهٔ پرونده"), plugin["id"] + ".kelidplugin", "Kelid Plugin (*.kelidplugin);;JSON (*.json);;All files (*)")
         if not picked:
             return
         try:
@@ -319,18 +378,18 @@ class PluginsPage(PageBase):
         dialog.exec()
 
     def _import_file(self) -> None:
-        picked, _ = QFileDialog.getOpenFileName(self, self.tr("نصب از فایل"), "", "Kelid Plugin (*.kelidplugin);;JSON (*.json);;All files (*)")
+        picked, _ = QFileDialog.getOpenFileName(self, self.tr("نصب از پرونده"), "", "Kelid Plugin (*.kelidplugin);;JSON (*.json);;All files (*)")
         if not picked:
             return
         try:
             raw_bytes = Path(picked).read_bytes()
             limit = int(self.capabilities.get("limits", {}).get("manifest", 8192))
             if len(raw_bytes) > limit:
-                raise ValueError(self.tr("فایل تعریف افزونه بیش از حد بزرگ است."))
+                raise ValueError(self.tr("پروندهٔ شناسه و گام‌های افزونه بیش از حد بزرگ است."))
             try:
                 raw = raw_bytes.decode("utf-8")
             except UnicodeDecodeError:
-                raise ValueError(self.tr("فایل باید متن UTF-8 معتبر باشد.")) from None
+                raise ValueError(self.tr("پرونده باید متن UTF-8 معتبر باشد.")) from None
             preview = self._plugin_request("preview", {"manifest": raw})
         except Exception as exc:
             self.error.setText(self.tr(str(exc))); self.error.show(); return
@@ -374,7 +433,7 @@ class BackupPage(PageBase):
         grid.addWidget(export_card, 1)
         restore_card = Card()
         restore_card.body.addWidget(label(tr("بازیابی حساب"), "h3"))
-        restore_card.body.addWidget(label(tr("با فایل پشتیبان و گذرواژهٔ آن، حساب را با نامی تازه روی این دستگاه بازیابی کنید."), "muted", wrap=True))
+        restore_card.body.addWidget(label(tr("با پروندهٔ پشتیبان و گذرواژهٔ آن، حساب را با نامی تازه روی این دستگاه بازیابی کنید."), "muted", wrap=True))
         self.restore_button = button(tr("بازیابی از پشتیبان"), "outline", icon_name="i-restore")
         self.restore_button.clicked.connect(self.ctx.open_restore_dialog)
         restore_card.body.addWidget(self.restore_button)
@@ -455,7 +514,7 @@ class BackupPage(PageBase):
         if dialog.exec() != dialog.DialogCode.Accepted or "bytes" not in result_data:
             return
         picked, _ = QFileDialog.getSaveFileName(
-            self, self.tr("ذخیرهٔ فایل"), f"{state.get('active_account_reminder', 'account')}-backup.kelid",
+            self, self.tr("ذخیرهٔ پرونده"), f"{state.get('active_account_reminder', 'account')}-backup.kelid",
             "Kelid (*.kelid);;All files (*)",
         )
         if not picked:
@@ -508,7 +567,7 @@ class AuditPage(PageBase):
         tr = self.tr
         self.body.addLayout(section_intro(
             tr("گزارش امنیتی"), tr("رویدادها و نشست‌های باز"),
-            tr("این گزارش تنها فرادادهٔ رویدادها را نگه می‌دارد. گذرواژه، کلید خصوصی، متن پیام، نام پرونده و دادهٔ محرمانه در آن نوشته نمی‌شود."),
+            tr("این گزارش تنها فرادادهٔ رویدادها را نگه می‌دارد. گذرواژه، کلید خصوصی، نوشتهٔ پیام، نام پرونده و دادهٔ محرمانه در آن نوشته نمی‌شود."),
         ))
         sessions_card = Card()
         refresh_sessions = button(tr("نوسازی"), "outline", small=True)

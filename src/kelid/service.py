@@ -12,9 +12,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from kelid import __version__, klp, plugins
+from kelid import __version__, klp, plugins, text_codec, tools
 from kelid.container import (
-    armor_message,
     build_payload,
     decode_container,
     decrypt_container,
@@ -33,6 +32,7 @@ from kelid.crypto import (
     utc_now,
 )
 from kelid.fileformat import pack_file, unpack_file
+from kelid.message_export import render_message
 from kelid.vault import (
     REMINDER_WORDS,
     VaultError,
@@ -102,6 +102,37 @@ class KelidService:
         if registry != current:
             self._save_vault({**data, "plugins": registry})
         return response
+
+    @staticmethod
+    def tools_request(action: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Core text encoders and hashing/inspection utilities (no plugin needed)."""
+        if not isinstance(body, dict) or any(not isinstance(value, str) for value in body.values()):
+            raise ValueError("ورودی ابزار معتبر نیست.")
+        if action == "export" and set(body) == {"armor", "format"}:
+            return {"data": b64e(render_message(body["armor"], body["format"]))}
+        if action in {"hash", "inspect-file"} and set(body) == {"data"}:
+            raw = base64.b64decode(body["data"], validate=True)
+            if len(raw) > tools.MAX_BINARY:
+                raise ValueError("پرونده بزرگ‌تر از ۲ مِبی‌بایت است.")
+            return tools.inspect_file(raw) if action == "inspect-file" else tools.hash_data(raw)
+        if "text" in body:
+            text = body["text"]
+            if len(text.encode()) > (tools.MAX_ENCODED if action == "decode" else tools.MAX_TEXT):
+                raise ValueError("نوشته بیش از اندازه بلند است.")
+            if action in {"encode", "decode"} and set(body) <= {"text", "encoding"}:
+                mode = text_codec.normalize_encoding(body.get("encoding", "persian"))
+                convert = tools.encode_text if action == "encode" else tools.decode_text
+                try:
+                    return {"text": convert(text, mode), "encoding": mode}
+                except (UnicodeError, ValueError) as exc:
+                    if action == "encode":
+                        raise
+                    raise ValueError("این نوشته با شیوهٔ برگزیده خوانده نشد.") from exc
+            if action == "stats" and set(body) == {"text"}:
+                return tools.text_stats(text)
+            if action == "hash" and set(body) == {"text"}:
+                return tools.hash_data(text.encode())
+        raise ValueError("ابزار یا ورودی آن شناخته نشد.")
 
     def accounts(self) -> list[dict[str, str]]:
         return self.store.list_accounts()
@@ -332,7 +363,7 @@ class KelidService:
 
     def add_contact(self, reminder: str, bundle: bytes, description: str = "") -> dict[str, Any]:
         data = self._draft()
-        raw, _metadata = unpack_file(bundle, expected_type="PUBLIC_KEY")
+        raw, _faradadeh = unpack_file(bundle, expected_type="PUBLIC_KEY")
         add_contact(data, reminder, raw, description)
         self._save_vault(data)
         return self.state()
@@ -562,12 +593,21 @@ class KelidService:
         include_self: bool = False,
         public_note: str = "",
         private_notes: list[str] | None = None,
+        encoding: str = "persian",
     ) -> dict[str, Any]:
+        mode_encoding = text_codec.normalize_encoding(encoding)
         data = build_payload(kind="message", message=message, private_notes=private_notes or [])
         options = self.encryption_options(mode, recipients, password, sign_message, signer_keyset_uuid, include_self)
         raw = encode_container(data, public_note=public_note, **options)
         wrapped = self.pack_checked_container(raw)
-        return {"armor": armor_message(raw), "bytes": b64e(wrapped), "filename": "message.kelid", "signature": sign_message, "size": len(wrapped)}
+        return {
+            "armor": text_codec.encode_text_armor(raw, mode_encoding),
+            "bytes": b64e(wrapped),
+            "encoding": mode_encoding,
+            "filename": "message.kelid",
+            "signature": sign_message,
+            "size": len(wrapped),
+        }
 
     def encrypt_files(
         self,
@@ -598,7 +638,7 @@ class KelidService:
 
     def decrypt(self, raw: bytes, password: str | None = None, *, binary_files: bool = False,
                 max_payload_size: int = MAX_CONTAINER_SIZE) -> dict[str, Any]:
-        raw, _file_metadata = klp.read_envelope(raw)
+        raw, _faradadeh = klp.read_envelope(raw)
         keysets = self._require_unlocked()["keysets"] if self.unlocked else None
         plaintext, info = decrypt_container(raw, password=password, keysets=keysets)
         unpacked = unpack_payload(plaintext, max_size=max_payload_size)
@@ -734,7 +774,7 @@ class KelidService:
         return pack_file("ACCOUNT_BACKUP", raw, application_version=__version__)
 
     def import_backup(self, blob: bytes, backup_password: str, reminder: str, new_password: str) -> dict[str, Any]:
-        blob, _metadata = unpack_file(blob, expected_type="ACCOUNT_BACKUP")
+        blob, _faradadeh = unpack_file(blob, expected_type="ACCOUNT_BACKUP")
         data, key, salt = self.store.import_backup(blob, backup_password, reminder, new_password)
         self._activate(data, key, salt, data["account_uuid"], self.store.vault_revision(data["account_uuid"]))
         return self.state()
@@ -745,7 +785,7 @@ class KelidService:
         return pack_file("PRIVATE_KEY", encrypted, application_version=__version__)
 
     def import_keyset(self, blob: bytes, password: str, reminder: str) -> dict[str, Any]:
-        blob, _metadata = unpack_file(blob, expected_type="PRIVATE_KEY")
+        blob, _faradadeh = unpack_file(blob, expected_type="PRIVATE_KEY")
         data = self._draft()
         self.store.stage_keyset(blob, password, data, reminder)
         self._save_vault(data, publish=True)

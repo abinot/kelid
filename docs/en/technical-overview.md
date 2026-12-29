@@ -1,5 +1,11 @@
 # Technical Overview
 
+## Short text and compatibility
+
+The application wraps the encrypted inner KLP packet in Persian start/end lines for copying. It uses space-separated Persian Base42 by default in both languages, or Base58 (Bitcoin alphabet) or Base64. Decoding checks the packet identifier before the usual parser and signature checks. The SDK's draft.1 armor, old English markers and binary envelopes stay readable. The internal name `faradadeh` means descriptive data (فراداده); the published `faradade` field and existing API keys keep their spelling. No file workflow uses text armor. Text documents contain only the encoded envelope; PDFs include that same UTF-8 text as an attachment for lossless reading.
+
+`text_codec.py` handles presentation, `message_export.py` writes and reads documents, and `tools.py` handles counts and hashing. `guide.js` and `kelid_qt/guide.py` use the same `##` sections of `web/help/start.md` and `web/help/en/start.md` as tour steps.
+
 ## Current layout
 
 | File/directory | Purpose |
@@ -53,7 +59,7 @@ The optional desktop edition in `src/kelid_qt/` uses PySide6 (Qt 6), and runs vi
 - calls `KelidService` directly and does not open `127.0.0.1`, use `api.token`, or require a browser;
 - shares `~/.kelid` (or `--data-dir`) and the same formats/security paths with CLI and web;
 - derives appearance and strings from `src/kelid/web/`: CSS tokens (`theme.py`), inline SVG icons (`icons_data.py`), and `i18n.js` phrases (`phrases.py`);
-- covers welcome/unlock, overview, message, files, decrypt, keysets, contacts, groups, plugins, backup, and report/session pages, modal dialogs, `Ctrl+K` palette, and idle lock in the window;
+- covers welcome/unlock, overview, message, files, decrypt, keysets, contacts, groups, text and hashes, plugins, backup, and report/session pages, modal dialogs, `Ctrl+K` palette, and idle lock in the window;
 - uses `QApplication.processEvents()` and measured chunk progress for long operations such as large-file chunking;
 - writes exports atomically with `fsync`, hash read-back, and replacement;
 - is an optional extra (`[qt]` in `pyproject.toml`); web and CLI remain unaffected without PySide6.
@@ -77,9 +83,9 @@ Extensions alone are not trusted; internal markers and format versions are valid
 
 ## Testing and maintenance
 
-- Automated tests in `tests/`; at the time of writing 194 pass, including `tests/test_qt.py` under `QT_QPA_PLATFORM=offscreen`.
+- Automated tests in `tests/`; at the time of writing 207 pass, including `tests/test_qt.py` under `QT_QPA_PLATFORM=offscreen`.
 - Protocol vectors: `python -I protocol/klp-1.0/check_vectors.py`, baseline `KLP draft.1 | 7/7 | OK`.
-- Localhost web/CLI version is `0.5.0` in `src/kelid/__init__.py` and Qt version is `0.6.0` in `src/kelid_qt/__init__.py`; `pyproject.toml` carries package/release version `0.6.0`.
+- Localhost web/CLI version is `1.1.0` in `src/kelid/__init__.py` and Qt version is `1.1.0` in `src/kelid_qt/__init__.py`; `pyproject.toml` carries package/release version `1.1.0`.
 - Documentation pairs live in `اسناد/` and `docs/en/`; synchronization rules are in `docs/en/knowledge-system-and-skills.md`.
 
 ## Data and performance notes
